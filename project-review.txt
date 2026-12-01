@@ -1,0 +1,53 @@
+BÁO CÁO KIỂM TRA & KHẮC PHỤC PROJECT: chemsafe-lab (OmniLab STEM)
+Ngày kiểm tra: 2026-12-01
+Trạng thái: ĐÃ KHẮC PHỤC TOÀN BỘ
+
+============================================================
+1. TÓM TẮT KẾT QUẢ SAU KHI SỬA
+============================================================
+Toàn bộ project đã được tái cấu trúc từ 1 file index.html nguyên khối (37.005 dòng,
+~2.71 MB) sang kiến trúc module rõ ràng gồm HTML khung (~1.445 dòng), 3 file CSS,
+10 module JS cốt lõi, 4 gói scene 3D tải theo nhu cầu và tài nguyên offline
+(Three.js + font local). Cả 45/45 bài mô phỏng đều chạy 3D WebGL trực tiếp ngay
+khi mở file:// offline, không còn lỗi mạng hay lỗi console.
+
+============================================================
+2. CÁC VẤN ĐỀ ĐÃ XỬ LÝ
+============================================================
+
+[1] Đã tách kiến trúc nguyên khối (Monolith) -> Module hóa & Lazy-load 3D
+- index.html giảm từ 37.005 dòng (~2.71 MB) xuống ~1.445 dòng.
+- CSS tách thành css/fonts.css, css/main.css, css/stem-subjects.css.
+- Logic cốt lõi tách thành js/core/, js/chemistry/, js/stem/, js/app.js dùng
+  <script defer> để chạy mượt cả trên giao thức file:// lẫn HTTP tĩnh.
+- Hơn 16.600 dòng code scene 3D được tách riêng vào js/scenes-3d/ (three-kit.js,
+  astronomy.js, nuclear.js, earth.js) và chỉ nạp động khi người dùng mở môn 3D.
+
+[2] Đã loại bỏ hoàn toàn phụ thuộc CDN ngoài (100% Offline)
+- Đóng gói Three.js vào assets/vendor/three.min.js kèm lớp tương thích r128
+  (sRGBEncoding, outputEncoding, texture.encoding, PointLight decay).
+- Sao chép đầy đủ Be Vietnam Pro (400-800) và JetBrains Mono vào assets/fonts/
+  và khai báo qua css/fonts.css; xóa bỏ liên kết fonts.googleapis.com và
+  cdn.jsdelivr.net.
+
+[3] Đã sửa hiệu năng i18n, trùng lặp code, hàm dài và bổ sung scene thứ 45
+- js/core/i18n.js: bỏ khởi tạo hàng trăm RegExp thừa lúc tải trang, chuyển
+  PHRASE_REGEX sang biên dịch lười (getPhraseRegex) và thêm bộ nhớ đệm Map theo
+  từng ngôn ngữ cho tx() và localizeHtml().
+- js/core/math-utils.js: gom các hàm toán học/màu sắc dùng chung (TAU, clamp,
+  clamp01, fract, hash, smoothstep, srNum, srClamp, srRnd, srFract...) và dọn bỏ
+  3 khối định nghĩa lặp lại trong js/scenes-3d/earth.js.
+- js/chemistry/reactions.js: tách hàm resolvePair (~600 dòng) thành các hàm
+  nhỏ rõ trách nhiệm (resolveGuardPair, resolveCatalogPair, resolveWaterPair,
+  resolveAmphotericBaseMetal).
+- js/scenes-3d/astronomy.js & js/stem/lessons-data.js: bổ sung scene 3D thứ 45
+  (srBuildExoplanetTransitScene cho bài exoplanet-transit) để đạt đủ 45/45 bài
+  có mô phỏng 3D tương tác.
+- Cập nhật nhãn "15 bài mô phỏng 2.5D" thành "15 bài mô phỏng tương tác" đồng
+  bộ trên giao diện và từ điển 6 ngôn ngữ.
+
+[4] Đã đồng bộ key lưu trữ và tài liệu
+- Chuyển key localStorage sang tiền tố omnilab_* trong js/core/sound-settings.js
+  với hàm readMigratedStorage / writeStorage tự động di chuyển dữ liệu cũ từ
+  chemsafe_* nếu có.
+- Viết lại README.md đầy đủ thông tin cấu trúc, tính năng và hướng dẫn chạy.
