@@ -23,6 +23,38 @@ const SUBJECT_LESSONS = {
         { label: ["Quần thể nơtron tương đối", "Relative neutron population", "相对中子数量", "相対中性子数", "상대 중자 수", "Population neutronique relative"], unit: "1", digits: 2, calc: function(p,v){ return v[0]*Math.exp(3*(v[0]-1)*p); } },
         { label: ["Độ sáng minh họa", "Illustrative flash brightness", "示意闪光亮度", "説明用の閃光の明るさ", "설명용 섬광 밝기", "Luminosité illustrative de l’éclair"], unit: "1", digits: 2, calc: function(p,v){ return v[1]*(0.3+0.7*Math.exp(3*(v[0]-1)*p)); } },
         { label: ["Năng lượng trừu tượng", "Abstract energy", "抽象能量", "抽象エネルギー", "추상 에너지", "Énergie abstraite"], unit: "1", digits: 2, calc: function(p,v){ return v[0]*v[1]*(0.25+0.75*p); } }
+      ],
+      quiz: [
+        {
+          question: ["Điều gì xảy ra với quần thể nơtron khi hệ số tái tạo lớn hơn 1?", "What happens to the neutron population when the reproduction factor is greater than 1?"],
+          options: [
+            ["Quần thể suy giảm dần về 0", "It decays toward zero"],
+            ["Quần thể giữ nguyên không đổi", "It stays constant"],
+            ["Quần thể tăng nhanh theo cấp số nhân", "It grows rapidly (exponentially)"]
+          ],
+          answer: 2,
+          explanation: ["Khi mỗi sự kiện tạo ra trung bình nhiều hơn 1 nơtron mới, số nơtron ở thế hệ sau lớn hơn thế hệ trước nên quần thể tăng nhanh.", "When each event produces more than one new neutron on average, each generation outnumbers the previous one and the population grows rapidly."]
+        },
+        {
+          question: ["Khi hệ số tái tạo nhỏ hơn 1 (ví dụ 0,85), chuỗi phản ứng sẽ diễn biến thế nào?", "When the reproduction factor is below 1 (e.g., 0.85), how does the chain evolve?"],
+          options: [
+            ["Tắt dần theo thời gian", "It dies out over time"],
+            ["Tăng vọt mất kiểm soát", "It surges uncontrollably"],
+            ["Dao động tuần hoàn mãi mãi", "It oscillates forever"]
+          ],
+          answer: 0,
+          explanation: ["Mỗi thế hệ sinh ra ít nơtron hơn thế hệ trước nên số sự kiện giảm dần.", "Each generation produces fewer neutrons than the last, so the activity gradually declines."]
+        },
+        {
+          question: ["Ánh sáng lóe lên trong mô phỏng này biểu diễn điều gì?", "What does the flash in this simulation represent?"],
+          options: [
+            ["Hình học thực tế của lõi thiết bị", "The exact physical geometry of a device core"],
+            ["Hiệu ứng minh họa cho mức năng lượng trừu tượng", "An illustrative effect for abstract energy release"],
+            ["Nhiệt độ đo được ngoài thực tế", "A real-world measured temperature"]
+          ],
+          answer: 1,
+          explanation: ["Đây là mô hình khái niệm; ánh sáng chỉ minh họa xu hướng năng lượng, không mô tả hình học hay thiết bị thực tế.", "This is a conceptual model; the flash illustrates energy trends and represents no real geometry or device."]
+        }
       ]
     },
     {
@@ -40,6 +72,38 @@ const SUBJECT_LESSONS = {
         { label: ["Công suất chuẩn hóa", "Normalized power", "归一化功率", "正規化出力", "정규화 출력", "Puissance normalisée"], unit: "%", digits: 1, calc: function(p,v){ return 80/(1+v[0]/18)/(0.55+0.45*v[1]); } },
         { label: ["Nhiệt độ lõi xấp xỉ", "Approximate core temperature", "近似堆芯温度", "近似炉心温度", "근사 노심 온도", "Température approximative du cœur"], unit: "°C", digits: 0, calc: function(p,v){ return 260+1.8*(80/(1+v[0]/18)/(0.55+0.45*v[1]))/(0.6+0.7*v[1])+0.15*v[0]; } },
         { label: ["Biên an toàn tương đối", "Relative safety margin", "相对安全裕度", "相対安全余裕", "상대 안전 여유", "Marge de sécurité relative"], unit: "%", digits: 1, calc: function(p,v){ return 100/(1+v[0]/12)*(0.8+0.2*v[1]); } }
+      ],
+      quiz: [
+        {
+          question: ["Vai trò chính của thanh điều khiển trong lò phản ứng là gì?", "What is the primary role of control rods in a reactor?"],
+          options: [
+            ["Hấp thụ bớt nơtron để giảm tốc độ phân hạch", "Absorb neutrons to slow down fission"],
+            ["Bơm thêm nhiên liệu vào vùng lõi", "Inject extra fuel into the core"],
+            ["Tăng tốc độ nơtron nhanh", "Accelerate fast neutrons"]
+          ],
+          answer: 0,
+          explanation: ["Đưa thanh điều khiển vào sâu hơn sẽ hấp thụ nhiều nơtron hơn, làm giảm công suất chuẩn hóa.", "Inserting control rods deeper absorbs more neutrons and lowers normalized power."]
+        },
+        {
+          question: ["Nước làm mát giúp giảm nhiệt độ lõi bằng cách nào?", "How does coolant flow help lower core temperature?"],
+          options: [
+            ["Ngăn cản hoàn toàn mọi phân hạch", "By stopping all fission completely"],
+            ["Thải nhiệt sinh ra từ vùng lõi ra ngoài", "By removing heat generated in the core"],
+            ["Biến đổi nơtron thành proton", "By converting neutrons into protons"]
+          ],
+          answer: 1,
+          explanation: ["Lưu lượng nước làm mát cao hơn mang nhiệt đi hiệu quả hơn, giúp hạ nhiệt độ lõi và tăng biên an toàn.", "Higher coolant flow removes heat more effectively, reducing core temperature and increasing safety margin."]
+        },
+        {
+          question: ["Nếu giữ nguyên lưu lượng làm mát nhưng rút thanh điều khiển ra (độ đưa giảm về 0%), công suất sẽ thay đổi ra sao?", "If coolant flow stays constant and control rods are withdrawn toward 0%, how does power change?"],
+          options: [
+            ["Công suất tăng lên", "Power increases"],
+            ["Công suất giảm về 0", "Power drops to zero"],
+            ["Công suất không đổi", "Power stays unchanged"]
+          ],
+          answer: 0,
+          explanation: ["Ít nơtron bị thanh điều khiển hấp thụ hơn nên tốc độ phản ứng và công suất tăng lên.", "Fewer neutrons are absorbed by the rods, so reaction rate and power rise."]
+        }
       ]
     },
     {
@@ -281,6 +345,38 @@ const SUBJECT_LESSONS = {
         { label: ["Tốc độ phản ứng tương đối", "Relative reaction rate", "相对反应速率", "相対反応速度", "상대 반응률", "Taux de réaction relatif"], unit: "1", digits: 2, calc: function(p,v){ return Math.pow(v[1]/15,4)*Math.pow(v[0],3.5); } },
         { label: ["Thời gian sống dự kiến", "Estimated lifetime", "预计寿命", "推定寿命", "추정 수명", "Durée de vie estimée"], unit: "Ga", digits: 2, calc: function(p,v){ return 10/(Math.pow(v[0],3.5)*Math.pow(v[1]/15,4)); } },
         { label: ["Nhiên liệu còn lại xấp xỉ", "Approximate fuel remaining", "近似剩余燃料", "近似残存燃料", "근사 잔여 연료", "Carburant restant approximatif"], unit: "%", digits: 1, calc: function(p,v){ return 100*Math.max(0,1-p*Math.pow(v[0],2.5)*Math.pow(15/v[1],2)); } }
+      ],
+      quiz: [
+        {
+          question: ["Trong lõi các sao như Mặt Trời, chuỗi proton–proton chuyển hóa nguyên tố nào thành nguyên tố nào?", "In cores like the Sun’s, what does the proton–proton chain convert?"],
+          options: [
+            ["Hydro thành heli", "Hydrogen into helium"],
+            ["Sắt thành carbon", "Iron into carbon"],
+            ["Heli thành urani", "Helium into uranium"]
+          ],
+          answer: 0,
+          explanation: ["Chuỗi p–p hợp nhất các hạt nhân hydro (proton) thành hạt nhân heli và giải phóng năng lượng.", "The p–p chain fuses hydrogen nuclei (protons) into helium nuclei, releasing energy."]
+        },
+        {
+          question: ["Vì sao sao có khối lượng lớn hơn thường có thời gian sống ngắn hơn?", "Why do more massive stars generally have shorter lifetimes?"],
+          options: [
+            ["Vì chúng không có hydro", "Because they contain no hydrogen"],
+            ["Vì tốc độ phản ứng nhiệt hạch tăng rất mạnh theo khối lượng và nhiệt độ lõi", "Because fusion rate increases steeply with stellar mass and core temperature"],
+            ["Vì lực hấp dẫn đẩy nhiên liệu ra ngoài", "Because gravity pushes fuel outward"]
+          ],
+          answer: 1,
+          explanation: ["Dù có nhiều nhiên liệu hơn, sao khối lượng lớn đốt nhiên liệu nhanh hơn gấp bội nên cạn nhiên liệu sớm hơn.", "Although massive stars have more fuel, they burn through it far faster, shortening their lifetime."]
+        },
+        {
+          question: ["Thông số nhiệt độ lõi (MK) ảnh hưởng thế nào đến tốc độ phản ứng tương đối?", "How does core temperature (MK) affect the relative reaction rate?"],
+          options: [
+            ["Nhiệt độ tăng làm tốc độ tăng rất nhanh", "Higher temperature increases the rate steeply"],
+            ["Nhiệt độ tăng làm phản ứng dừng lại", "Higher temperature stops the reaction"],
+            ["Nhiệt độ không ảnh hưởng đến tốc độ", "Temperature has no effect on the rate"]
+          ],
+          answer: 0,
+          explanation: ["Tốc độ chuỗi p–p rất nhạy với nhiệt độ (tỉ lệ lũy thừa bậc cao theo nhiệt độ lõi).", "The p–p reaction rate is strongly temperature-sensitive (scaling with a high power of core temperature)."]
+        }
       ]
     },
     {
@@ -660,6 +756,38 @@ const SUBJECT_LESSONS = {
         { label: ["Năng lượng Mặt Trời hấp thụ", "Absorbed solar energy", "吸收的太阳能量", "吸収太陽エネルギー", "흡수된 태양 에너지", "Énergie solaire absorbée"], unit: "W/m²", digits: 1, calc:function(p,v){ return (1-v[1])*1361/4; } },
         { label: ["Tác động CO₂", "CO₂ forcing", "CO₂ 强迫", "CO₂強制", "CO₂ 강제", "Forçage du CO₂"], unit: "W/m²", digits: 2, calc:function(p,v){ return 5.35*Math.log(v[0]/280); } },
         { label: ["Mất cân bằng bức xạ", "Radiative imbalance", "辐射失衡", "放射収支の不均衡", "복사 불균형", "Déséquilibre radiatif"], unit: "W/m²", digits: 2, calc:function(p,v){ var absorbed=(1-v[1])*1361/4; return 5.35*Math.log(v[0]/280)-2*(absorbed-240); } }
+      ],
+      quiz: [
+        {
+          question: ["Trong mô hình này, việc tăng albedo (độ phản xạ) của Trái Đất có tác dụng gì?", "In this model, what is the effect of increasing Earth’s albedo?"],
+          options: [
+            ["Tăng lượng năng lượng Mặt Trời hấp thụ", "Increases absorbed solar energy"],
+            ["Giảm lượng năng lượng Mặt Trời hấp thụ vì nhiều ánh sáng bị phản xạ hơn", "Reduces absorbed solar energy because more sunlight is reflected"],
+            ["Làm tăng nồng độ CO₂ trong khí quyển", "Increases atmospheric CO₂ concentration"]
+          ],
+          answer: 1,
+          explanation: ["Năng lượng hấp thụ tỉ lệ với (1 − albedo); albedo cao hơn nghĩa là hành tinh phản xạ nhiều ánh sáng hơn.", "Absorbed solar energy scales with (1 − albedo); higher albedo means more sunlight is reflected back to space."]
+        },
+        {
+          question: ["Khí CO₂ ảnh hưởng đến cân bằng bức xạ chủ yếu bằng cách nào?", "How does CO₂ mainly affect the radiative balance?"],
+          options: [
+            ["Chặn toàn bộ ánh sáng nhìn thấy từ Mặt Trời", "By blocking all visible sunlight"],
+            ["Làm giảm lượng bức xạ hồng ngoại thoát ra không gian", "By reducing outgoing infrared radiation to space"],
+            ["Tăng tốc độ quay của Trái Đất", "By speeding up Earth’s rotation"]
+          ],
+          answer: 1,
+          explanation: ["Khí nhà kính hấp thụ và phát xạ lại bức xạ hồng ngoại, làm giảm nhiệt thoát ra ngoài không gian.", "Greenhouse gases absorb and re-emit outgoing infrared radiation, reducing heat loss to space."]
+        },
+        {
+          question: ["Tại sao mô hình trong bài dùng hàm logarit cho tác động CO₂?", "Why does this lesson’s model use a logarithmic relation for CO₂ forcing?"],
+          options: [
+            ["Vì mỗi lần tăng gấp đôi CO₂ tạo ra mức tăng tác động bức xạ xấp xỉ nhau", "Because each doubling of CO₂ produces a roughly similar forcing increment"],
+            ["Vì CO₂ không hấp thụ bức xạ hồng ngoại", "Because CO₂ does not absorb infrared radiation"],
+            ["Vì hàm logarit là dự báo thời tiết theo ngày", "Because a logarithm is a daily weather forecast"]
+          ],
+          answer: 0,
+          explanation: ["Các dải hấp thụ của CO₂ bão hòa dần nên tác động bức xạ tăng xấp xỉ theo logarit của tỉ số nồng độ.", "CO₂ absorption bands partially saturate, so radiative forcing scales approximately logarithmically with concentration."]
+        }
       ]
     },
     {

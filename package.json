@@ -1,0 +1,15 @@
+{
+  "name": "chemsafe-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OmniLab STEM — Interactive Chemistry, Astronomy, Nuclear & Earth Sciences",
+  "scripts": {
+    "test:i18n": "node scripts/validate-i18n.mjs",
+    "test:schema": "node scripts/validate-schema.mjs",
+    "test:e2e": "playwright test",
+    "test": "npm run test:i18n && npm run test:schema && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0"
+  }
+}

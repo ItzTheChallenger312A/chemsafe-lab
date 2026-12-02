@@ -219,25 +219,15 @@
     if (density) density.textContent = subjectValue(profile.density, 2, 'g/cm³');
   }
 
-  function renderEarthQuiz(sim){
-    const root = document.getElementById('earthQuiz');
-    const score = document.getElementById('earthQuizScore');
-    if (!root || !score) return;
-    const answers = Array.isArray(sim.earthQuizAnswers) ? sim.earthQuizAnswers : [null, null, null, null, null];
-    const key = `${langIndex()}|${answers.map(value => value === null ? '-' : value).join(',')}`;
-    const total = answers.reduce((sum, answer, index) => sum + (answer === EARTH_QUIZ[index].answer ? 1 : 0), 0);
-    score.textContent = `${total}/5`;
-    if (sim._earthQuizKey === key) return;
-    root.innerHTML = EARTH_QUIZ.map((item, index) => {
-      const chosen = answers[index];
-      const answered = chosen !== null && chosen !== undefined;
-      const correct = chosen === item.answer;
-      return `<article class="earth-quiz-item"><p>${index + 1}. ${stemTr(item.question)}</p><div class="earth-quiz-answers">${item.options.map((option, optionIndex) => {
-        const className = answered && optionIndex === item.answer ? 'is-correct' : answered && optionIndex === chosen ? 'is-wrong' : '';
-        return `<button type="button" data-quiz-answer="${index}" data-quiz-choice="${optionIndex}" class="${className}" ${answered ? 'disabled' : ''}>${stemTr(option)}</button>`;
-      }).join('')}</div><p class="earth-quiz-feedback ${answered ? 'is-visible' : ''}">${answered ? `<strong>${stemTr(correct ? STEM_UI.earthCorrect : STEM_UI.earthIncorrect)}</strong> ${stemTr(item.explanation)}` : ''}</p></article>`;
-    }).join('');
-    sim._earthQuizKey = key;
+  function stemQuizLabels(){
+    return {
+      kicker: STEM_UI.earthQuizKicker,
+      earthTitle: STEM_UI.earthQuizTitle,
+      title: ['câu hỏi kiểm tra kiến thức', 'knowledge check questions'],
+      reset: STEM_UI.earthResetQuiz,
+      correct: STEM_UI.earthCorrect,
+      incorrect: STEM_UI.earthIncorrect
+    };
   }
 
   function renderEarthLayersDetail(subject){
@@ -249,21 +239,16 @@
     if (extra) extra.hidden = !enabled;
     if (!enabled) return;
     document.querySelectorAll('[data-earth-layer-choice]').forEach(button => { button.textContent = stemTr(EARTH_LAYER_DATA[Number(button.dataset.earthLayerChoice)].name); });
-    const reset = document.querySelector('[data-earth-quiz-reset]');
-    if (reset) reset.textContent = stemTr(STEM_UI.earthResetQuiz);
-    const headings = document.querySelectorAll('#earthDetail .earth-section-head .stem-note-kicker');
+    const headings = document.querySelectorAll('#earthDetail [data-earth-extra] .earth-section-head .stem-note-kicker');
     if (headings[0]) headings[0].textContent = stemTr(STEM_UI.earthProfileKicker);
     if (headings[1]) headings[1].textContent = stemTr(STEM_UI.earthLayerKicker);
-    if (headings[2]) headings[2].textContent = stemTr(STEM_UI.earthQuizKicker);
-    const titles = document.querySelectorAll('#earthDetail .earth-section-head h4');
+    const titles = document.querySelectorAll('#earthDetail [data-earth-extra] .earth-section-head h4');
     if (titles[0]) titles[0].textContent = stemTr(STEM_UI.earthProfileTitle);
     if (titles[1]) titles[1].textContent = stemTr(STEM_UI.earthLayerTitle);
-    if (titles[2]) titles[2].textContent = stemTr(STEM_UI.earthQuizTitle);
     const tabs = document.querySelector('.earth-layer-tabs');
     if (tabs) tabs.setAttribute('aria-label', stemTr(STEM_UI.earthLayerTitle));
     renderEarthDepthChart(sim);
     renderEarthLayerCard(sim);
-    renderEarthQuiz(sim);
   }
 
   function selectEarthLayer(subject, index){
@@ -363,6 +348,7 @@
     if (kicker && kicker.textContent !== kickerText) kicker.textContent = kickerText;
     renderTokamakScience(subject);
     renderEarthLayersDetail(subject);
+    window.OmniLabQuiz?.render({ subject, lesson, langIdx: langIndex(), labels: stemQuizLabels() });
   }
 
   function refreshTokamakAssemblyControls(subject){
@@ -962,7 +948,7 @@
       const earthLanguage = event.target.closest('[data-earth-language]');
       const earthLayer = event.target.closest('[data-earth-layer-choice]');
       const quizAnswer = event.target.closest('[data-quiz-answer]');
-      const quizReset = event.target.closest('[data-earth-quiz-reset]');
+      const quizReset = event.target.closest('[data-stem-quiz-reset], [data-earth-quiz-reset]');
       const tokamakAction = event.target.closest('[data-tokamak-action]');
       const tokamakSpeed = event.target.closest('[data-tokamak-speed]');
       if (!speed && !action && !earthMode && !earthCut && !earthLanguage && !earthLayer && !quizAnswer && !quizReset && !tokamakAction && !tokamakSpeed) return;
@@ -1015,21 +1001,16 @@
         return;
       }
       if (quizReset){
-        sim.earthQuizAnswers = [null, null, null, null, null];
-        sim._earthQuizKey = '';
-        renderEarthQuiz(sim);
+        window.OmniLabQuiz?.reset({ subject, lesson: subjectLesson(subject), langIdx: langIndex(), labels: stemQuizLabels() });
         sound.click();
         return;
       }
       if (quizAnswer){
-        if (!Array.isArray(sim.earthQuizAnswers)) sim.earthQuizAnswers = [null, null, null, null, null];
         const index = Number(quizAnswer.dataset.quizAnswer);
         const choice = Number(quizAnswer.dataset.quizChoice);
-        if (!Number.isInteger(index) || index < 0 || index >= EARTH_QUIZ.length || sim.earthQuizAnswers[index] !== null) return;
-        sim.earthQuizAnswers[index] = choice;
-        sim._earthQuizKey = '';
-        renderEarthQuiz(sim);
-        sound.click();
+        if (window.OmniLabQuiz?.answer({ subject, lesson: subjectLesson(subject), index, choice, langIdx: langIndex(), labels: stemQuizLabels() })){
+          sound.click();
+        }
         return;
       }
       if (earthMode){
@@ -1108,7 +1089,9 @@
 
   function stemTr(value){
     if (!Array.isArray(value)) return String(value ?? '');
-    return value[langIndex()] || value[0];
+    const idx = langIndex();
+    if (idx === 0) return value[0] || '';
+    return value[idx] || value[1] || value[0] || '';
   }
 
   function stemList(values){
