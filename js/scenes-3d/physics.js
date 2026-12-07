@@ -162,26 +162,10 @@
       const e = clamp(num(cur[1], 0.8), 0.2, 0.95);
       const g = clamp(num(cur[2], 9.8), 1.6, 25);
       const speedScale = Math.sqrt(g / 9.8);
-      const cyc = fract(ctx.motionTime * 0.22 * speedScale);
-
-      let yNorm = 1;
-      let velY = 0;
-      let flash = 0;
-      if (cyc < 0.44) {
-        const u = cyc / 0.44;
-        yNorm = 1 - u * u;
-        velY = -u * 1.4;
-        if (u > 0.92) flash = (u - 0.92) / 0.08;
-      } else if (cyc < 0.78) {
-        const u = (cyc - 0.44) / 0.34;
-        yNorm = e * e * (1 - Math.pow(2 * u - 1, 2));
-        velY = (1 - 2 * u) * e * 1.25;
-        if (u < 0.12) flash = 1 - u / 0.12;
-      } else {
-        const u = (cyc - 0.78) / 0.22;
-        yNorm = Math.pow(e, 4) * (1 - Math.pow(2 * u - 1, 2));
-        velY = (1 - 2 * u) * e * e;
-      }
+      const ff = srPhysicsFreeFallState(ctx.motionTime, speedScale, e);
+      const yNorm = ff.yNorm;
+      const velY = ff.velNorm;
+      const flash = ff.flash;
 
       const maxY = mix(-0.2, 1.85, hNorm);
       const minY = -1.48;
@@ -190,7 +174,7 @@
       ballGroup.position.set(0, ballY, 0);
       setArrow(THREE, velArrow, [0.45, ballY, 0.15], [0.45, ballY + velY * 0.85, 0.15]);
 
-      const squash = ballY < minY + 0.08 ? 0.18 : 0;
+      const squash = !ff.settled && ballY < minY + 0.08 ? 0.18 : 0;
       sphere.scale.set(1 + squash, 1 - squash, 1 + squash);
       shockRing.scale.setScalar(0.5 + flash * 1.5);
       shockRing.material.opacity = flash * 0.75;
@@ -299,13 +283,41 @@
       const landX = clamp(-2.95 + vx0 * tFlight * scale, -2.5, 3.25);
       targetRing.position.set(landX, -1.46, 0);
 
-      const tNow = fract(ctx.motionTime * 0.34) * tFlight;
-      const px = clamp(-2.95 + vx0 * tNow * scale, -3.2, 3.4);
-      const py = Math.max(-1.42, startY + (vy0 * tNow - 0.5 * g * tNow * tNow) * scale);
+      const flightDur = clamp(tFlight * 0.72, 1.9, 4.2);
+      const bouncePeakScale = Math.max(0.25, peakY - baseY);
+      const vxVis = (landX - (-2.95)) / flightDur;
+      const vyImpactVis = (4 * bouncePeakScale) / flightDur;
+      const projState = srPhysicsProjectileState(
+        ctx.motionTime,
+        flightDur,
+        startY - baseY,
+        bouncePeakScale,
+        0.48,
+        vxVis,
+        vyImpactVis,
+        -2.95,
+        landX,
+        3.42,
+        baseY,
+        (u) => {
+          const tt = u * tFlight;
+          return {
+            x: clamp(-2.95 + vx0 * tt * scale, -3.2, 3.4),
+            y: Math.max(baseY, startY + (vy0 * tt - 0.5 * g * tt * tt) * scale),
+            vy: vy0 - g * tt
+          };
+        }
+      );
+      const px = projState.x;
+      const py = projState.y;
       projectile.position.set(px, py, 0);
 
-      setArrow(THREE, vxArrow, [px, py, 0.26], [px + (vx0 / 35) * 1.15, py, 0.26]);
-      setArrow(THREE, vyArrow, [px, py, 0.26], [px, py + ((vy0 - g * tNow) / 35) * 1.15, 0.26]);
+      const inFlight = ctx.motionTime <= flightDur;
+      const vxArrowLen = inFlight ? (vx0 / 35) * 1.15 : (projState.vx / Math.max(0.05, vxVis)) * (vx0 / 35) * 1.15;
+      const vyArrowBase = (Math.sqrt(vy0 * vy0 + 2 * g * h0) / 35) * 1.15;
+      const vyArrowLen = inFlight ? (projState.vy / 35) * 1.15 : (projState.vy / Math.max(0.1, vyImpactVis)) * vyArrowBase;
+      setArrow(THREE, vxArrow, [px, py, 0.26], [px + vxArrowLen, py, 0.26]);
+      setArrow(THREE, vyArrow, [px, py, 0.26], [px, py + vyArrowLen, 0.26]);
 
       ctx.finish(physicsLayout());
     }
@@ -366,8 +378,9 @@
       protArc.rotation.z = -rad;
       boxMesh.scale.setScalar(0.8 + (m / 10) * 0.45);
 
-      const slideU = net > 0.005 ? fract(ctx.motionTime * (0.18 + net * 0.48)) : 0.2;
-      block.position.set(mix(1.0, 5.0, slideU), 0.12 + 0.28 * boxMesh.scale.y, 0);
+      const maxBlockX = 5.56 - 0.4 * boxMesh.scale.x;
+      const inc = srPhysicsInclineState(ctx.motionTime, net, Math.max(0.5, maxBlockX - 1.0));
+      block.position.set(1.0 + inc.dist, 0.12 + 0.28 * boxMesh.scale.y, 0);
 
       const wb = new THREE.Vector3();
       block.getWorldPosition(wb);
@@ -508,32 +521,17 @@
       const e = clamp(num(cur[1], 1), 0, 1);
       const v1i = clamp(num(cur[2], 4), 1, 8);
       const m2 = 2;
-      const v1p = ((m1 - e * m2) / (m1 + m2)) * v1i;
-      const v2p = (((1 + e) * m1) / (m1 + m2)) * v1i;
-
       const plateCount = Math.ceil((m1 / 8) * 4);
       weights.forEach((w, i) => { w.visible = i < plateCount; });
 
-      const u = fract(ctx.motionTime * (0.2 + v1i * 0.03));
-      const hitT = 0.42;
-      let x1, x2, curV1, curV2;
-      if (u < hitT) {
-        const k = u / hitT;
-        x1 = mix(-2.7, -0.55, k);
-        x2 = 0.55;
-        curV1 = v1i;
-        curV2 = 0;
-        spark.material.opacity = 0;
-      } else {
-        const dt = (u - hitT) / (1 - hitT);
-        x1 = -0.55 + v1p * 0.34 * dt;
-        x2 = 0.55 + v2p * 0.34 * dt;
-        curV1 = v1p;
-        curV2 = v2p;
-        spark.material.opacity = Math.max(0, 1 - dt * 5) * 0.85;
-      }
-      x1 = clamp(x1, -3.1, 2.4);
-      x2 = clamp(x2, -2.1, 3.1);
+      const v1VisScale = 0.55;
+      const col = srPhysicsCollisionState(ctx.motionTime, m1, m2, e, v1i * v1VisScale, 0, -2.7, 0.55, -3.05, 3.05, 1.06);
+      const x1 = col.x1;
+      const x2 = col.x2;
+      const curV1 = col.v1 / v1VisScale;
+      const curV2 = col.v2 / v1VisScale;
+      spark.position.x = col.impactX;
+      spark.material.opacity = col.impactAge >= 0 ? Math.max(0, 1 - col.impactAge * 3.5) * 0.85 : 0;
       cart1.position.set(x1, -0.58, 0);
       cart2.position.set(x2, -0.58, 0);
 
@@ -1184,8 +1182,10 @@
       field.rotation.x = ctx.motionTime * 0.24;
 
       fieldCurves.forEach((c, idx) => {
-        const pt = c.userData.curve.getPointAt(fract(ctx.motionTime * 0.35 + idx * 0.125));
+        const u = fract(ctx.motionTime * 0.35 + idx * 0.125);
+        const pt = c.userData.curve.getPointAt(u);
         pulseDots[idx].position.copy(pt);
+        pulseDots[idx].scale.setScalar(0.35 + 0.85 * Math.sin(u * Math.PI));
       });
 
       const fLen = clamp((0.5 + qNorm) / (eps * Math.pow(0.5 + rNorm, 1.4)), 0.32, 1.55);
@@ -1346,6 +1346,7 @@
         if (!photonList[i].visible) continue;
         const u = fract(ctx.motionTime * 0.68 + i / pActive);
         photonList[i].position.set(mix(-3.1, -1.45, u), mix(1.45, -0.55 + (i % 4) * 0.38, u), ((i % 3) - 1) * 0.35);
+        photonList[i].scale.setScalar(0.35 + 0.8 * Math.sin(u * Math.PI));
       }
 
       const emitActive = kMax > 0.01;
@@ -1358,6 +1359,7 @@
           if (!eList[i].visible) continue;
           const u = fract(ctx.motionTime * eSpeed + i / eCount);
           eList[i].position.set(mix(-1.15, 1.5, u), ((i % 5) - 2) * 0.36 + Math.sin(u * 4 + i) * 0.08, ((i % 3) - 1) * 0.3);
+          eList[i].scale.setScalar(0.35 + 0.8 * Math.sin(u * Math.PI));
         }
       }
       ammeter.pivot.rotation.z = emitActive ? mix(1.85, -1.75, clamp(intensity * (0.4 + Math.min(0.6, kMax * 0.2)), 0.1, 1)) : 1.85;

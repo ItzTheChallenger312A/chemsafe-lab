@@ -223,11 +223,8 @@
       syncObserveWaypoints();
       window.OmniLabProgress?.refreshUI();
     };
-    if (window.OmniLabBackdrop?.focusRoom) {
-      window.OmniLabBackdrop.focusRoom('home', arrive);
-    } else {
-      arrive();
-    }
+    arrive();
+    window.OmniLabBackdrop?.focusRoom?.('home');
   }
 
   function refreshLocalizedElements(){
@@ -269,7 +266,7 @@
     document.documentElement.lang = state.language;
     updatePageTitle();
     const metaDescription = document.querySelector('meta[name="description"]');
-    if (metaDescription) metaDescription.content = tx('OmniLab STEM — không gian học tập STEM đa lĩnh vực với mô phỏng trực quan, kiến thức chuẩn THPT và hướng dẫn an toàn.');
+    if (metaDescription) metaDescription.content = tx('OmniLab STEM - ứng dụng học Hóa học và 75 mô phỏng 3D/2D cho Thiên văn, Hạt nhân, Trái Đất, Vật lý, Sinh học.');
     if (els.languageSelect) els.languageSelect.value = state.language;
     const picker = els.languageSelect?.closest('.language-picker');
     if (picker){
@@ -307,13 +304,13 @@
       setLocalizedHtml(els.safetyTips, run.tips.map(t => `<li>${t}</li>`).join(''));
       setLocalizedText(els.stageScenario, `${r.reference ? 'Tham khảo · ' : 'Hóa chất · '}${a.formula} + ${b.formula}${activeConditionText() ? ' · ' + activeConditionText() : ''}`);
       setLocalizedText(els.simHint, state.running
-        ? 'Đang mô phỏng — theo dõi đồng hồ đo và đèn cảnh báo.'
+        ? 'Đang mô phỏng: theo dõi đồng hồ đo và đèn cảnh báo.'
         : state.done
-          ? 'Đã kết thúc mô phỏng — xem cơ chế khoa học và tình huống sơ cứu.'
+          ? 'Đã kết thúc mô phỏng: xem cơ chế khoa học và tình huống sơ cứu.'
           : run.hint);
       const noChange = isNoChangeReaction(r);
       setStartLabel(state.running
-        ? (noChange ? 'Đang quan sát…' : 'Đang phản ứng…')
+        ? (noChange ? 'Đang quan sát...' : 'Đang phản ứng...')
         : state.done
           ? (noChange ? 'Quan sát lại' : 'Chạy lại phản ứng')
           : (noChange ? 'Quan sát hỗn hợp' : 'Bắt đầu phản ứng'));
@@ -657,12 +654,8 @@
       window.OmniLabProgress?.refreshUI();
       syncHoloSwitchUI();
     };
-    window.OmniLabProgress?.refreshUI();
-    if (window.OmniLabBackdrop?.focusRoom) {
-      window.OmniLabBackdrop.focusRoom('earth', enterSimRoom);
-    } else {
-      enterSimRoom();
-    }
+    enterSimRoom();
+    window.OmniLabBackdrop?.focusRoom?.('earth');
   }
 
   init();

@@ -676,7 +676,7 @@ function srNuclearReactor(ctx, w, h, p, t, a, b, tr) {
   ctx.restore();
   srArrow(ctx, w * 0.12, cy - vh * 0.18, w * 0.12, cy + vh * 0.12, "#67e8f9", 2, 8);
   srPanel(ctx, w * 0.73, h * 0.22, w * 0.2, h * 0.56, "rgba(5,18,31,0.82)", "rgba(125,211,252,0.25)");
-  srLabel(ctx, tr, ["rod", "rod", "rod", "棒", "棒", "tige"], w * 0.765, h * 0.28, 14, "#cbd5e1");
+  srLabel(ctx, tr, ["thanh đk", "rod", "控制棒", "制御棒", "제어봉", "tige"], w * 0.765, h * 0.28, 14, "#cbd5e1");
   srGauge(ctx, w * 0.755, h * 0.33, w * 0.15, 11, a, "#94a3b8", "#e2e8f0");
   srLabel(ctx, tr, ["n", "n", "n", "n", "n", "n"], w * 0.765, h * 0.46, 15, "#a5f3fc");
   srGauge(ctx, w * 0.755, h * 0.51, w * 0.15, 11, b, "#22d3ee", "#fbbf24");
@@ -988,9 +988,9 @@ function srNuclearDating(ctx, w, h, p, t, a, b, tr) {
   srArrow(ctx, mx, my, mx + Math.cos(-Math.PI / 2 + ageHL * Math.PI * 2) * mr * 0.65, my + Math.sin(-Math.PI / 2 + ageHL * Math.PI * 2) * mr * 0.65, "#fef3c7", 2, 7);
   srLabel(ctx, tr, ["T½", "T½", "T½", "T½", "T½", "T½"], mx, gy + gh * 0.68, 14, "#fbbf24", "center");
   srValue(ctx, half, mx, gy + gh * 0.77, 24, "#fef3c7", "center", 0);
-  srLabel(ctx, tr, ["parent", "parent", "parent", "parent", "parent", "parent"], gx + 18, gy + 18, 11, "#94a3b8");
+  srLabel(ctx, tr, ["hạt mẹ", "parent", "parent", "parent", "parent", "parent"], gx + 18, gy + 18, 11, "#94a3b8");
   srGauge(ctx, gx + 18, gy + gh * 0.9, gw * 0.34, 9, parent, "#fbbf24", "#fef3c7");
-  srLabel(ctx, tr, ["daughter", "daughter", "daughter", "daughter", "daughter", "daughter"], gx + gw * 0.54, gy + 18, 11, "#94a3b8");
+  srLabel(ctx, tr, ["hạt con", "daughter", "daughter", "daughter", "daughter", "daughter"], gx + gw * 0.54, gy + 18, 11, "#94a3b8");
   srGauge(ctx, gx + gw * 0.54, gy + gh * 0.9, gw * 0.34, 9, 1 - parent, "#0f766e", "#5eead4");
   srValue(ctx, ageHL * half, w * 0.27, h * 0.84, 21, "#e2e8f0", "center", 0);
   ctx.restore();
@@ -1184,7 +1184,7 @@ function srNuclearPassive(ctx, w, h, p, t, a, b, tr) {
     var xx = rx + (i + 0.5) * rw / 7;
     srArrow(ctx, xx, ry + rh * 0.7, xx + Math.sin(t * 0.5 + i) * 4, ry + rh * 0.15, "rgba(165,243,252,0.55)", 1.2, 5);
   }
-  srLabel(ctx, tr, ["natural circulation", "natural circulation", "自然循环", "自然循環", "자연 순환", "circulation naturelle"], w * 0.54, h * 0.84, 13, "#a5f3fc", "center");
+  srLabel(ctx, tr, ["đối lưu tự nhiên", "natural circulation", "自然循环", "自然循環", "자연 순환", "circulation naturelle"], w * 0.54, h * 0.84, 13, "#a5f3fc", "center");
   srGauge(ctx, w * 0.14, h * 0.82, w * 0.26, 11, temp, "#fbbf24", "#ef4444");
   srGauge(ctx, w * 0.68, h * 0.82, w * 0.22, 11, b, "#0e7490", "#67e8f9");
   ctx.restore();
@@ -1636,7 +1636,7 @@ function srAstroCNO(ctx, w, h, p, t, a, b, tr) {
   srNucleus(ctx, cx, cy, 22, t * 0.15, 6, 0.8);
   srPanel(ctx, w * 0.69, h * 0.23, w * 0.22, h * 0.52, "rgba(5,18,31,0.76)", "rgba(196,181,253,0.22)");
   srLabel(ctx, tr, ["C · N · O", "C · N · O", "C · N · O", "C · N · O", "C · N · O", "C · N · O"], w * 0.74, h * 0.3, 17, "#c4b5fd");
-  srLabel(ctx, tr, ["catalyst cycle", "catalyst cycle", "催化循环", "触媒サイクル", "촉매 순환", "cycle catalytique"], w * 0.74, h * 0.39, 12, "#94a3b8");
+  srLabel(ctx, tr, ["vòng xúc tác", "catalyst cycle", "催化循环", "触媒サイクル", "촉매 순환", "cycle catalytique"], w * 0.74, h * 0.39, 12, "#94a3b8");
   srGauge(ctx, w * 0.72, h * 0.49, w * 0.16, 11, a, "#38bdf8", "#fb923c");
   srValue(ctx, a, w * 0.8, h * 0.61, 22, "#fde68a", "center");
   srLabel(ctx, tr, ["⁴He", "⁴He", "⁴He", "⁴He", "⁴He", "⁴He"], w * 0.8, h * 0.69, 15, "#fef3c7", "center");
@@ -1717,11 +1717,11 @@ function srAstroSunLife(ctx, w, h, p, t, a, b, tr) {
   var gx = w * 0.7, gy = h * 0.16, gh = h * 0.68;
   ctx.save(); ctx.strokeStyle = "rgba(148,163,184,0.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(gx, gy + 12); ctx.lineTo(gx, gy + gh - 12); ctx.stroke(); ctx.restore();
   var names = [
-    ["protostar", "protostar", "原恒星", "原始星", "원시별", "proto-étoile"],
-    ["main sequence", "main sequence", "主序星", "主系列星", "주계열성", "séquence principale"],
-    ["red giant", "red giant", "红巨星", "赤色巨星", "적색거성", "géante rouge"],
-    ["nebula", "nebula", "星云", "星雲", "성운", "nébuleuse"],
-    ["white dwarf", "white dwarf", "白矮星", "白色矮星", "백색왜성", "naine blanche"]
+    ["tiền sao", "protostar", "原恒星", "原始星", "원시별", "proto-étoile"],
+    ["dãy chính", "main sequence", "主序星", "主系列星", "주계열성", "séquence principale"],
+    ["khổng lồ đỏ", "red giant", "红巨星", "赤色巨星", "적색거성", "géante rouge"],
+    ["tinh vân", "nebula", "星云", "星雲", "성운", "nébuleuse"],
+    ["lùn trắng", "white dwarf", "白矮星", "白色矮星", "백색왜성", "naine blanche"]
   ];
   for (i = 0; i < 5; i++) {
     var y = gy + i / 4 * (gh - 24);
@@ -1940,9 +1940,9 @@ function srAstroEclipses(ctx, w, h, p, t, a, b, tr) {
   ctx.save(); ctx.strokeStyle = "rgba(226,232,240,0.2)"; ctx.setLineDash([4, 7]); ctx.beginPath(); ctx.moveTo(sx + sunR, y); ctx.lineTo(w * 0.92, y); ctx.stroke(); ctx.restore();
   srArrow(ctx, sx + sunR * 1.3, y, mx - moonR * 1.4, my, "rgba(251,191,36,0.5)", 1.5, 6);
   srLabel(ctx, tr, [solar ? "☼" : "☾", solar ? "☼" : "☾", solar ? "☼" : "☾", solar ? "☼" : "☾", solar ? "☼" : "☾", solar ? "☼" : "☾"], w * 0.5, h * 0.18, 22, solar ? "#fde68a" : "#c4b5fd", "center");
-  srLabel(ctx, tr, [solar ? "solar" : "lunar", solar ? "solar" : "lunar", solar ? "日食" : "月食", solar ? "日食" : "月食", solar ? "일식" : "월식", solar ? "solaire" : "lunaire"], w * 0.5, h * 0.25, 14, "#e2e8f0", "center");
+  srLabel(ctx, tr, [solar ? "nhật thực" : "nguyệt thực", solar ? "solar" : "lunar", solar ? "日食" : "月食", solar ? "日食" : "月食", solar ? "일식" : "월식", solar ? "solaire" : "lunaire"], w * 0.5, h * 0.25, 14, "#e2e8f0", "center");
   srPanel(ctx, w * 0.36, h * 0.73, w * 0.28, h * 0.16, "rgba(5,18,31,0.76)", "rgba(148,163,184,0.2)");
-  srLabel(ctx, tr, ["alignment", "alignment", "对齐", "整列", "정렬", "alignement"], w * 0.39, h * 0.78, 11, "#94a3b8");
+  srLabel(ctx, tr, ["thẳng hàng", "alignment", "对齐", "整列", "정렬", "alignement"], w * 0.39, h * 0.78, 11, "#94a3b8");
   srGauge(ctx, w * 0.39, h * 0.84, w * 0.22, 8, align, "#475569", "#fbbf24");
   ctx.restore();
 }
@@ -2087,8 +2087,8 @@ function srAstroDoppler(ctx, w, h, p, t, a, b, tr) {
     ctx.fillStyle = "rgba(2,6,23,0.85)"; ctx.fillRect(base, gy + gh * 0.28, 2, gh * 0.22);
     ctx.fillStyle = vel >= 0 ? "#fb7185" : "#60a5fa"; ctx.fillRect(base + shift, gy + gh * 0.56, 2, gh * 0.12);
   }
-  srLabel(ctx, tr, ["rest", "rest", "rest", "rest", "rest", "rest"], gx + gw / 2, gy + gh * 0.2, 11, "#94a3b8", "center");
-  srLabel(ctx, tr, ["observed", "observed", "observed", "observed", "observed", "observed"], gx + gw / 2, gy + gh * 0.76, 11, vel >= 0 ? "#fda4af" : "#93c5fd", "center");
+  srLabel(ctx, tr, ["đứng yên", "rest", "rest", "rest", "rest", "repos"], gx + gw / 2, gy + gh * 0.2, 11, "#94a3b8", "center");
+  srLabel(ctx, tr, ["quan sát", "observed", "observed", "observed", "observed", "observé"], gx + gw / 2, gy + gh * 0.76, 11, vel >= 0 ? "#fda4af" : "#93c5fd", "center");
   srValue(ctx, vel, w * 0.8, h * 0.82, 20, vel >= 0 ? "#fb7185" : "#60a5fa", "center");
   srValue(ctx, 1 + vel * 0.18, w * 0.8, h * 0.88, 13, "#e2e8f0", "center", 3);
   ctx.restore();
@@ -2181,9 +2181,9 @@ function srAstroTransit(ctx, w, h, p, t, a, b, tr) {
     }
     ctx.globalAlpha = 1;
     srPanel(ctx, w * 0.76, h * 0.23, w * 0.17, h * 0.47, "rgba(5,18,31,0.78)", "rgba(251,146,60,0.26)");
-    srLabel(ctx, tr, ["accretion", "accretion", "吸积", "降着", "강착", "accrétion"], w * 0.8, h * 0.29, 12, "#fdba74");
+    srLabel(ctx, tr, ["bồi tụ", "accretion", "吸积", "降着", "강착", "accrétion"], w * 0.8, h * 0.29, 12, "#fdba74");
     srGauge(ctx, w * 0.785, h * 0.37, w * 0.12, 10, b, "#9a3412", "#fef3c7");
-    srLabel(ctx, tr, ["lensing", "lensing", "引力透镜", "重力レンズ", "중력렌즈", "lentille gravitationnelle"], w * 0.8, h * 0.53, 11, "#fde68a");
+    srLabel(ctx, tr, ["thấu kính", "lensing", "引力透镜", "重力レンズ", "중력렌즈", "lentille gravitationnelle"], w * 0.8, h * 0.53, 11, "#fde68a");
     srGauge(ctx, w * 0.785, h * 0.61, w * 0.12, 10, a, "#475569", "#fbbf24");
     ctx.restore();
   }
@@ -2386,8 +2386,8 @@ function srEarthConvergent(ctx, w, h, p, t, a, b, tr) {
     ctx.fillStyle = i % 2 ? "#fbbf24" : "#fb7185"; ctx.globalAlpha = (1 - u) * b * 0.6; ctx.beginPath(); ctx.arc(xx, yy, 2, 0, Math.PI * 2); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  srLabel(ctx, tr, ["subduction", "subduction", "俯冲", "沈み込み", "섭입", "subduction"], w * 0.68, h * 0.77, 13, "#fdba74", "center");
-  srLabel(ctx, tr, ["collision", "collision", "碰撞", "衝突", "충돌", "collision"], w * 0.49, h * 0.82, 13, "#fde68a", "center");
+  srLabel(ctx, tr, ["hút chìm", "subduction", "俯冲", "沈み込み", "섭입", "subduction"], w * 0.68, h * 0.77, 13, "#fdba74", "center");
+  srLabel(ctx, tr, ["va chạm", "collision", "碰撞", "衝突", "충돌", "collision"], w * 0.49, h * 0.82, 13, "#fde68a", "center");
   srGauge(ctx, w * 0.12, h * 0.88, w * 0.28, 8, a, "#475569", "#fbbf24");
   ctx.restore();
 }
@@ -2413,8 +2413,8 @@ function srEarthDivergent(ctx, w, h, p, t, a, b, tr) {
     ctx.beginPath(); ctx.arc(xx, yy, 2.2, 0, Math.PI * 2); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  srLabel(ctx, tr, ["new crust", "new crust", "新地壳", "新しい地殻", "새 지각", "nouvelle croûte"], cx, h * 0.79, 14, "#fde68a", "center");
-  srLabel(ctx, tr, ["rift", "rift", "裂谷", "リフト", "열곡", "rift"], cx, h * 0.87, 12, "#fdba74", "center");
+  srLabel(ctx, tr, ["vỏ mới", "new crust", "新地壳", "新しい地殻", "새 지각", "nouvelle croûte"], cx, h * 0.79, 14, "#fde68a", "center");
+  srLabel(ctx, tr, ["tách giãn", "rift", "裂谷", "リフト", "열곡", "rift"], cx, h * 0.87, 12, "#fdba74", "center");
   srGauge(ctx, w * 0.12, h * 0.87, w * 0.25, 8, a, "#475569", "#fbbf24");
   srGauge(ctx, w * 0.67, h * 0.87, w * 0.21, 8, b, "#ef4444", "#fef3c7");
   ctx.restore();
@@ -2445,7 +2445,7 @@ function srEarthTransform(ctx, w, h, p, t, a, b, tr) {
     ctx.beginPath(); ctx.arc(cx + (srRnd(i, 252) - 0.5) * w * 0.35, cy + Math.sin(i * 2.4) * h * 0.08, 1.8, 0, Math.PI * 2); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  srLabel(ctx, tr, ["fault", "fault", "断层", "断層", "단층", "faille"], w * 0.5, h * 0.84, 14, "#fde68a", "center");
+  srLabel(ctx, tr, ["đứt gãy", "fault", "断层", "断層", "단층", "faille"], w * 0.5, h * 0.84, 14, "#fde68a", "center");
   srGauge(ctx, w * 0.14, h * 0.87, w * 0.25, 8, a, "#475569", "#fbbf24");
   srGauge(ctx, w * 0.65, h * 0.87, w * 0.21, 8, b, "#7f1d1d", "#fb7185");
   ctx.restore();
@@ -2487,7 +2487,7 @@ function srEarthSeismic(ctx, w, h, p, t, a, b, tr) {
   }
   srLabel(ctx, tr, ["P", "P", "P", "P", "P", "P"], w * 0.09, h * 0.7, 13, "#fbbf24");
   srLabel(ctx, tr, ["S", "S", "S", "S", "S", "S"], w * 0.09, h * 0.765, 13, "#fb7185");
-  srLabel(ctx, tr, ["surface", "surface", "surface", "surface", "surface", "surface"], w * 0.09, h * 0.83, 12, "#a78bfa");
+  srLabel(ctx, tr, ["sóng mặt", "surface", "面波", "表面波", "표면파", "surface"], w * 0.09, h * 0.83, 12, "#a78bfa");
   srValue(ctx, 2 + a * 650, w * 0.18, h * 0.9, 16, "#fda4af", "center", 0);
   ctx.restore();
 }
@@ -2522,9 +2522,9 @@ function srEarthVolcano(ctx, w, h, p, t, a, b, tr) {
     ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = Math.max(2, flowW * 0.25); ctx.stroke(); ctx.restore();
   }
   srPanel(ctx, w * 0.74, h * 0.22, w * 0.18, h * 0.5, "rgba(5,18,31,0.76)", "rgba(251,146,60,0.22)");
-  srLabel(ctx, tr, ["viscosity", "viscosity", "黏度", "粘度", "점도", "viscosité"], w * 0.78, h * 0.28, 12, "#fdba74");
+  srLabel(ctx, tr, ["độ nhớt", "viscosity", "黏度", "粘度", "점도", "viscosité"], w * 0.78, h * 0.28, 12, "#fdba74");
   srGauge(ctx, w * 0.765, h * 0.35, w * 0.13, 10, visc, "#fbbf24", "#7c2d12");
-  srLabel(ctx, tr, ["gas", "gas", "gas", "gas", "gas", "gas"], w * 0.78, h * 0.5, 13, "#cbd5e1");
+  srLabel(ctx, tr, ["lượng khí", "gas", "气体", "ガス", "가스", "gaz"], w * 0.78, h * 0.5, 13, "#cbd5e1");
   srGauge(ctx, w * 0.765, h * 0.56, w * 0.13, 10, b, "#475569", "#fef3c7");
   srValue(ctx, explosive, w * 0.83, h * 0.68, 21, visc > 0.55 ? "#fb7185" : "#fbbf24", "center");
   ctx.restore();
@@ -2563,9 +2563,9 @@ function srEarthGreenhouse(ctx, w, h, p, t, a, b, tr) {
     srArrow(ctx, x, y + 10, x + side * 5, trapped ? y + h * 0.08 : y - 12, "#fb7185", 1.5, 5); ctx.restore();
   }
   srPanel(ctx, w * 0.74, h * 0.23, w * 0.18, h * 0.48, "rgba(5,18,31,0.76)", "rgba(251,113,133,0.22)");
-  srLabel(ctx, tr, ["in", "in", "in", "in", "in", "in"], w * 0.79, h * 0.29, 12, "#fde68a");
+  srLabel(ctx, tr, ["thu vào", "in", "入", "入射", "입사", "entrée"], w * 0.79, h * 0.29, 12, "#fde68a");
   srGauge(ctx, w * 0.765, h * 0.35, w * 0.13, 9, b, "#f59e0b", "#fef3c7");
-  srLabel(ctx, tr, ["out", "out", "out", "out", "out", "out"], w * 0.79, h * 0.5, 12, "#fda4af");
+  srLabel(ctx, tr, ["phát ra", "out", "出", "放射", "방출", "sortie"], w * 0.79, h * 0.5, 12, "#fda4af");
   srGauge(ctx, w * 0.765, h * 0.56, w * 0.13, 9, 1 - a * 0.65, "#7f1d1d", "#fb7185");
   srValue(ctx, 15 + a * 24 + b * 4, w * 0.83, h * 0.68, 20, "#fda4af", "center", 1);
   ctx.restore();
@@ -2576,11 +2576,11 @@ function srEarthCarbon(ctx, w, h, p, t, a, b, tr) {
   var pts = [[w * 0.5, h * 0.2], [w * 0.78, h * 0.4], [w * 0.64, h * 0.74], [w * 0.32, h * 0.74], [w * 0.18, h * 0.4]];
   var cols = ["#38bdf8", "#34d399", "#a16207", "#64748b", "#0e7490"];
   var labels = [
-    ["atmosphere", "atmosphere", "大气", "大気", "대기", "atmosphère"],
-    ["biosphere", "biosphere", "生物圈", "生物圏", "생물권", "biosphère"],
-    ["soil", "soil", "土壤", "土壌", "토양", "sol"],
-    ["fossil", "fossil", "化石", "化石", "화석", "fossiles"],
-    ["ocean", "ocean", "海洋", "海洋", "해양", "océan"]
+    ["khí quyển", "atmosphere", "大气", "大気", "대기", "atmosphère"],
+    ["sinh quyển", "biosphere", "生物圈", "生物圏", "생물권", "biosphère"],
+    ["đất", "soil", "土壤", "土壌", "토양", "sol"],
+    ["hóa thạch", "fossil", "化石", "化石", "화석", "fossiles"],
+    ["đại dương", "ocean", "海洋", "海洋", "해양", "océan"]
   ];
   for (var i = 0; i < 5; i++) {
     var next = (i + 1) % 5, midx = (pts[i][0] + pts[next][0]) / 2, midy = (pts[i][1] + pts[next][1]) / 2;
@@ -2693,7 +2693,7 @@ function srEarthENSO(ctx, w, h, p, t, a, b, tr) {
   }
   ctx.globalAlpha = 1;
   srPanel(ctx, w * 0.72, h * 0.84, w * 0.2, h * 0.11, "rgba(5,18,31,0.76)", "rgba(56,189,248,0.22)", 7);
-  var phase = index > 0.2 ? ["El Niño", "El Niño", "厄尔尼诺", "エルニーニョ", "엘니뇨", "El Niño"] : index < -0.2 ? ["La Niña", "La Niña", "拉尼娜", "ラニーニャ", "라니냐", "La Niña"] : ["neutral", "neutral", "neutral", "neutral", "neutral", "neutral"];
+  var phase = index > 0.2 ? ["El Niño", "El Niño", "厄尔尼诺", "エルニーニョ", "엘니뇨", "El Niño"] : index < -0.2 ? ["La Niña", "La Niña", "拉尼娜", "ラニーニャ", "라니냐", "La Niña"] : ["trung tính", "neutral", "中性", "中立", "중립", "neutre"];
   srLabel(ctx, tr, phase, w * 0.82, h * 0.88, 13, index > 0.2 ? "#fb923c" : index < -0.2 ? "#67e8f9" : "#cbd5e1", "center");
   srGauge(ctx, w * 0.75, h * 0.93, w * 0.14, 6, a, "#38bdf8", "#ef4444");
   ctx.restore();
@@ -2756,9 +2756,9 @@ function srEarthWater(ctx, w, h, p, t, a, b, tr) {
   ctx.save(); ctx.strokeStyle = "#67e8f9"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(w * 0.29, h * 0.56); ctx.bezierCurveTo(w * 0.34, h * 0.63, w * 0.43, h * 0.66, w * 0.52, sea); ctx.stroke(); ctx.restore();
   srArrow(ctx, w * 0.42, h * 0.43, w * 0.5, h * 0.3, "rgba(165,243,252,0.5)", 1.5, 6);
   srArrow(ctx, w * 0.52, h * 0.37, w * 0.58, h * 0.6, "rgba(56,189,248,0.6)", 1.5, 6);
-  srLabel(ctx, tr, ["evaporation", "evaporation", "蒸发", "蒸発", "증발", "évaporation"], w * 0.72, h * 0.16, 12, "#a5f3fc", "center");
-  srLabel(ctx, tr, ["rain", "rain", "降雨", "降水", "강수", "pluie"], w * 0.75, h * 0.48, 12, "#93c5fd", "center");
-  srLabel(ctx, tr, ["runoff", "runoff", "径流", "流出", "유출", "ruissellement"], w * 0.3, h * 0.83, 12, "#67e8f9", "center");
+  srLabel(ctx, tr, ["bốc hơi", "evaporation", "蒸发", "蒸発", "증발", "évaporation"], w * 0.72, h * 0.16, 12, "#a5f3fc", "center");
+  srLabel(ctx, tr, ["mưa", "rain", "降雨", "降水", "강수", "pluie"], w * 0.75, h * 0.48, 12, "#93c5fd", "center");
+  srLabel(ctx, tr, ["dòng chảy", "runoff", "径流", "流出", "유출", "ruissellement"], w * 0.3, h * 0.83, 12, "#67e8f9", "center");
   srGauge(ctx, w * 0.12, h * 0.9, w * 0.28, 8, a, "#164e63", "#fbbf24");
   srGauge(ctx, w * 0.61, h * 0.9, w * 0.27, 8, b, "#0e7490", "#93c5fd");
   ctx.restore();
@@ -2798,7 +2798,7 @@ function srEarthMagnetic(ctx, w, h, p, t, a, b, tr) {
   srPanel(ctx, w * 0.76, h * 0.24, w * 0.17, h * 0.46, "rgba(5,18,31,0.76)", "rgba(34,211,238,0.22)");
   srLabel(ctx, tr, ["B", "B", "B", "B", "B", "B"], w * 0.81, h * 0.3, 16, "#a5f3fc");
   srGauge(ctx, w * 0.785, h * 0.37, w * 0.12, 10, a, "#0e7490", "#67e8f9");
-  srLabel(ctx, tr, ["solar wind", "solar wind", "太阳风", "太陽風", "태양풍", "vent solaire"], w * 0.81, h * 0.54, 11, "#fde68a");
+  srLabel(ctx, tr, ["gió Mặt Trời", "solar wind", "太阳风", "太陽風", "태양풍", "vent solaire"], w * 0.81, h * 0.54, 11, "#fde68a");
   srGauge(ctx, w * 0.785, h * 0.61, w * 0.12, 10, b, "#a16207", "#fef3c7");
   ctx.restore();
 }
@@ -2829,9 +2829,10 @@ function drawPhysicsScene(ctx, lesson, sim, w, h, time, tr) {
   switch (kind) {
     case "free-fall": {
       var groundY = H * 0.73, topY = H * (0.44 - a * 0.24), drag = c * 0.35;
-      var cyc = srFract(t * (0.22 + drag * 0.08)), e = Math.max(0.15, 0.25 + b * 0.68 - drag * 0.2);
-      var yNorm = cyc < 0.45 ? 1 - Math.pow(cyc / 0.45, 2) : cyc < 0.78 ? e * e * (1 - Math.pow(2 * (cyc - 0.45) / 0.33 - 1, 2)) : Math.pow(e, 4) * (1 - Math.pow(2 * (cyc - 0.78) / 0.22 - 1, 2));
-      var vNorm = cyc < 0.45 ? (cyc / 0.45) : Math.abs(Math.cos(cyc * Math.PI * 3)) * e;
+      var e = Math.max(0.15, 0.25 + b * 0.68 - drag * 0.2);
+      var ffSpeed = 1 + drag * 0.36;
+      var ff = srPhysicsFreeFallState(t, ffSpeed, e);
+      var yNorm = ff.yNorm, vNorm = Math.abs(ff.velNorm);
       var by = groundY - 14 - yNorm * (groundY - topY);
       var towerX = W * 0.44;
       srPanel(ctx, W * 0.16, groundY, W * 0.56, 10, "rgba(51,65,85,0.85)", "#64748b", 4);
@@ -2843,16 +2844,20 @@ function drawPhysicsScene(ctx, lesson, sim, w, h, time, tr) {
       }
       ctx.strokeStyle = "rgba(56,189,248,0.28)"; ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(towerX - 42, topY - 14); ctx.lineTo(towerX + 40, topY - 14); ctx.stroke(); ctx.setLineDash([]);
-      for (var st = 1; st <= 4; st++) {
-        var stFrac = Math.max(0, cyc - st * 0.05);
-        var sySt = stFrac < 0.45 ? 1 - Math.pow(stFrac / 0.45, 2) : yNorm;
-        srHalo(ctx, towerX, groundY - 14 - sySt * (groundY - topY), 10, "#38bdf8", 0.16 * (1 - st * 0.2));
+      if (!ff.settled) {
+        for (var st = 1; st <= 4; st++) {
+          var sySt = srPhysicsFreeFallState(Math.max(0, t - st * 0.09), ffSpeed, e).yNorm;
+          srHalo(ctx, towerX, groundY - 14 - sySt * (groundY - topY), 10, "#38bdf8", 0.16 * (1 - st * 0.2));
+        }
       }
+      if (ff.flash > 0.01) srHalo(ctx, towerX, groundY - 6, 26 + (1 - ff.flash) * 18, "#38bdf8", ff.flash * 0.45);
       srHalo(ctx, towerX, by, 34, "#38bdf8", 0.34);
       srDisk(ctx, towerX, by, 14, "#bae6fd", "#38bdf8", "#0284c7");
-      srArrow(ctx, towerX + 26, by, towerX + 26, Math.min(groundY - 4, by + 18 + vNorm * 40), "#fbbf24", 2.2, 7);
+      if (vNorm > 0.04) {
+        srArrow(ctx, towerX + 26, by, towerX + 26, Math.min(groundY - 4, by + 18 + vNorm * 40), "#fbbf24", 2.2, 7);
+        ui("v", towerX + 40, Math.min(groundY - 12, by + 24), "#fbbf24");
+      }
       ui("h", towerX - 66, (topY + groundY) * 0.5, "#7dd3fc");
-      ui("v", towerX + 40, Math.min(groundY - 12, by + 24), "#fbbf24");
       srPanel(ctx, W * 0.72, H * 0.22, W * 0.15, H * 0.52, "rgba(15,23,42,0.72)", "rgba(56,189,248,0.35)", 8);
       var peH = yNorm * (H * 0.32), keH = (1 - yNorm) * (H * 0.32);
       srPanel(ctx, W * 0.75, H * 0.64 - peH, 16, Math.max(4, peH), "rgba(56,189,248,0.85)", "#bae6fd", 3);
@@ -2882,14 +2887,41 @@ function drawPhysicsScene(ctx, lesson, sim, w, h, time, tr) {
       ctx.strokeStyle = "rgba(52,211,153,0.35)"; ctx.setLineDash([3, 4]);
       ctx.beginPath(); ctx.moveTo(sx + rng * 0.5, sy); ctx.lineTo(sx + rng * 0.5, sy - peak); ctx.stroke(); ctx.setLineDash([]);
       srEllipse(ctx, sx + rng, sy - 2, 16, 6, 0, "#f43f5e", 2);
-      var ut = srFract(t * 0.34), bx = sx + rng * ut, byp = sy - 4 * peak * ut * (1 - ut);
-      var vyComp = 36 * Math.sin(ang) * (1 - 2 * ut);
+      var tF2 = 2.0 + v * 1.4;
+      var peakScale2 = Math.max(12, peak);
+      var vxVis2 = rng / tF2;
+      var vyImpVis2 = (4 * peakScale2) / tF2;
+      var proj2 = srPhysicsProjectileState(
+        t,
+        tF2,
+        0,
+        peakScale2,
+        0.48,
+        vxVis2,
+        vyImpVis2,
+        sx,
+        sx + rng,
+        W * 0.86 - 12,
+        0,
+        function (u) {
+          return {
+            x: sx + rng * u,
+            y: 4 * peak * u * (1 - u),
+            vy: 36 * Math.sin(ang) * (1 - 2 * u)
+          };
+        }
+      );
+      var bx = proj2.x, byp = sy - proj2.y;
+      var vxArr2 = t <= tF2 ? 42 * Math.cos(ang) : (proj2.vx / Math.max(1, vxVis2)) * 42 * Math.cos(ang);
+      var vyComp = t <= tF2 ? proj2.vy : (proj2.vy / Math.max(1, vyImpVis2)) * 36 * Math.sin(ang);
       srHalo(ctx, bx, byp, 26, "#fbbf24", 0.35);
       srDisk(ctx, bx, byp, 11, "#fef08a", "#fbbf24", "#d97706");
-      srArrow(ctx, bx, byp, bx + 42 * Math.cos(ang), byp, "#34d399", 2, 6);
-      srArrow(ctx, bx, byp, bx, byp - vyComp, "#fbbf24", 2, 6);
+      if (Math.abs(vxArr2) > 2) {
+        srArrow(ctx, bx, byp, bx + vxArr2, byp, "#34d399", 2, 6);
+        ui("vx", bx + vxArr2 + 8, byp - 8, "#34d399");
+      }
+      if (Math.abs(vyComp) > 2) srArrow(ctx, bx, byp, bx, byp - vyComp, "#fbbf24", 2, 6);
       ui("Hmax", sx + rng * 0.5, sy - peak - 14, "#7dd3fc");
-      ui("vx", bx + 48 * Math.cos(ang), byp - 8, "#34d399");
       ui("R", sx + rng * 0.5, sy + 18, "#94a3b8");
       break;
     }
@@ -2901,12 +2933,16 @@ function drawPhysicsScene(ctx, lesson, sim, w, h, time, tr) {
       ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.arc(x0, y0, 34, -rad, 0); ctx.stroke();
       ui("alpha", x0 + 50, y0 - 12, "#7dd3fc");
-      var drive = Math.max(0.05, Math.sin(rad) - b * 0.55 * Math.cos(rad));
-      var slide = srFract(t * (0.14 + drive * 0.45));
-      var fracPos = 0.2 + 0.62 * slide;
-      var bxInc = x1 - Math.cos(rad) * len * fracPos, byInc = y1 + Math.sin(rad) * len * fracPos;
+      var drive = Math.max(0, Math.sin(rad) - b * 0.55 * Math.cos(rad));
       var bSize = 22 + c * 14;
+      var fracStart = 0.16, fracMax = Math.max(0.28, 0.95 - (bSize * 0.72) / len);
+      var inc = srPhysicsInclineState(t, drive * 1.15, (fracMax - fracStart) * 5.0);
+      var fracPos = fracStart + inc.dist / 5.0;
+      var bxInc = x1 - Math.cos(rad) * len * fracPos, byInc = y1 + Math.sin(rad) * len * fracPos;
       var nx = -Math.sin(rad), ny = -Math.cos(rad);
+      ctx.save(); ctx.translate(x0, y0); ctx.rotate(-rad);
+      srPanel(ctx, -4, -18, 8, 18, "rgba(34,211,238,0.85)", "#a5f3fc", 2);
+      ctx.restore();
       var cxInc = bxInc + nx * (bSize * 0.55), cyInc = byInc + ny * (bSize * 0.55);
       ctx.save(); ctx.translate(cxInc, cyInc); ctx.rotate(-rad);
       srPanel(ctx, -bSize * 0.7, -bSize * 0.5, bSize * 1.4, bSize, "rgba(245,158,11,0.88)", "#fef08a", 5);
@@ -2943,30 +2979,27 @@ function drawPhysicsScene(ctx, lesson, sim, w, h, time, tr) {
       break;
     }
     case "collision": {
-      var uC = srFract(t * 0.28), w1 = 42 + a * 26, w2 = 42 + b * 26, rest = 0.2 + c * 0.8;
-      var hitX = W * 0.5, xL, xR, v1After = ((a - b) * 0.16 * rest);
-      var v2After = (0.18 + a * 0.14) * (0.5 + 0.5 * rest);
-      if (uC < 0.45) {
-        var f1 = uC / 0.45;
-        xL = lerp(W * 0.2, hitX - w1 * 0.52, f1);
-        xR = lerp(W * 0.66, hitX + w2 * 0.52, f1);
-      } else {
-        var f2 = (uC - 0.45) / 0.55;
-        xL = hitX - w1 * 0.52 + v1After * W * f2;
-        xR = hitX + w2 * 0.52 + v2After * W * f2;
-      }
+      var w1 = 42 + a * 26, w2 = 42 + b * 26, rest = 0.2 + c * 0.8;
+      var m1c = 1 + a * 4, m2c = 1 + b * 4, sepC = (w1 + w2) * 0.5 + 4;
+      var minC = W * 0.14 + w1 * 0.5, maxC = W * 0.86 - w2 * 0.5;
+      var v1Base = W * 0.22;
+      var col2 = srPhysicsCollisionState(t, m1c, m2c, rest, v1Base, -W * 0.10, W * 0.22, W * 0.66, minC, maxC, sepC);
+      var xL = col2.x1, xR = col2.x2;
       srPanel(ctx, W * 0.1, H * 0.66, W * 0.8, 10, "rgba(51,65,85,0.8)", "#64748b", 4);
       for (var tkc = 0; tkc <= 10; tkc++) {
         var txC = lerp(W * 0.14, W * 0.86, tkc / 10);
         ctx.strokeStyle = "rgba(148,163,184,0.35)"; ctx.beginPath(); ctx.moveTo(txC, H * 0.66); ctx.lineTo(txC, H * 0.71); ctx.stroke();
       }
-      if (Math.abs(uC - 0.45) < 0.06) srHalo(ctx, hitX, H * 0.57, 42, "#fbbf24", 0.55);
+      if (col2.impactAge >= 0 && col2.impactAge < 0.28) {
+        srHalo(ctx, col2.impactX, H * 0.57, 42, "#fbbf24", 0.55 * (1 - col2.impactAge / 0.28));
+      }
       srPanel(ctx, xL - w1 * 0.5, H * 0.50, w1, 38, "rgba(56,189,248,0.85)", "#bae6fd", 6);
       srPanel(ctx, xR - w2 * 0.5, H * 0.50, w2, 38, "rgba(251,191,36,0.88)", "#fef08a", 6);
       ui("m1", xL, H * 0.50 + 19, "#030b1a");
       ui("m2", xR, H * 0.50 + 19, "#030b1a");
-      srArrow(ctx, xL, H * 0.44, xL + (uC < 0.45 ? 36 : v1After * 180), H * 0.44, "#38bdf8", 2, 6);
-      srArrow(ctx, xR, H * 0.44, xR + (uC < 0.45 ? -20 : v2After * 140), H * 0.44, "#fbbf24", 2, 6);
+      var arrV1 = (col2.v1 / v1Base) * 36, arrV2 = (col2.v2 / v1Base) * 36;
+      if (Math.abs(arrV1) > 2) srArrow(ctx, xL, H * 0.44, xL + arrV1, H * 0.44, "#38bdf8", 2, 6);
+      if (Math.abs(arrV2) > 2) srArrow(ctx, xR, H * 0.44, xR + arrV2, H * 0.44, "#fbbf24", 2, 6);
       srPanel(ctx, W * 0.24, H * 0.16, W * 0.52, H * 0.18, "rgba(15,23,42,0.7)", "rgba(56,189,248,0.35)", 8);
       srGauge(ctx, W * 0.28, H * 0.21, W * 0.2, 10, 0.35 + a * 0.6, "#0f172a", "#38bdf8");
       srGauge(ctx, W * 0.52, H * 0.21, W * 0.2, 10, 0.3 + b * 0.6, "#0f172a", "#fbbf24");
@@ -3089,8 +3122,8 @@ function drawPhysicsScene(ctx, lesson, sim, w, h, time, tr) {
       }
       var molCount = Math.round(16 + c * 14);
       for (var g = 0; g < molCount; g++) {
-        var gx = bx0 + 10 + srFract(srRnd(g, 11) + t * (0.18 + a * 0.48) * (g % 2 ? 1 : -1)) * (boxW - 20);
-        var gy = by0 + 10 + srFract(srRnd(g, 12) + t * (0.22 + a * 0.48) * (g % 3 ? 1 : -1)) * (boxH - 20);
+        var gx = bx0 + 10 + srBounce01(srRnd(g, 11) + t * (0.22 + a * 0.55) * (g % 2 ? 1 : -1)) * (boxW - 20);
+        var gy = by0 + 10 + srBounce01(srRnd(g, 12) + t * (0.26 + a * 0.55) * (g % 3 ? 1 : -1)) * (boxH - 20);
         srDisk(ctx, gx, gy, 5, "#fff", a > 0.5 ? "#f97316" : "#38bdf8", "#0284c7");
       }
       var gpX = W * 0.79, gpY = H * 0.42, pVal = Math.min(1, (0.3 + a * 0.65) * (0.4 + c * 0.6) / (0.4 + b * 0.7));
@@ -3136,7 +3169,9 @@ function drawPhysicsScene(ctx, lesson, sim, w, h, time, tr) {
         var uF = srFract(t * 0.45 + Math.abs(f) * 0.15);
         var fx = (1 - uF) * (1 - uF) * q1X + 2 * (1 - uF) * uF * W * 0.5 + uF * uF * q2X;
         var fy = (1 - uF) * (1 - uF) * cyC + 2 * (1 - uF) * uF * (cyC + f * H * 0.08) + uF * uF * cyC;
+        ctx.save(); ctx.globalAlpha = 0.25 + 0.75 * Math.sin(uF * Math.PI);
         srDisk(ctx, fx, fy, 3.2, "#e0f2fe", "#38bdf8", "#0284c7");
+        ctx.restore();
       }
       var fLen = Math.min(82, 24 + (0.4 + a * 0.6) * (0.4 + b * 0.6) / Math.pow(0.45 + c, 1.3) * 34);
       srArrow(ctx, q1X, cyC, q1X + fLen, cyC, "#fbbf24", 2.2, 7);
@@ -3181,11 +3216,14 @@ function drawPhysicsScene(ctx, lesson, sim, w, h, time, tr) {
       srPanel(ctx, W * 0.70, H * 0.32, 12, H * 0.26, "rgba(148,163,184,0.9)", "#e2e8f0", 5);
       for (var ph = 0; ph < 6; ph++) {
         var uPh = srFract(t * 0.55 + ph / 6);
+        var phAlpha = 0.2 + 0.8 * Math.sin(uPh * Math.PI);
+        ctx.save(); ctx.globalAlpha = phAlpha;
         srDisk(ctx, W * (0.14 + uPh * 0.14), H * (0.24 + uPh * (0.12 + ph * 0.035)), 5, "#fff", photonClr, "#4c1d95");
         if (emit && ph < Math.round(2 + c * 4)) {
           srHalo(ctx, W * (0.31 + uPh * 0.38), H * (0.34 + (ph % 4) * 0.055), 11, "#38bdf8", 0.45);
           srDisk(ctx, W * (0.31 + uPh * 0.38), H * (0.34 + (ph % 4) * 0.055), 4.5, "#e0f2fe", "#38bdf8", "#0284c7");
         }
+        ctx.restore();
       }
       ui("K", W * 0.28 + 7, H * 0.65, "#cbd5e1");
       ui("A", W * 0.70 + 6, H * 0.62, "#cbd5e1");

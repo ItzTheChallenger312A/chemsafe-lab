@@ -5,7 +5,7 @@
  */
 const BIOLOGY_PREVIEW = {
   title: 'Sinh học',
-  summary: 'Khám phá tế bào, chuyển hóa năng lượng, phân bào, DNA - RNA - protein và tiến hóa chuẩn THCS - THPT.'
+  summary: 'Quan sát tế bào, chuyển hóa năng lượng, phân bào, DNA - RNA - protein và tiến hóa chuẩn THCS - THPT.'
 };
 
 const BIOLOGY_LESSONS = [
@@ -280,7 +280,7 @@ const BIOLOGY_LESSONS = [
       'Observez thylakoïdes (phase claire, O₂) et cycle de Calvin dans le stroma produisant le glucose.'
     ],
     explanation: [
-      'Quá trình quang hợp diễn ra qua 2 pha: pha sáng xảy ra trên màng thylakoid sử dụng photon ánh sáng quang phân li nước (2H₂O → 4H⁺ + 4e⁻ + O₂↑) và tạo ATP, NADPH; pha tối (chu trình Calvin) diễn ra trong chất nền stroma dùng ATP và NADPH để cố định CO₂ tạo đường glucose C₆H₁₂O₆.',
+      'Quang hợp diễn ra qua 2 pha. Pha sáng trên màng thylakoid dùng photon ánh sáng để quang phân li nước (2H₂O → 4H⁺ + 4e⁻ + O₂↑), tạo ATP và NADPH; pha tối (chu trình Calvin) trong chất nền stroma dùng ATP và NADPH để cố định CO₂ thành glucose C₆H₁₂O₆.',
       'Photosynthesis combines thylakoid light reactions (splitting H₂O into O₂ while generating ATP and NADPH) with the stroma Calvin cycle fixing CO₂ into glucose (6CO₂ + 12H₂O → C₆H₁₂O₆ + 6O₂ + 6H₂O).',
       '光合作用分为类囊体膜上的光反应（水光解放 O₂ 并产生 ATP、NADPH）与基质中的卡尔文循环（利用 ATP、NADPH 固定 CO₂ 合成葡萄糖）。',
       '光合成はチラコイドでの明反応（H₂O 分解による O₂ 放出と ATP・NADPH 生成）とストロマでのカルビン回路から成ります。',
@@ -345,7 +345,7 @@ const BIOLOGY_LESSONS = [
       'Respiration cellulaire et synthèse d’ATP'
     ],
     summary: [
-      'Khám phá ti thể cắt lớp gồm chu trình Krebs, chuỗi chuyền electron qua màng mào và tua-bin xoay ATP synthase.',
+      'Quan sát ti thể cắt lớp với chu trình Krebs, chuỗi chuyền electron qua màng mào và tua-bin ATP synthase.',
       'Inspect a cutaway mitochondrion with Krebs cycle, cristae electron transport chain, and spinning ATP synthase.',
       '三维剖视有氧呼吸全貌：三羧酸循环、线粒体嵴电子传递链与旋转合成 ATP 的 ATP 合酶。',
       'ミトコンドリア内部のクエン酸回路・電子伝達系・ATP 合成酵素の回転運動を観察します。',
@@ -353,7 +353,7 @@ const BIOLOGY_LESSONS = [
       'Explorez cycle de Krebs, crêtes mitochondriales et turbine ATP synthase.'
     ],
     explanation: [
-      'Hô hấp hiếu khí chuyển hóa năng lượng trong glucose C₆H₁₂O₆ qua 3 giai đoạn chính: đường phân (tế bào chất, tạo 2 ATP và pyruvate), chu trình Krebs (chất nền ti thể, sinh NADH/FADH₂ và CO₂) và chuỗi chuyền electron trên màng trong gấp nếp tạo động lực proton H⁺ quay tua-bin ATP synthase, thu được tổng cộng khoảng 30-32 ATP.',
+      'Hô hấp hiếu khí giải phóng năng lượng từ glucose C₆H₁₂O₆ qua 3 giai đoạn: đường phân ở tế bào chất tạo 2 ATP và pyruvate, rồi chu trình Krebs trong chất nền ti thể sinh NADH, FADH₂ và CO₂. Sau đó, chuỗi chuyền electron trên màng trong ti thể tạo dòng proton H⁺ làm quay ATP synthase, thu được tổng cộng khoảng 30-32 ATP.',
       'Aerobic respiration harvests ~30–32 ATP per glucose across glycolysis (cytosol), the Krebs cycle (matrix releasing CO₂), and the inner-membrane electron transport chain powering proton-driven ATP synthase turbines when O₂ serves as final acceptor.',
       '有氧呼吸包括细胞质糖酵解、线粒体基质三羧酸循环以及内膜嵴上的电子传递链；H⁺ 浓度梯度驱动 ATP 合成酶旋转高效产生约 30-32 个 ATP。',
       '好気呼吸は解糖系・クエン酸回路・内膜上の電子伝達系から成り、プロトン勾配が ATP 合成酵素を回して約30〜32 ATP を生みます。',
@@ -373,7 +373,7 @@ const BIOLOGY_LESSONS = [
     quiz: [
       {
         question: [
-          'Trong chuỗi chuyền electron hô hấp ở màng trong ti thể, chất nào đóng vai trò là chất nhận electron cuối cùng?',
+          'Trong chuỗi chuyền electron hô hấp ở màng trong ti thể, chất nào là chất nhận electron cuối cùng?',
           'In the mitochondrial electron transport chain, which molecule acts as the final electron acceptor?'
         ],
         options: [
@@ -426,7 +426,7 @@ const BIOLOGY_LESSONS = [
       'Suivez prophase, métaphase, anaphase et télophase avec fuseau et centrosomes complets.'
     ],
     explanation: [
-      'Sau kì trung gian nhân đôi DNA và trung thể, nguyên phân gồm 4 kì nối tiếp: kì đầu (NST kép co xoắn, màng nhân tiêu biến, thoi vô sắc hình thành), kì giữa (xếp 1 hàng trên mặt phẳng xích đạo), kì sau (tách từng nhiễm sắc tử chị em tiến về hai cực), và kì cuối (tái lập hai nhân mới, tạo 2 tế bào con 2n giống hệt tế bào mẹ).',
+      'Sau kì trung gian nhân đôi DNA và trung thể, nguyên phân trải qua 4 kì. Kì đầu có NST kép co xoắn, màng nhân tiêu biến và thoi vô sắc hình thành; kì giữa xếp một hàng ở mặt phẳng xích đạo; kì sau tách các chromatid chị em về hai cực; kì cuối tái lập hai nhân mới để chia thành 2 tế bào con 2n giống hệt mẹ.',
       'After S-phase DNA replication, mitosis advances through prophase (condensation and spindle assembly), metaphase (equatorial alignment), anaphase (sister chromatid separation toward centrosomes), and telophase/cytokinesis into two genetically identical 2n cells.',
       '完成间期复制后，有丝分裂经前期凝缩、中期赤道板排列、后期姐妹染色单体分离、末期胞质分裂，产生两个与母细胞相同的 2n 子细胞。',
       '複製後に前期（凝縮・紡錘体形成）、中期（赤道面整列）、後期（両極分離）、終期（2つの 2n 娘細胞形成）と進みます。',
@@ -775,7 +775,7 @@ const BIOLOGY_LESSONS = [
     kind: 'operon-lac',
     duration: 10000,
     title: [
-      'Điều hòa biểu hiện gene — Operon Lac',
+      'Điều hòa biểu hiện gene - Operon Lac',
       'Gene regulation: the Lac operon',
       '基因表达调控：乳糖操纵子',
       '遺伝子発現調節：ラクトースオペロン',
@@ -1200,7 +1200,7 @@ const BIOLOGY_DETAILS = {
     'Plasmolyse et turgescence prouvent expérimentalement la perméabilité sélective de la membrane vivante.'
   ],
   'enzyme-activity': [
-    'Mỗi enzyme có cấu hình không gian đặc hiệu cao (như chìa khóa với ổ khóa và mô hình khớp cảm ứng). Ngoài nhiệt độ và pH, các chất ức chế cạnh tranh có cấu trúc tương tự cơ chất cũng làm giảm tốc độ xúc tác khi nồng độ cơ chất [S] còn thấp.',
+    'Mỗi enzyme có trung tâm hoạt động gắn đặc hiệu với cơ chất theo mô hình khớp cảm ứng. Ngoài nhiệt độ và pH, chất ức chế cạnh tranh có cấu trúc gần giống cơ chất cũng làm chậm tốc độ xúc tác khi nồng độ [S] còn thấp.',
     'Enzymes operate by induced-fit active-site geometry. Beyond optimal temperature and pH, substrate saturation follows Michaelis-Menten kinetics approaching V_max at high [S].',
     '酶的催化遵循米氏饱和动力学曲线，底物浓度达到一定水平后酶活性中心全部被占据而进入速率平台。',
     '酵素反応は温度・pH の最適値だけでなく基質飽和（ミカエリス・メンテン型）にも従います。',
@@ -1224,7 +1224,7 @@ const BIOLOGY_DETAILS = {
     'En manque d’O₂, la fermentation lactique ne produit que 2 ATP contre ~32 en respiration mitochondriale.'
   ],
   'mitosis-division': [
-    'Trong chu kỳ tế bào, các điểm kiểm soát G1, G2 và điểm kiểm soát thoi phân bào (M) đảm bảo chỉ những tế bào đã nhân đôi DNA chính xác và gắn hết NST vào sợi tơ vô sắc mới bước vào kì sau để ngăn ngừa đột biến số lượng NST hoặc phân bào mất kiểm soát (ung thư).',
+    'Trong chu kỳ tế bào, các điểm kiểm soát G1, G2 và điểm kiểm soát thoi phân bào (M) kiểm tra xem DNA đã nhân đôi đúng và toàn bộ NST đã gắn vào tơ vô sắc hay chưa trước khi bước vào kì sau. Cơ chế kiểm soát này ngăn ngừa lệch bội số lượng NST và sự phân chia mất kiểm soát.',
     'Cell-cycle checkpoints (G1, G2, spindle assembly) verify complete DNA replication and kinetochore attachment before anaphase segregation, preventing aneuploidy and uncontrolled proliferation.',
     '细胞周期检验点严密监控 DNA 复制完整性和纺锤体连接正确性，防止非整倍体与细胞异常增殖。',
     '細胞周期チェックポイントは複製完了と紡錘糸結合を確認してから後期へ進め、染色体異常を防ぎます。',
@@ -1232,7 +1232,7 @@ const BIOLOGY_DETAILS = {
     'Les points de contrôle du cycle cellulaire vérifient réplication et attachement au fuseau avant l’anaphase.'
   ],
   'meiosis-gametes': [
-    'Nhờ trao đổi chéo giữa các chromatid không chị em ở kì đầu I (tạo hoán vị gene) cùng sự sắp xếp ngẫu nhiên ở mặt phẳng xích đạo kì giữa I và quá trình thụ tinh ngẫu nhiên, giảm phân là động lực cốt lõi tạo nên sự đa dạng di truyền khổng lồ ở loài sinh sản hữu tính.',
+    'Trao đổi chéo giữa các chromatid không chị em ở kì đầu I tạo hoán vị gene, còn kì giữa I sắp xếp ngẫu nhiên các cặp NST tương đồng trên mặt phẳng xích đạo. Kết hợp thêm thụ tinh ngẫu nhiên, giảm phân tạo ra rất nhiều biến dị tổ hợp ở các loài sinh sản hữu tính.',
     'Prophase I chiasma crossing-over, metaphase I random orientation (2ⁿ combinations), and random fertilization together drive immense heritable variation in sexually reproducing organisms.',
     '减数分裂前期的交叉互换、中期的自由组合（2ⁿ 种）与受精作用共同保证了物种的染色体恒定和遗传多样性。',
     '減数分裂の乗換え・独立分配と受精の組み合わせが有性生殖生物の膨大な遺伝的多様性を生み出します。',
@@ -1256,7 +1256,7 @@ const BIOLOGY_DETAILS = {
     'Selon le dogme central (ADN → ARN → Protéine), l’épissage alternatif diversifie les ARNm matures eucaryotes.'
   ],
   'translation-ribosome': [
-    'Với 4 loại ribonucleotide (A, U, G, C), có 4³ = 64 bộ ba mã sao: gồm 1 mã mở đầu AUG (Methionine), 60 mã khác mã hóa 20 loại amino acid (tính thoái hóa) và 3 bộ ba kết thúc UAA, UAG, UGA không mã hóa amino acid nào mà gắn yếu tố giải phóng chuỗi polypeptide.',
+    'Từ 4 loại ribonucleotide (A, U, G, C), tổ hợp 4³ cho 64 bộ ba mã sao: 61 mã quy định 20 loại amino acid (tính thoái hóa, với AUG làm mã mở đầu mã hóa Methionine) và 3 mã kết thúc UAA, UAG, UGA báo hiệu dừng tổng hợp chuỗi polypeptide.',
     'The 64 triplet codons (4³) comprise 61 sense codons (AUG start plus degenerate coding of 20 amino acids) and 3 stop codons (UAA, UAG, UGA) signaling polypeptide termination.',
     '64 种三联体密码子中包括 1 个起始密码子 AUG、60 个编码 20 种氨基酸的密码子及 3 个不编码氨基酸的终止密码子。',
     '4種類の塩基からなる64通りのコドンは、開始コドン AUG と20種のアミノ酸を指定し、UAA・UAG・UGA で終了します。',
@@ -1264,7 +1264,7 @@ const BIOLOGY_DETAILS = {
     'Les 64 codons triplets incluent AUG (initiation), 20 acides aminés redondants et 3 codons stop.'
   ],
   'operon-lac': [
-    'Khám phá Operon Lac của François Jacob và Jacques Monod (Nobel Y sinh 1965) là cột mốc mở ra ngành sinh học phân tử điều hòa gene: tế bào kiểm soát bật/tắt phiên mã ở cấp độ promoter và operator tùy theo tín hiệu đường dinh dưỡng từ môi trường.',
+    'Mô hình Operon Lac do François Jacob và Jacques Monod đề xuất (Nobel Y sinh 1965) giải thích cách vi khuẩn bật hoặc tắt phiên mã ở vùng promoter và operator tùy theo nguồn đường lactose và glucose trong môi trường.',
     'Jacob and Monod’s 1965 Nobel discovery of the Lac operon revealed transcriptional gene regulation: bacteria switch lacZ, lacY, and lacA expression on/off in response to lactose and glucose availability.',
     '雅各布和莫诺发现的乳糖操纵子模型奠定了基因转录调控理论，揭示生物体如何随环境营养信号精细开关基因表达。',
     'ジャコブとモノーが発見したラクトースオペロンは環境栄養に応じた遺伝子発現スイッチの代表例です。',
@@ -1296,7 +1296,7 @@ const BIOLOGY_DETAILS = {
     'La conduction saltatoire le long des nœuds de Ranvier myélinisés permet des réflexes protecteurs en quelques millisecondes.'
   ],
   'mendel-natural-selection': [
-    'Quy luật phân li và phân li độc lập của Gregor Mendel giải thích cơ chế di truyền nguyên vẹn của alen, trong khi học thuyết chọn lọc tự nhiên của Charles Darwin giải thích cách áp lực môi trường làm thay đổi dần tần số các alen và kiểu gen ấy để hình thành đặc điểm thích nghi.',
+    'Các quy luật phân li và phân li độc lập của Gregor Mendel giải thích cách từng cặp alen truyền nguyên vẹn qua giao tử. Kết hợp với chọn lọc tự nhiên của Charles Darwin, áp lực môi trường làm đổi dần tần số alen và kiểu gen qua nhiều thế hệ để hình thành đặc điểm thích nghi.',
     'Gregor Mendel’s laws explain discrete allele inheritance across generations, while Charles Darwin’s natural selection explains how environmental fitness shifts those allele frequencies toward adaptation.',
     '孟德尔遗传定律阐明了基因分离与组合规律，与达尔文自然选择学说结合形成现代综合进化论的核心。',
     'メンデルの遺伝法則とダーウィンの自然選択説の統合により、集団遺伝学的な適応進化の仕組みが説明されます。',

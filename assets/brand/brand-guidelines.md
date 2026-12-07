@@ -1,12 +1,12 @@
-# OmniLab STEM — Hướng dẫn sử dụng Logo & Nhận diện
+# OmniLab STEM - Hướng dẫn sử dụng Logo & Nhận diện
 
 Tài liệu quy chuẩn nhanh cho bộ nhận diện **Tâm Hội Tụ (Cross-Lab Nexus)** của dự án **OmniLab STEM** (`chemsafe-lab`).
 
 ---
 
-## 1. Ý tưởng cốt lõi
+## 1. Ý tưởng thiết kế
 
-- **Ý tưởng:** Bốn khối cánh vát góc hội tụ theo trục 45 độ quanh buồng bát giác và hạt nhân kim cương ở tâm, mô phỏng kiến trúc 4 lĩnh vực khoa học giao nhau (**Hóa học**, **Hệ thiên văn**, **Vật lý hạt nhân**, **Khoa học Trái Đất**) trong một không gian học tập an toàn.
+- **Ý tưởng:** Bốn khối cánh vát góc hội tụ theo trục 45 độ quanh buồng bát giác và hạt nhân kim cương ở tâm, mô phỏng kiến trúc 4 nhánh chính trên logo (**Hóa học**, **Hệ thiên văn**, **Vật lý hạt nhân**, **Khoa học Trái Đất**) trong cùng một không gian học tập.
 - **Thành phần:**
   - **Biểu tượng (Symbol):** 4 cánh kiến trúc + 1 hạt nhân tâm, dựng hoàn toàn bằng đường vector hình học chuẩn lưới trên khung `256 x 256`.
   - **Chữ thương hiệu (Wordmark):** Chữ `OmniLab` (Be Vietnam Pro Bold, đã chuyển thành `<path>` thuần túy) kết hợp huy hiệu `STEM` (Be Vietnam Pro SemiBold, cắt âm bản `fill-rule="evenodd"`).
@@ -47,7 +47,7 @@ Tài liệu quy chuẩn nhanh cho bộ nhận diện **Tâm Hội Tụ (Cross-La
 | **Lab Frost** | Giao diện tối `#060B12` (4 cánh, chữ `OmniLab`) | `#F8FAFC` | `248, 250, 252` | `2 1 0 1` | `Cool Gray 1 C` |
 | **Sky Glow** | Giao diện tối `#060B12` (hạt nhân tâm, nhãn `STEM`) | `#38BDF8` | `56, 189, 248` | `77 24 0 3` *(RGB màn hình)* | `298 C` |
 | **Pure Ink** | Đơn sắc đen (in ấn 1 màu, khắc laser) | `#000000` | `0, 0, 0` | `0 0 0 100` | `Black C` |
-| **Pure White** | Đơn sắc trắng nghịch đảo trên nền sẫm/ảnh | `#FFFFFF` | `255, 255, 255` | `0 0 0 0` | `—` |
+| **Pure White** | Đơn sắc trắng nghịch đảo trên nền sẫm/ảnh | `#FFFFFF` | `255, 255, 255` | `0 0 0 0` | `-` |
 
 *(Lưu ý kỹ thuật: các bản `*-dark.svg` và `*-white.svg` đã được tinh giảm độ dày nét khoảng 3% để bù hiệu ứng phồng quang học khi hiển thị chữ/hình sáng trên nền tối. Các mã Pantone/CMYK là giá trị quy đổi tham khảo, cần đối chiếu quạt màu vật lý trước khi in ấn số lượng lớn.)*
 
@@ -60,7 +60,7 @@ Tài liệu quy chuẩn nhanh cho bộ nhận diện **Tâm Hội Tụ (Cross-La
 
 ## 5. Kiểu chữ thương hiệu (Typography)
 
-- **Wordmark logo:** Dựng trên nền **Be Vietnam Pro Bold** (`OmniLab`) và **Be Vietnam Pro SemiBold** (`STEM`) — bộ font nguồn mở SIL Open Font License đã có sẵn trong `assets/fonts/`. Toàn bộ file SVG giao diện đã được chuyển sang `<path>`, **không phụ thuộc font cài trên máy người dùng**.
+- **Wordmark logo:** Dựng trên nền **Be Vietnam Pro Bold** (`OmniLab`) và **Be Vietnam Pro SemiBold** (`STEM`) - bộ font nguồn mở SIL Open Font License đã có sẵn trong `assets/fonts/`. Toàn bộ file SVG giao diện đã được chuyển sang `<path>`, **không phụ thuộc font cài trên máy người dùng**.
 - **Hệ chữ giao diện & tài liệu đi kèm:**
   - Tiêu đề & nội dung: `Be Vietnam Pro` (`400`, `500`, `600`, `700`, `800`), fallback `-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`.
   - Số liệu khoa học & thông số kỹ thuật: `JetBrains Mono`, fallback `ui-monospace, Menlo, monospace`.

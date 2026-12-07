@@ -61,6 +61,7 @@
   let initialized = false;
   let webglReady = false;
   let lastFrameTime = 0;
+  let backdropDirty = true;
 
   const camState = {
     x: 0,
@@ -261,7 +262,8 @@
 
       // Slow down walking slightly while making a sharp turn so it feels natural
       const turnBrake = Math.max(0.25, Math.cos(Math.min(Math.PI * 0.48, Math.abs(yawDiff) * 0.75)));
-      const maxMove = WALK_SPEED * turnBrake * dt;
+      const glideSpeed = document.body.classList.contains('home-observing') ? WALK_SPEED : WALK_SPEED * 4;
+      const maxMove = glideSpeed * turnBrake * dt;
       if (dist > 0.001) {
         const moveRatio = Math.min(1, maxMove / dist);
         camState.x += dx * moveRatio;
@@ -1558,7 +1560,7 @@
 
     const THREE = global.THREE;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     } catch (_) {
       activateWebGLFallback();
       return;
@@ -1633,6 +1635,7 @@
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight, false);
+      backdropDirty = true;
     });
 
     window.addEventListener('mousemove', (e) => {
@@ -1644,6 +1647,7 @@
     lastFrameTime = start;
     let slowFrames = 0;
     let degraded = false;
+    backdropDirty = true;
 
     function loop(now) {
       const rawDt = (now - lastFrameTime) * 0.001;
@@ -1653,9 +1657,9 @@
       // Adaptive performance downgrade for very low-end devices
       if (!degraded && rawDt > 0.045) {
         slowFrames++;
-        if (slowFrames > 30) {
+        if (slowFrames > 3) {
           degraded = true;
-          renderer.setPixelRatio(1);
+          renderer.setPixelRatio(0.8);
           if (animRefs.bubbleSystem) {
             animRefs.bubbleSystem.mesh.count = Math.min(12, animRefs.bubbleSystem.particles.length);
           }
@@ -1670,12 +1674,36 @@
         && !document.body.classList.contains('is-walking')
         && hasActiveSubjectPage;
       const inFocusMode = document.body.classList.contains('display-focus-mode');
-      // Pause rendering background 3D lab while inside a 3D lesson canvas or Focus mode
-      if (!inLessonStage && !inFocusMode) {
+      const inStaticWorkspace = !document.getElementById('labApp')?.hidden
+        || !document.getElementById('lessonSelectScreen')?.hidden;
+      const shouldRender = !inLessonStage && !inFocusMode && (!inStaticWorkspace || camState.queue.length > 0 || backdropDirty);
+      // Pause continuous background 3D rendering inside static overlays and active 3D lesson canvases
+      let renderMs = 0;
+      if (shouldRender) {
+        const renderStart = performance.now();
         stepCamera(t, dt);
         renderer.render(scene, camera);
+        renderMs = performance.now() - renderStart;
+        backdropDirty = false;
+        if (!degraded && renderMs > 35) {
+          slowFrames++;
+          if (slowFrames >= 3) {
+            degraded = true;
+            renderer.setPixelRatio(0.8);
+            if (animRefs.bubbleSystem) {
+              animRefs.bubbleSystem.mesh.count = Math.min(12, animRefs.bubbleSystem.particles.length);
+            }
+          }
+        }
       }
-      requestAnimationFrame(loop);
+      if (renderMs > 28) {
+        // Yield main/compositor thread between slow frames so clicks and UI stay responsive
+        const idleOnHome = degraded && camState.queue.length === 0 && !document.body.classList.contains('home-observing');
+        const cooldown = idleOnHome ? Math.min(750, Math.round(renderMs * 2.5)) : Math.min(220, Math.round(renderMs * 1.4));
+        setTimeout(() => requestAnimationFrame(loop), cooldown);
+      } else {
+        requestAnimationFrame(loop);
+      }
     }
     requestAnimationFrame(loop);
   }
@@ -1684,13 +1712,19 @@
     const normalizedRoom = roomId === 'simulation' ? 'earth' : roomId;
     const key = ROOM_PATHS[normalizedRoom] ? normalizedRoom : 'home';
     camState.onArrived = typeof onArrived === 'function' ? onArrived : null;
+    backdropDirty = true;
 
-    // Instant fallback in headless/automated test environments, Focus/reduced-motion modes, or if WebGL isn't ready
+    const inStaticWorkspace = !document.getElementById('labApp')?.hidden
+      || !document.getElementById('lessonSelectScreen')?.hidden;
+    const isInstantReturnHome = key === 'home' && !document.body.classList.contains('home-observing');
+
+    // Instant fallback in headless/automated test environments, Focus/reduced-motion modes, static overlays, or direct hub return
     if (
       !webglReady
       || navigator.webdriver
       || document.body.classList.contains('display-focus-mode')
       || document.body.classList.contains('reduce-motion')
+      || ((inStaticWorkspace || isInstantReturnHome) && !document.body.classList.contains('home-observing'))
     ) {
       camState.currentRoom = key;
       const wps = ROOM_PATHS[key].waypoints;
@@ -1768,6 +1802,8 @@
 
     if (typeof onArrived === 'function' || (document.body.classList.contains('home-observing') && camState.queue.length > 0)) {
       document.body.classList.add('is-walking');
+    } else {
+      document.body.classList.remove('is-walking');
     }
     updateHudStatus();
   }

@@ -240,6 +240,11 @@ input[type="range"] { accent-color: #20BCEB; }
   color: #0C1624;
 }
 .workflow-steps li.is-active span { color: #0C1624; }
+.is-wf-highlight {
+  outline: 2px solid #20BCEB;
+  outline-offset: 2px;
+  transition: outline-color 0.3s ease;
+}
 
 .prediction-bar {
   display: flex;

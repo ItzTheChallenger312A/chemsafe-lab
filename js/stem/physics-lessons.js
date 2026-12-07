@@ -507,7 +507,7 @@ const PHYSICS_LESSONS = [
     ],
     explanation: [
       'Trong giới hạn đàn hồi, lực phục hồi luôn hướng về vị trí cân bằng với độ lớn F = -k·x (định luật Hooke). Dao động điều hòa có phương trình x = A·cos(ωt + φ) với tần số góc ω = √(k/m), chu kỳ T = 2π√(m/k) và cơ năng bảo toàn W = ½kA².',
-      'Within Hooke’s law (F = -k·x), the mass oscillates harmonically as x = A·cos(ωt) with angular frequency ω = √(k/m), period T = 2π√(m/k), and total mechanical energy W = ½kA².',
+      'Within Hooke\'s law (F = -k·x), the mass oscillates harmonically as x = A·cos(ωt) with angular frequency ω = √(k/m), period T = 2π√(m/k), and total mechanical energy W = ½kA².',
       '弹性限度内恢复力满足 F = -kx，振子以角频率 ω = √(k/m)、周期 T = 2π√(m/k) 做简谐振动，机械能 W = ½kA² 守恒。',
       'フックの法則 F = -kx に従う単振動は ω = √(k/m)、周期 T = 2π√(m/k)、エネルギー W = ½kA² を持ちます。',
       '훅의 법칙 F = -kx에 의한 단진동은 ω = √(k/m), 주기 T = 2π√(m/k), 역학적 에너지 W = ½kA²를 가집니다.',
@@ -823,13 +823,13 @@ const PHYSICS_LESSONS = [
         ],
         options: [
           ['Giảm đi 2 lần', 'Halves'],
-          ['Tăng lên gấp 2 lần (định luật Boyle)', 'Doubles (Boyle’s law)'],
+          ['Tăng lên gấp 2 lần (định luật Boyle)', 'Doubles (Boyle\'s law)'],
           ['Không đổi', 'Stays constant']
         ],
         answer: 1,
         explanation: [
           'Theo định luật Boyle p₁V₁ = p₂V₂, khi nhiệt độ không đổi áp suất tỉ lệ nghịch với thể tích.',
-          'By Boyle’s law (pV = constant at fixed T), halving volume doubles pressure.'
+          'By Boyle\'s law (pV = constant at fixed T), halving volume doubles pressure.'
         ]
       },
       {
@@ -864,7 +864,7 @@ const PHYSICS_LESSONS = [
     ],
     summary: [
       'Thí nghiệm vòng chia độ quang học kiểm chứng định luật Snell n₁sin(i) = n₂sin(r) và góc giới hạn phản xạ toàn phần.',
-      'Use an optical protractor disc to test Snell’s law n₁sin(i) = n₂sin(r) across any two indices n₁ and n₂.',
+      'Use an optical protractor disc to test Snell\'s law n₁sin(i) = n₂sin(r) across any two indices n₁ and n₂.',
       '利用光学刻度盘调节折射率 n₁、n₂ 与入射角 i，验证斯涅尔定律及全反射临界角条件。',
       '光学分度盤で屈折率 n₁・n₂ と入射角 i を変え、スネルの法則と全反射臨界角を確認します。',
       '광학 각도판에서 굴절률 n₁, n₂와 입사각 i를 조절해 스넬의 법칙과 전반사 임계각을 확인합니다.',
@@ -872,7 +872,7 @@ const PHYSICS_LESSONS = [
     ],
     explanation: [
       'Khi tia sáng đi qua mặt phân cách giữa hai môi trường trong suốt chiết suất n₁ và n₂, tia khúc xạ tuân theo định luật Snell: n₁sin(i) = n₂sin(r). Nếu truyền từ môi trường chiết quang hơn sang kém chiết quang hơn (n₁ > n₂) và góc tới đạt i ≥ i_gh với sin(i_gh) = n₂/n₁, tia khúc xạ biến mất và toàn bộ ánh sáng bị phản xạ toàn phần.',
-      'Across a boundary between media of indices n₁ and n₂, rays follow Snell’s law n₁sin(i) = n₂sin(r). When n₁ > n₂ and i ≥ arcsin(n₂/n₁), 100% total internal reflection occurs.',
+      'Across a boundary between media of indices n₁ and n₂, rays follow Snell\'s law n₁sin(i) = n₂sin(r). When n₁ > n₂ and i ≥ arcsin(n₂/n₁), 100% total internal reflection occurs.',
       '光跨越 n₁、n₂ 两介质界面时满足斯涅尔定律 n₁sin(i) = n₂sin(r)。当 n₁ > n₂ 且入射角达到临界角 sin(i_c) = n₂/n₁ 时发生全反射。',
       '屈折率 n₁、n₂ の境界面では n₁sin(i) = n₂sin(r) が成り立ち、n₁ > n₂ で sin(i) ≥ n₂/n₁ となると全反射が起こります。',
       '굴절률 n₁, n₂ 경계에서는 n₁sin(i) = n₂sin(r)가 성립하며 n₁ > n₂이고 sin(i) ≥ n₂/n₁이면 전반사가 일어납니다.',
@@ -1091,7 +1091,7 @@ const PHYSICS_LESSONS = [
     ],
     explanation: [
       'Theo thuyết lượng tử ánh sáng của Einstein, mỗi photon mang năng lượng ε = hc/λ. Hiện tượng quang điện chỉ xảy ra khi λ ≤ λ₀ = hc/A. Lúc này tăng cường độ sáng I sẽ giải phóng nhiều electron hơn (dòng quang điện I_qh tăng), nhưng động năng ban đầu cực đại K_max = ε - A chỉ phụ thuộc bước sóng λ và bản chất kim loại.',
-      'By Einstein’s photon theory, each photon delivers energy ε = hc/λ. Emission happens only if λ ≤ λ₀ = hc/A: raising beam intensity I increases photoelectron count (photocurrent), whereas max kinetic energy K_max = hc/λ - A depends strictly on λ and work function A.',
+      'By Einstein\'s photon theory, each photon delivers energy ε = hc/λ. Emission happens only if λ ≤ λ₀ = hc/A: raising beam intensity I increases photoelectron count (photocurrent), whereas max kinetic energy K_max = hc/λ - A depends strictly on λ and work function A.',
       '爱因斯坦光子理论指出只有 λ ≤ λ₀ = hc/A 时才会发生光电效应；增大光强只增加单位时间逸出的光电子数（光电流），不改变最大初动能 K_max = hc/λ - A。',
       '光電効果は λ ≤ λ₀ = hc/A のときのみ起こり、光の強さを増やすと光電子数（光電流）は増えますが最大運動エネルギーは λ と A のみで決まります。',
       '광전 효과는 λ ≤ λ₀ = hc/A일 때만 일어나며, 빛의 세기가 커지면 방출 전자 수(광전류)가 늘지만 최대 운동 에너지는 λ와 A로만 결정됩니다.',
@@ -1202,7 +1202,7 @@ const PHYSICS_DETAILS = {
     'Le mouvement harmonique correspond à la projection d’un vecteur tournant : nul aux extrêmes et v_max = ωA à l’équilibre.'
   ],
   'simple-pendulum': [
-    'Con lắc đơn biến đổi qua lại giữa thế năng hấp dẫn Wₜ = mgl(1 - cosα) và động năng Wđ = ½mv². Do định luật bảo toàn cơ năng khi bỏ qua lực cản, độ cao cực đại ở hai bên luôn bằng nhau và công thức T = 2π√(l/g) được dùng đo chính xác gia tốc g tại từng địa phương.',
+    'Con lắc đơn biến đổi qua lại giữa thế năng hấp dẫn Wₜ = mgl(1 - cosα) và động năng Wđ = ½mv². Khi bỏ qua lực cản, hai biên dao động có độ cao ngang nhau và chu kỳ T = 2π√(l/g) thường được dùng để đo gia tốc trọng trường g tại từng địa phương.',
     'The simple pendulum cycles between potential energy mgl(1 - cosα) and kinetic energy ½mv². Measuring period T = 2π√(l/g) provides a classic precision method to determine local gravity g.',
     '单摆在重力势能与动能间无损耗转换，利用周期公式 T = 2π√(l/g) 可精密测定当地重力加速度 g。',
     '単振り子は位置エネルギーと運動エネルギーを往復し、周期の測定から各地の重力加速度 g を精密に求められます。',
@@ -1210,7 +1210,7 @@ const PHYSICS_DETAILS = {
     'L’échange périodique entre énergie potentielle et cinétique permet de mesurer localement g grâce à T = 2π√(l/g).'
   ],
   'wave-interference': [
-    'Trên mặt chất lỏng, số dãy cực đại giữa hai nguồn đồng pha bằng 2·[d/λ] + 1 (luôn là số lẻ với dãy trung trực là cực đại bậc k = 0). Hiện tượng giao thoa cũng là bằng chứng then chốt của bản chất sóng ở ánh sáng và sóng vô tuyến ăng-ten.',
+    'Trên mặt chất lỏng, số dãy cực đại giữa hai nguồn đồng pha bằng 2·[d/λ] + 1 (luôn là số lẻ với dãy trung trực là cực đại bậc k = 0). Hiện tượng giao thoa cũng cho thấy bản chất sóng của ánh sáng và nguyên lý chùm tia của ăng-ten mảng pha.',
     'Between two in-phase sources separated by d, antinodal fringes number 2·floor(d/λ) + 1 around the central k = 0 line. Interference underlies both acoustic wave shaping and phased-array antennas.',
     '两同相波源之间极强条纹数恒为奇数（含中央 k = 0 线）。干涉规律也广泛应用于光学测量与相控阵雷达天线。',
     '同位相の2波源間では中央 k = 0 を含む奇数本の腹線が生じ、光学計測やフェーズドアレイアンテナに応用されます。',
@@ -1218,7 +1218,7 @@ const PHYSICS_DETAILS = {
     'Entre deux sources en phase se forment un nombre impair de franges constructives autour de k = 0, base des antennes phasées.'
   ],
   'sound-doppler-waves': [
-    'Hiệu ứng Doppler không chỉ đúng cho sóng âm mà còn đúng cho sóng điện từ (ánh sáng và radar). Trong y học, siêu âm Doppler đo tốc độ dòng máu chảy qua van tim; trong giao thông và thiên văn học, radar Doppler xác định tốc độ xe và chuyển động giãn nở của các thiên hà.',
+    'Hiệu ứng Doppler xảy ra với cả sóng âm lẫn sóng điện từ (ánh sáng và radar). Nhờ hiệu ứng này, siêu âm Doppler đo tốc độ dòng máu qua van tim, còn radar giao thông và kính thiên văn đo tốc độ xe hay độ dãn nở thiên hà.',
     'Doppler shifts apply to both acoustic and electromagnetic waves: medical Doppler ultrasound measures blood flow speeds, while police radar and astronomy measure vehicle and galaxy motion.',
     '多普勒效应既适用于声波也适用于光波与电磁波，广泛应用于医学血流超声多普勒、交通测速雷达与天体红移观测。',
     'ドップラー効果は音波にも電磁波にも成り立ち、医療の血流エコーや速度測定レーダー、天体の赤方偏移観測に活用されます。',
@@ -1226,7 +1226,7 @@ const PHYSICS_DETAILS = {
     'L’effet Doppler sert aussi bien à l’échographie cardiaque du flux sanguin qu’aux radars routiers et à l’astrophysique.'
   ],
   'ideal-gas-heat': [
-    'Phương trình Clapeyron - Mendeleev pV = nRT là xương sống của Nhiệt động lực học THPT: liên kết các thông số trạng thái vĩ mô (áp suất p, thể tích V, nhiệt độ T) với thế giới vi mô qua công thức tốc độ toàn phương trung bình v_rms = √(3RT/M) và động năng phân tử.',
+    'Phương trình Clapeyron - Mendeleev pV = nRT nối các thông số trạng thái vĩ mô (áp suất p, thể tích V, nhiệt độ T) với chuyển động phân tử qua công thức tốc độ căn quân phương v_rms = √(3RT/M) và động năng trung bình.',
     'The ideal gas law pV = nRT bridges macroscopic state variables (p, V, T) with microscopic molecular motion via v_rms = √(3RT/M) and mean kinetic energy (3/2)k_B T.',
     '理想气体状态方程 pV = nRT 把宏观压体积温与微观分子均方根速率 v_rms = √(3RT/M) 紧密统一起来。',
     '状態方程式 pV = nRT は巨視的な圧力・体積・温度と微視的な分子の二乗平均平方根速度 v_rms = √(3RT/M) を結び付けます。',
@@ -1235,7 +1235,7 @@ const PHYSICS_DETAILS = {
   ],
   'optics-refraction': [
     'Khúc xạ xảy ra do vận tốc truyền ánh sáng trong môi trường chiết suất n giảm còn v = c/n. Chiết suất khác nhau cho từng bước sóng gây tán sắc qua lăng kính, còn phản xạ toàn phần trong lõi thủy tinh tinh khiết dẫn ánh sáng đi xa hàng nghìn kilômét trong mạng cáp quang biển.',
-    'Light slows to v = c/n inside transparent media, bending across interfaces per Snell’s law. Total internal reflection traps light inside optical fibers spanning submarine internet cables.',
+    'Light slows to v = c/n inside transparent media, bending across interfaces per Snell\'s law. Total internal reflection traps light inside optical fibers spanning submarine internet cables.',
     '光在折射率为 n 的介质中速度降为 c/n 引发折射；纯玻璃纤芯利用多次全反射实现跨洋高速光通信。',
     '媒質中の光速 v = c/n の変化が屈折を引き起こし、光ファイバーは全反射により海底ケーブルで長距離伝送を実現します。',
     '매질 속 빛의 속력 v = c/n 차이로 굴절이 일어나며, 광섬유는 반복된 전반사로 해저 초고속 통신을 구현합니다.',
@@ -1251,7 +1251,7 @@ const PHYSICS_DETAILS = {
   ],
   'faraday-induction-circuit': [
     'Hiện tượng cảm ứng điện từ (Michael Faraday, 1831) chứng minh từ trường biến thiên sinh ra điện trường xoáy và dòng điện xoay chiều. Hầu hết máy phát điện tại nhà máy thủy điện, nhiệt điện, tua-bin gió và sạc không dây đều hoạt động dựa trên nguyên lý e = -N·dΦ/dt.',
-    'Faraday’s 1831 discovery showed changing magnetic flux generates alternating EMF. Hydro, thermal, and wind turbines plus wireless chargers all rely on e = -N·dΦ/dt.',
+    'Faraday\'s 1831 discovery showed changing magnetic flux generates alternating EMF. Hydro, thermal, and wind turbines plus wireless chargers all rely on e = -N·dΦ/dt.',
     '1831 年法拉第发现变化的磁通量产生感应电动势。水电、风电、火电涡轮机以及无线充电器均依据 e = -N·dΦ/dt 工作。',
     '1831年のファラデーの発見は水力・風力・火力発電タービンからワイヤレス充電に至るまで現代電力技術の根幹です。',
     '1831년 패러데이의 발견은 수력·풍력·화력 발전기 터빈부터 무선 충전에 이르는 현대 전력 기술의 토대입니다.',
@@ -1259,7 +1259,7 @@ const PHYSICS_DETAILS = {
   ],
   'photoelectric-bohr': [
     'Thí nghiệm tế bào quang điện của Hertz - Lenard và giải thích bằng hạt photon của Albert Einstein (giải Nobel 1921) xác lập lưỡng tính sóng - hạt của ánh sáng. Các ngưỡng công thoát điển hình: Cs (~2,14 eV), Na (~2,28 eV), Zn (~4,3 eV), Cu (~4,7 eV).',
-    'Einstein’s 1905 photon explanation of photoelectric thresholds established light’s wave-particle duality (e.g., Cs ~2.14 eV, Na ~2.28 eV, Zn ~4.3 eV), enabling solar photovoltaics and digital sensors.',
+    'Einstein\'s 1905 photon explanation of photoelectric thresholds established light\'s wave-particle duality (e.g., Cs ~2.14 eV, Na ~2.28 eV, Zn ~4.3 eV), enabling solar photovoltaics and digital sensors.',
     '爱因斯坦 1905 年光子学说阐明了光电截止阈值并确立光的波粒二象性，促成太阳能电池和数码光电传感器。',
     'アインシュタインの光量子仮説は光の波動と粒子の二重性を確立し、太陽電池や光センサーへ発展しました。',
     '아인슈타인의 광양자설은 빛의 파동-입자 이중성을 확립해 태양전지와 광센서 기술의 토대가 되었습니다.',
@@ -1277,7 +1277,7 @@ const PHYSICS_COMPONENTS = {
     physComp('energy', ['Cột Thế năng Wₜ & Động năng Wđ', 'PE & KE energy meters', '势能与动能柱状表', '位置・運動エネルギー計', '위치·운동 에너지 막대', 'Jauges Wₜ et Wđ'], ['Hiển thị quá trình thế năng giảm dần và động năng tăng bù trừ nhau khi rơi, rồi hao hụt qua mỗi va chạm.', 'Shows potential energy converting to kinetic energy during fall and dissipating at bounce.', '动态对比势能向动能的转化及每次碰撞的能量损耗。', '落下に伴う位置エネルギーから運動エネルギーへの変換を示します。', '낙하 중 위치 에너지와 운동 에너지 전환 및 충돌 손실을 표시합니다.', 'Compare en direct énergie potentielle et cinétique.'], [.74, .54], [.64, .34, .22, .4])
   ],
   'projectile-motion': [
-    physComp('launcher', ['Khẩu phóng & vòng đo góc α', 'Launcher & protractor α', '发射炮台与角度尺', '発射砲と角度目盛り', '발사대와 각도기 α', 'Lanceur et rapporteur α'], ['Cố định trên bệ cao h₀, điều chỉnh góc phóng α (15°–75°) và tốc độ đầu v₀.', 'Mounted on height platform h₀, setting launch elevation α and muzzle speed v₀.', '位于高台 h₀ 上，精确设定仰角 α 与初速度 v₀。', '高さ h₀ の台上で投射角 α と初速度 v₀ を調整します。', '높이 h₀ 발사대에서 발사각 α와 초기 속력 v₀를 정합니다.', 'Réglé à la hauteur h₀ selon l’angle α et v₀.'], [.22, .7], [.12, .56, .22, .26]),
+    physComp('launcher', ['Khẩu phóng & vòng đo góc α', 'Launcher & protractor α', '发射炮台与角度尺', '発射砲と角度目盛り', '발사대와 각도기 α', 'Lanceur et rapporteur α'], ['Cố định trên bệ cao h₀, điều chỉnh góc phóng α (15°-75°) và tốc độ đầu v₀.', 'Mounted on height platform h₀, setting launch elevation α and muzzle speed v₀.', '位于高台 h₀ 上，精确设定仰角 α 与初速度 v₀。', '高さ h₀ の台上で投射角 α と初速度 v₀ を調整します。', '높이 h₀ 발사대에서 발사각 α와 초기 속력 v₀를 정합니다.', 'Réglé à la hauteur h₀ selon l’angle α et v₀.'], [.22, .7], [.12, .56, .22, .26]),
     physComp('trajectory', ['Đường parabol & đỉnh H', 'Parabolic arc & apex H', '抛物线轨迹与最高点', '放物線と最高点 H', '포물선 궤적과 최고점 H', 'Parabole et sommet H'], ['Quỹ đạo hình parabol đánh dấu điểm cao nhất H nơi thành phần đứng vᵧ triệt tiêu.', 'Parabolic curve marking apex height H where vertical speed vᵧ momentarily hits zero.', '标记抛物线轨迹与竖直分速度为零的最高点 H。', '鉛直速度がゼロになる最高点 H を含む放物線を描きます。', '수직 속도가 0이 되는 최고점 H를 포함한 포물선 궤적입니다.', 'Trace la parabole et son sommet H où vᵧ = 0.'], [.5, .3], [.28, .18, .44, .28]),
     physComp('projectile', ['Vật ném & bộ vectơ vₓ, vᵧ', 'Projectile & vectors vₓ, vᵧ', '抛体与分速度矢量', '投射体と速度成分', '투사체와 속도 분력 vₓ, vᵧ', 'Projectile et vecteurs'], ['Hiển thị vectơ vₓ không đổi màu xanh lục và vᵧ biến thiên do trọng lực màu hồng.', 'Shows constant green vₓ alongside gravity-varying pink vertical velocity vᵧ.', '实时分解绿色恒定水平速度 vₓ 与粉色变化竖直速度 vᵧ。', '一定の水平速度 vₓ と重力で変わる鉛直速度 vᵧ を表示します。', '일정한 수평 vₓ와 중력으로 변하는 수직 vᵧ 벡터를 표시합니다.', 'Affiche vₓ constant et vᵧ variable sous gravité.'], [.54, .46], [.4, .32, .26, .26]),
     physComp('target', ['Bia đích & thước tầm xa L', 'Target pad & range ruler L', '落点靶标与射程尺', '着弾的と射程スケール', '과녁판과 사거리 눈금 L', 'Cible et règle de portée L'], ['Đánh dấu chính xác điểm chạm đất theo tầm xa L tính từ chân bệ phóng.', 'Marks theoretical impact distance L along the ground measuring track.', '标出地面理论落点位置并显示水平射程 L。', '地面の計算到達距離 L に着弾目標を示します。', '지면에 계산된 수평 도달 거리 L 지점을 표시합니다.', 'Indique la portée théorique L au sol.'], [.78, .76], [.64, .66, .26, .2])
@@ -1331,7 +1331,7 @@ const PHYSICS_COMPONENTS = {
     physComp('observerBack', ['Máy thu âm phía sau (f")', 'Rear microphone dish', '后方频移接收器', '後方マイクロホン', '뒤쪽 주파수 수신기', 'Récepteur arrière (f")'], ['Đo tần số hạ trầm xuống f" = f₀·c/(c + vₛ) khi nguồn đi ra xa.', 'Measures lowered apparent frequency f" as the source recedes.', '检测声源远离时降低后的接收频率 f"。', '音源が遠ざかるときに低くなる f" を観測します。', '음원이 멀어질 때 낮아지는 관측 진동수 f"를 측정합니다.', 'Mesure la fréquence abaissée f" à l’éloignement.'], [.18, .54], [.1, .38, .22, .3])
   ],
   'ideal-gas-heat': [
-    physComp('chamber', ['Xi lanh borosilicate & vạch V', 'Graduated glass cylinder', '耐压玻璃气缸', '耐熱ガラスシリンダー', '내열 유리 실린더', 'Cylindre gradué en verre'], ['Chứa lượng khí n mol cô lập có thể tích thay đổi qua hành trình pít-tông.', 'Holds n moles of ideal gas within a calibrated volume chamber.', '封闭一定摩尔数 n 的理想气体并标注体积刻度 V。', 'n mol の気体を封入する目盛り付きシリンダーです。', 'n 몰의 이상 기체를 가둔 눈금 실린더입니다.', 'Enceinte étanche graduée renfermant n moles de gaz.'], [.46, .52], [.24, .28, .44, .44]),
+    physComp('chamber', ['Xi lanh borosilicate & vạch V', 'Graduated glass cylinder', '耐压玻璃气缸', '耐熱ガラスシリンダー', '내열 유리 실린더', 'Cylindre gradué en verre'], ['Chứa lượng khí n mol cô lập có thể tích thay đổi theo vị trí pít-tông.', 'Holds n moles of ideal gas within a calibrated volume chamber.', '封闭一定摩尔数 n 的理想气体并标注体积刻度 V。', 'n mol の気体を封入する目盛り付きシリンダーです。', 'n 몰의 이상 기체를 가둔 눈금 실린더입니다.', 'Enceinte étanche graduée renfermant n moles de gaz.'], [.46, .52], [.24, .28, .44, .44]),
     physComp('piston', ['Pít-tông nén & áp kế đo p', 'Piston & pressure dial', '活塞与压力表', 'ピストンと圧力計', '피스톤과 압력 게이지', 'Piston et manomètre p'], ['Dịch chuyển theo thể tích V; đồng hồ áp kế cho thấy p tăng tỉ lệ thuận với T·n/V.', 'Moves to set volume V while its connected manometer displays pressure p = nRT/V.', '上下调节体积 V，联动压力表指针实时显示压强变化。', '体積 V に応じて上下し、圧力計が p = nRT/V を指します。', '부피 V에 따라 움직이며 압력 게이지가 p = nRT/V를 표시합니다.', 'Règle le volume V et affiche la pression p = nRT/V.'], [.54, .24], [.32, .12, .4, .24]),
     physComp('molecules', ['Các phân tử khí chuyển động', 'Gas molecules (v_rms)', '热运动气体分子', '熱運動気体分子', '열운동 기체 분자', 'Molécules de gaz'], ['Chuyển động hỗn loạn va chạm thành bình với tốc độ tỉ lệ √T và đổi màu từ lam sang cam nóng.', 'Bounce elastically with RMS speed ∝ √T, shifting hue from cool blue to hot orange.', '随温度升高加速碰撞器壁，颜色由冷蓝渐变为炽橙。', '温度が上がると速く激しく壁に衝突し、色が青から橙へ変化します。', '온도가 높을수록 빠르게 벽과 충돌하며 파랑에서 주황색으로 변합니다.', 'Collisionnent plus vite et deviennent orangées lorsque T monte.'], [.46, .56], [.3, .4, .32, .3]),
     physComp('heater', ['Cuộn gia nhiệt đáy bình', 'Bottom thermal heater', '底部加热炉盘', '底部ヒーター', '하단 가열 코일', 'Élément chauffant'], ['Cung cấp nhiệt lượng làm tăng nhiệt độ tuyệt đối T và động năng phân tử khí.', 'Supplies thermal energy raising gas Kelvin temperature T and wall impact pressure.', '通过底盘发热提高气体热力学温度 T 与内能。', '底面から熱を供給して絶対温度 T を上げます。', '실린더 바닥에서 열을 가해 절대 온도 T를 높입니다.', 'Fournit la chaleur augmentant la température T.'], [.46, .8], [.28, .7, .36, .18])

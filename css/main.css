@@ -313,6 +313,15 @@ svg{display:block}
 .chem-options::-webkit-scrollbar-thumb{background:rgba(14,165,233,.32); border-radius:99px; border:2px solid transparent; background-clip:padding-box}
 @keyframes comboIn{from{opacity:0; transform:translateY(-4px)} to{opacity:1; transform:none}}
 .chem-options[hidden]{display:none}
+#labApp .chem-panel{z-index:25}
+@media (min-width:901px){
+  #labApp #chemACombo .chem-options,#labApp #chemBCombo .chem-options{
+    left:calc(100% + 14px); right:auto; top:-4px; width:280px; max-height:290px
+  }
+}
+@media (max-width:900px){
+  #labApp #chemACombo .chem-options{top:auto; bottom:calc(100% + 5px); max-height:210px}
+}
 .chem-group{font:600 7.4px/1 var(--mono); letter-spacing:.12em; text-transform:uppercase; color:#5f7690; padding:7px 8px 4px}
 .chem-opt{
   display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px; align-items:baseline;
@@ -1658,11 +1667,11 @@ body::before{
 .earth-stage .earth-outer-core{animation-delay:-3.5s}
 .nuclear-stage .nucleus-parent{transform-box:fill-box;transform-origin:center;animation:nucleusFloat 5s ease-in-out infinite}
 .nuclear-stage .reactor-energy{transform-box:fill-box;transform-origin:center;animation:reactorFloat 6s ease-in-out infinite}
-.screen-enter .stem-page-header{animation:headerRise .7s cubic-bezier(.16,1,.3,1) both}
-.screen-enter .stem-panel>.stem-workspace>.stem-visual{animation:visualEnter .9s .08s cubic-bezier(.16,1,.3,1) both}
-.screen-enter .stem-panel>.stem-workspace>.stem-controls{animation:visualEnter .9s .16s cubic-bezier(.16,1,.3,1) both}
-.screen-enter .stem-note{animation:visualEnter .8s .24s cubic-bezier(.16,1,.3,1) both}
-.screen-enter .stem-note:nth-child(2){animation-delay:.32s}
+.screen-enter .stem-page-header{animation:headerRise .18s cubic-bezier(.16,1,.3,1) both}
+.screen-enter .stem-panel>.stem-workspace>.stem-visual{animation:visualEnter .18s cubic-bezier(.16,1,.3,1) both}
+.screen-enter .stem-panel>.stem-workspace>.stem-controls{animation:visualEnter .18s cubic-bezier(.16,1,.3,1) both}
+.screen-enter .stem-note{animation:visualEnter .18s cubic-bezier(.16,1,.3,1) both}
+.screen-enter .stem-note:nth-child(2){animation-delay:0s}
 @keyframes depthOrbit{to{transform:rotateX(var(--rx)) rotateZ(calc(var(--rz) + 360deg))}}
 @keyframes depthSatellite{0%,100%{transform:translate(0,0);opacity:.5}50%{transform:translate(280px,80px);opacity:1}}
 @keyframes coreBreathe{0%,100%{transform:scale(1);filter:drop-shadow(0 0 14px rgba(255,197,81,.55))}50%{transform:scale(1.07);filter:drop-shadow(0 0 26px rgba(255,197,81,.85))}}
@@ -1670,8 +1679,8 @@ body::before{
 @keyframes layerFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes nucleusFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @keyframes reactorFloat{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
-@keyframes headerRise{from{opacity:0;transform:translateY(22px) rotateX(5deg)}to{opacity:1;transform:none}}
-@keyframes visualEnter{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes headerRise{from{opacity:.96;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes visualEnter{from{opacity:.96;transform:translateY(6px)}to{opacity:1;transform:none}}
 .screen-enter{animation:screenIn .52s cubic-bezier(.2,.8,.2,1) both}
 .layout{padding-top:22px}
 .panel,.simulation,.monitor{
@@ -2002,15 +2011,15 @@ body::before{
 .lesson-choice-card:hover .lesson-choice-arrow{transform:translateX(3px)}
 @media (max-width:980px){.lesson-select-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){.lesson-select-grid{grid-template-columns:1fr;gap:10px}.lesson-choice-card{padding:15px;border-radius:18px}.lesson-choice-copy b{font-size:13px}.lesson-choice-copy small{font-size:10px}.lesson-select-heading{margin-bottom:17px}}
-.screen-enter .stem-page-header{animation:headerRise .2s cubic-bezier(.2,.8,.2,1) backwards}
-.screen-enter .stem-panel>.stem-workspace>.stem-visual,.screen-enter .stem-panel>.stem-workspace>.stem-visual-column>.stem-visual{animation:visualEnter .22s .03s cubic-bezier(.2,.8,.2,1) backwards}
-.screen-enter .stem-panel>.stem-workspace>.stem-visual-column>.subject-narration{animation:visualEnter .2s .08s cubic-bezier(.2,.8,.2,1) backwards}
-.screen-enter .stem-panel>.stem-workspace>.stem-controls{animation:visualEnter .22s .06s cubic-bezier(.2,.8,.2,1) backwards}
-.screen-enter .stem-note{animation:visualEnter .2s .08s cubic-bezier(.2,.8,.2,1) backwards}
-.screen-enter .stem-note:nth-child(2){animation-delay:.11s}
-@keyframes screenIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@keyframes headerRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes visualEnter{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.screen-enter .stem-page-header{animation:headerRise .16s cubic-bezier(.2,.8,.2,1) backwards}
+.screen-enter .stem-panel>.stem-workspace>.stem-visual,.screen-enter .stem-panel>.stem-workspace>.stem-visual-column>.stem-visual{animation:visualEnter .16s cubic-bezier(.2,.8,.2,1) backwards}
+.screen-enter .stem-panel>.stem-workspace>.stem-visual-column>.subject-narration{animation:visualEnter .16s cubic-bezier(.2,.8,.2,1) backwards}
+.screen-enter .stem-panel>.stem-workspace>.stem-controls{animation:visualEnter .16s cubic-bezier(.2,.8,.2,1) backwards}
+.screen-enter .stem-note{animation:visualEnter .16s cubic-bezier(.2,.8,.2,1) backwards}
+.screen-enter .stem-note:nth-child(2){animation-delay:0s}
+@keyframes screenIn{from{opacity:.96;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes headerRise{from{opacity:.96;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes visualEnter{from{opacity:.96;transform:translateY(6px)}to{opacity:1;transform:none}}
 .stem-workspace>.stem-visual,.stem-workspace>.stem-controls{min-width:0}
 .stem-visual-column{display:grid;gap:10px;min-width:0;align-content:start}
 .stem-visual-column>.stem-visual{min-width:0}

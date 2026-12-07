@@ -628,44 +628,59 @@
     const token = Symbol('subject-hybrid');
     sim._hybridToken = token;
     loadSubject3DBundle(subject).then(THREE => {
-      const current = subjectSimulations[subject];
-      const screen = els.subjectScreens?.[subject];
-      if (current?._hybridToken !== token || current?.prefer2d || current.lessonIndex !== SUBJECT_LESSONS[subject].indexOf(lesson) || screen?.hidden) return;
-      const canvas = document.querySelector(`#${subject}Canvas`);
-      const stage = canvas?.closest('.subject-canvas-stage');
-      if (!canvas || !stage || typeof buildSubject3DScene !== 'function') throw new Error('3D scene builder unavailable');
-      const api = buildSubject3DScene(THREE, subject, lesson, sim, stage);
-      const renderer = api.renderer || new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-      renderer.outputEncoding = THREE.sRGBEncoding;
-      renderer.setClearColor(0x020611, 1);
-      api.exposure = renderer.toneMappingExposure;
-      const hybridCanvas = renderer.domElement;
-      hybridCanvas.className = 'subject-hybrid-canvas';
-      hybridCanvas.tabIndex = 0;
-      hybridCanvas.setAttribute('role', 'img');
-      hybridCanvas.setAttribute('aria-label', stemTr(lesson.title));
-      stage.appendChild(hybridCanvas);
-      stage.classList.add('has-3d');
-      const tokamakView = subject === 'nuclear' && lesson.id === 'tokamak-cross-section';
-      const homeTarget = new THREE.Vector3(0, tokamakView ? .25 : 0, 0);
-      const active = { subject, lesson, stage, canvas: hybridCanvas, renderer, api, yaw: tokamakView ? .38 : .56, pitch: tokamakView ? .42 : .3, targetYaw: tokamakView ? .38 : .56, targetPitch: tokamakView ? .42 : .3, zoom: 1, targetZoom: 1, target: homeTarget.clone(), targetLook: homeTarget.clone(), _viewRaf: 0 };
-      subjectHybrid.active = active;
-      const selectedPart = subjectComponentList(subject).find(component => component.key === current.selectedComponent);
-      if (selectedPart){
-        const label = (api.labels?.() || []).find(item => item.key === selectedPart.sceneKey || item.key === selectedPart.key);
-        if (label?.point) active.targetLook.copy(label.point);
-        active.targetZoom = clamp(1 / subjectComponentZoom(selectedPart), .42, .92);
-        api.setHighlight?.(selectedPart.sceneKey || selectedPart.key);
-      }
-      if (subject === 'earth' && lesson.id === 'earth-layers'){
-        api.setMode(current.earthMode);
-        api.setCut(current.earthCut);
-        api.setSelected(current.earthLayer);
-      }
-      setSubjectRenderStatus(subject, '3d');
-      subjectPresentationRefresh(subject);
-      drawSubjectCanvas(subject, current.visualTime * 1000);
+      requestAnimationFrame(() => {
+        try {
+          const current = subjectSimulations[subject];
+          const screen = els.subjectScreens?.[subject];
+          if (current?._hybridToken !== token || current?.prefer2d || current.lessonIndex !== SUBJECT_LESSONS[subject].indexOf(lesson) || screen?.hidden) return;
+          const canvas = document.querySelector(`#${subject}Canvas`);
+          const stage = canvas?.closest('.subject-canvas-stage');
+          if (!canvas || !stage || typeof buildSubject3DScene !== 'function') throw new Error('3D scene builder unavailable');
+          const api = buildSubject3DScene(THREE, subject, lesson, sim, stage);
+          const renderer = api.renderer || new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+          renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
+          renderer.outputEncoding = THREE.sRGBEncoding;
+          renderer.setClearColor(0x020611, 1);
+          api.exposure = renderer.toneMappingExposure;
+          const hybridCanvas = renderer.domElement;
+          hybridCanvas.className = 'subject-hybrid-canvas';
+          hybridCanvas.tabIndex = 0;
+          hybridCanvas.setAttribute('role', 'img');
+          hybridCanvas.setAttribute('aria-label', stemTr(lesson.title));
+          stage.appendChild(hybridCanvas);
+          stage.classList.add('has-3d');
+          const tokamakView = subject === 'nuclear' && lesson.id === 'tokamak-cross-section';
+          const homeTarget = new THREE.Vector3(0, tokamakView ? .25 : 0, 0);
+          const active = { subject, lesson, stage, canvas: hybridCanvas, renderer, api, yaw: tokamakView ? .38 : .56, pitch: tokamakView ? .42 : .3, targetYaw: tokamakView ? .38 : .56, targetPitch: tokamakView ? .42 : .3, zoom: 1, targetZoom: 1, target: homeTarget.clone(), targetLook: homeTarget.clone(), _viewRaf: 0 };
+          subjectHybrid.active = active;
+          const selectedPart = subjectComponentList(subject).find(component => component.key === current.selectedComponent);
+          if (selectedPart){
+            const label = (api.labels?.() || []).find(item => item.key === selectedPart.sceneKey || item.key === selectedPart.key);
+            if (label?.point) active.targetLook.copy(label.point);
+            active.targetZoom = clamp(1 / subjectComponentZoom(selectedPart), .42, .92);
+            api.setHighlight?.(selectedPart.sceneKey || selectedPart.key);
+          }
+          if (subject === 'earth' && lesson.id === 'earth-layers'){
+            api.setMode(current.earthMode);
+            api.setCut(current.earthCut);
+            api.setSelected(current.earthLayer);
+          }
+          setSubjectRenderStatus(subject, '3d');
+          subjectPresentationRefresh(subject);
+          const initStart = performance.now();
+          drawSubjectCanvas(subject, current.visualTime * 1000);
+          if (performance.now() - initStart > 45){
+            current.renderScale = .75;
+          }
+        } catch (error) {
+          console.error('Subject 3D initialization failed:', error);
+          if (sim._hybridToken === token){
+            disposeSubjectHybrid(subject);
+            setSubjectRenderStatus(subject, 'fallback');
+            renderSubjectDetail(subject);
+          }
+        }
+      });
     }).catch(error => {
       console.error('Subject 3D initialization failed:', error);
       if (sim._hybridToken === token){
@@ -729,7 +744,7 @@
     active.zoom += (active.targetZoom - active.zoom) * blend;
     active.target?.lerp(active.targetLook || active.target, blend);
     const renderScale = srClamp(srNum(sim.renderScale, 1), .7, 1);
-    const targetDpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1) * renderScale);
+    const targetDpr = Math.max(.75, Math.min(1.5, window.devicePixelRatio || 1) * renderScale);
     if (Math.abs(active.renderer.getPixelRatio() - targetDpr) > .01){
       active.renderer.setPixelRatio(targetDpr);
       active.renderer.setSize(width, height, false);
@@ -1203,6 +1218,7 @@
     reduced: false
   }]));
   let subjectRaf = 0;
+  let subjectCooldownTimer = 0;
   let activeSubjectLoop = null;
   let subjectLastFrame = 0;
   let subjectLastDraw = 0;
@@ -1221,7 +1237,9 @@
   function stopSubjectLoop(subject){
     if (activeSubjectLoop === subject){
       cancelAnimationFrame(subjectRaf);
+      clearTimeout(subjectCooldownTimer);
       subjectRaf = 0;
+      subjectCooldownTimer = 0;
       activeSubjectLoop = null;
     }
   }
@@ -1437,7 +1455,7 @@
     if (!subjectSimulations[subject]) return;
     const lesson = subjectLesson(subject);
     const stage = document.querySelector(`#${subject}Canvas`)?.closest('.subject-canvas-stage');
-    const accessibleLabel = lesson ? `${stemTr(lesson.title)} — ${stemTr(STEM_UI.simulationKicker)}` : stemTr(STEM_UI.simulationKicker);
+    const accessibleLabel = lesson ? `${stemTr(lesson.title)} - ${stemTr(STEM_UI.simulationKicker)}` : stemTr(STEM_UI.simulationKicker);
     if (stage) stage.setAttribute('aria-label', accessibleLabel);
     document.querySelector(`#${subject}Canvas`)?.setAttribute('aria-label', accessibleLabel);
     renderSubjectParams(subject);
@@ -1627,11 +1645,25 @@
       window.OmniLabProgress?.markWorkflowExplained?.(subject);
     }
     const drawGap = sim.reduced ? 90 : 0;
+    let drawCost = 0;
     if (!drawGap || now - subjectLastDraw >= drawGap){
+      const drawStart = performance.now();
       drawSubjectCanvas(subject, sim.visualTime * 1000, delta);
+      drawCost = performance.now() - drawStart;
       subjectLastDraw = now;
     }
-    subjectRaf = requestAnimationFrame(subjectFrame);
+    if (drawCost > 32){
+      sim.renderScale = Math.max(.7, srNum(sim.renderScale, 1) - .15);
+      const loopSubject = subject;
+      subjectCooldownTimer = setTimeout(() => {
+        subjectCooldownTimer = 0;
+        if (activeSubjectLoop === loopSubject && subjectSimulations[loopSubject]?.running){
+          subjectRaf = requestAnimationFrame(subjectFrame);
+        }
+      }, Math.min(200, Math.round(drawCost * 1.3)));
+    } else {
+      subjectRaf = requestAnimationFrame(subjectFrame);
+    }
   }
 
   function startSubjectLoop(subject){
@@ -1825,27 +1857,26 @@
 
   function updatePageTitle(){
     if (els.labApp && !els.labApp.hidden){
-      document.title = tx('OmniLab STEM — Mô phỏng phản ứng mạnh & cảnh báo an toàn hóa học');
+      document.title = tx('OmniLab STEM - Mô phỏng phản ứng mạnh & cảnh báo an toàn hóa học');
       return;
     }
     if (els.simulationRoomScreen && !els.simulationRoomScreen.hidden){
-      document.title = `OmniLab STEM — ${tx('Phòng mô phỏng')}`;
+      document.title = `OmniLab STEM - ${tx('Phòng mô phỏng')}`;
       return;
     }
     if (els.lessonSelectScreen && !els.lessonSelectScreen.hidden){
-      document.title = `OmniLab STEM — ${tx('Chọn bài mô phỏng')}`;
+      document.title = `OmniLab STEM - ${tx('Chọn bài mô phỏng')}`;
       return;
     }
     if (els.subjectScreens?.[state.previewSubject] && !els.subjectScreens[state.previewSubject].hidden){
-      document.title = `OmniLab STEM — ${tx(SUBJECT_PREVIEWS[state.previewSubject].title)}`;
+      document.title = `OmniLab STEM - ${tx(SUBJECT_PREVIEWS[state.previewSubject].title)}`;
       return;
     }
-    document.title = tx('OmniLab STEM — Khám phá khoa học');
+    document.title = tx('OmniLab STEM - Học khoa học qua mô phỏng');
   }
 
   function scrollToPageTop(){
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    window.scrollTo(0, 0);
   }
 
   function scrollToSubjects(){
@@ -1883,12 +1914,8 @@
       window.OmniLabProgress?.resetWorkflow?.('chemistry');
       window.OmniLabProgress?.refreshUI();
     };
-    window.OmniLabProgress?.refreshUI();
-    if (window.OmniLabBackdrop?.focusRoom) {
-      window.OmniLabBackdrop.focusRoom('chemistry', enterLab);
-    } else {
-      enterLab();
-    }
+    enterLab();
+    window.OmniLabBackdrop?.focusRoom?.('chemistry');
   }
 
   function renderLessonPicker(subject){
@@ -1903,7 +1930,7 @@
       const stats = window.OmniLabProgress?.getSubjectStats?.(subject);
       const total = stats?.total || lessons.length || 15;
       els.lessonSelectSummary.textContent = stats
-        ? tx(`Đã khám phá ${stats.done}/${total} bài — chọn một bài để mở mô phỏng tương tác.`)
+        ? tx(`Đã xem ${stats.done}/${total} bài: chọn một bài để mở mô phỏng.`)
         : tx('Chọn một trong 15 bài để mở trang mô phỏng tương tác.');
     }
     const searchInput = document.getElementById('lessonSearchInput');
@@ -1962,15 +1989,11 @@
       updatePageTitle();
       window.OmniLabProgress?.refreshUI();
     };
-    window.OmniLabProgress?.refreshUI();
     if (['earth', 'physics', 'biology'].includes(subject)) {
       window.OmniLabBackdrop?.setHologramMode?.(subject);
     }
-    if (window.OmniLabBackdrop?.focusRoom) {
-      window.OmniLabBackdrop.focusRoom(subjectRoomTarget(subject), enterPicker);
-    } else {
-      enterPicker();
-    }
+    enterPicker();
+    window.OmniLabBackdrop?.focusRoom?.(subjectRoomTarget(subject));
   }
 
   function openSubjectPreview(subject, lessonIndex = null){
@@ -2014,11 +2037,8 @@
       updatePageTitle();
       window.OmniLabProgress?.refreshUI();
     };
-    if (window.OmniLabBackdrop?.focusRoom) {
-      window.OmniLabBackdrop.focusRoom('home', arrive);
-    } else {
-      arrive();
-    }
+    arrive();
+    window.OmniLabBackdrop?.focusRoom?.('home');
   }
 
   function showSubjectHub(){

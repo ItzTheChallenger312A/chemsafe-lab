@@ -66,6 +66,190 @@ function srRnd(i, k) {
 function srFract(v) {
   return v - Math.floor(v);
 }
+function srBounce01(v) {
+  return 1 - Math.abs(srFract(v * 0.5) * 2 - 1);
+}
+function srPhysicsFreeFallState(t, speedScale, e) {
+  const time = Math.max(0, srNum(t, 0)) * Math.max(0.2, srNum(speedScale, 1));
+  const rest = srClamp(e, 0.08, 0.92);
+  const tDrop = 1.95;
+  if (time < tDrop) {
+    const u = time / tDrop;
+    return {
+      yNorm: 1 - u * u,
+      velNorm: -u * 1.4,
+      flash: u > 0.92 ? (u - 0.92) / 0.08 : 0,
+      settled: false
+    };
+  }
+  let elapsed = tDrop;
+  for (let k = 1; k <= 48; k++) {
+    const amp = Math.pow(rest, 2 * k);
+    if (amp < 0.004) break;
+    const dur = 1.75 * tDrop * Math.pow(rest, k);
+    if (time < elapsed + dur) {
+      const u = (time - elapsed) / dur;
+      return {
+        yNorm: amp * (1 - Math.pow(2 * u - 1, 2)),
+        velNorm: (1 - 2 * u) * Math.pow(rest, k) * 1.35,
+        flash: u < 0.12 ? 1 - u / 0.12 : 0,
+        settled: false
+      };
+    }
+    elapsed += dur;
+  }
+  return { yNorm: 0, velNorm: 0, flash: 0, settled: true };
+}
+function srPhysicsProjectileState(t, flightDuration, hNormStart, bouncePeakScale, groundE, vxWorld, vyImpactWorld, startX, landX, maxX, floorY, arcYAt) {
+  const time = Math.max(0, srNum(t, 0));
+  const tF = Math.max(0.2, srNum(flightDuration, 2.9));
+  if (time <= tF) {
+    const u = time / tF;
+    const pos = arcYAt(u);
+    return {
+      x: pos.x,
+      y: pos.y,
+      vx: vxWorld,
+      vy: pos.vy,
+      settled: false,
+      rolling: false
+    };
+  }
+  let elapsed = tF;
+  let x = landX;
+  const headroom = Math.max(0.12, maxX - landX);
+  let vx = Math.min(Math.max(0.05, vxWorld * 0.55), headroom * 0.42);
+  let vy0 = Math.max(0.1, vyImpactWorld);
+  const gEff = Math.max(0.5, vy0 * vy0 / Math.max(0.05, 2 * Math.max(0.15, bouncePeakScale)));
+  const e = srClamp(groundE, 0.15, 0.72);
+  for (let k = 1; k <= 10; k++) {
+    vy0 *= e;
+    vx *= 0.82;
+    const hopPeak = (vy0 * vy0) / (2 * gEff);
+    if (hopPeak < Math.max(0.015, bouncePeakScale * 0.02)) break;
+    const dur = (2 * vy0) / gEff;
+    if (time < elapsed + dur) {
+      const dt = time - elapsed;
+      const u = dt / dur;
+      const hx = Math.min(maxX, x + vx * dt);
+      const hy = floorY + (vy0 * dt - 0.5 * gEff * dt * dt);
+      return {
+        x: hx,
+        y: Math.max(floorY, hy),
+        vx: hx >= maxX - 1e-4 ? 0 : vx,
+        vy: vy0 - gEff * dt,
+        settled: false,
+        rolling: false
+      };
+    }
+    x = Math.min(maxX, x + vx * dur);
+    elapsed += dur;
+  }
+  const dtRoll = time - elapsed;
+  const rem = Math.max(0, maxX - x);
+  const rollDist = Math.min(rem, vx * 1.9);
+  if (rem <= 1e-4 || vx <= 1e-3 || rollDist <= 1e-4) {
+    return { x: Math.min(maxX, x), y: floorY, vx: 0, vy: 0, settled: true, rolling: true };
+  }
+  const aDecel = (vx * vx) / (2 * rollDist);
+  const tStop = vx / Math.max(1e-5, aDecel);
+  if (dtRoll >= tStop) {
+    return { x: Math.min(maxX, x + rollDist), y: floorY, vx: 0, vy: 0, settled: true, rolling: true };
+  }
+  return {
+    x: Math.min(maxX, x + vx * dtRoll - 0.5 * aDecel * dtRoll * dtRoll),
+    y: floorY,
+    vx: Math.max(0, vx - aDecel * dtRoll),
+    vy: 0,
+    settled: false,
+    rolling: true
+  };
+}
+function srPhysicsInclineState(t, netAccel, maxTravel) {
+  const travel = Math.max(0, srNum(maxTravel, 4));
+  const net = Math.max(0, srNum(netAccel, 0));
+  if (net <= 0.005 || travel <= 1e-4) {
+    return { dist: 0, vel: 0, hitAge: -1, settled: true };
+  }
+  const a = 0.24 + net * 1.45;
+  const tHit = Math.sqrt((2 * travel) / a);
+  const time = Math.max(0, srNum(t, 0));
+  if (time <= tHit) {
+    return { dist: 0.5 * a * time * time, vel: a * time, hitAge: -1, settled: false };
+  }
+  const dt = time - tHit;
+  const reboundDur = 0.26;
+  if (dt < reboundDur) {
+    const u = dt / reboundDur;
+    const bounce = Math.min(0.08, travel * 0.02) * Math.sin(u * Math.PI);
+    return { dist: Math.max(0, travel - bounce), vel: 0, hitAge: dt, settled: false };
+  }
+  return { dist: travel, vel: 0, hitAge: dt, settled: true };
+}
+function srPhysicsCollisionState(t, m1, m2, e, v1i, v2i, x1Start, x2Start, minCenter, maxCenter, sep) {
+  const M1 = Math.max(0.2, srNum(m1, 2));
+  const M2 = Math.max(0.2, srNum(m2, 2));
+  const rest = srClamp(e, 0, 1);
+  let x1 = srNum(x1Start, -2);
+  let x2 = srNum(x2Start, 1);
+  let v1 = srNum(v1i, 1);
+  let v2 = srNum(v2i, 0);
+  let rem = Math.max(0, srNum(t, 0));
+  let impactX = (x1 + x2) * 0.5;
+  let lastImpactElapsed = -1;
+  let totalSim = 0;
+  const wallE = 0.96;
+  for (let iter = 0; iter < 256 && rem > 1e-6; iter++) {
+    const gap = x2 - x1 - sep;
+    const dtPair = (v1 - v2) > 1e-6 ? Math.max(0, gap / (v1 - v2)) : Infinity;
+    const dtWall1 = v1 < -1e-6 ? Math.max(0, (minCenter - x1) / v1) : Infinity;
+    const dtWall2 = v2 > 1e-6 ? Math.max(0, (maxCenter - x2) / v2) : Infinity;
+    const dtNext = Math.min(dtPair, dtWall1, dtWall2);
+    if (!Number.isFinite(dtNext) || dtNext > rem) {
+      x1 += v1 * rem;
+      x2 += v2 * rem;
+      totalSim += rem;
+      rem = 0;
+      break;
+    }
+    x1 += v1 * dtNext;
+    x2 += v2 * dtNext;
+    totalSim += dtNext;
+    rem -= dtNext;
+    if (dtPair <= dtWall1 && dtPair <= dtWall2) {
+      x2 = Math.max(x2, x1 + sep);
+      const nextV1 = ((M1 - rest * M2) * v1 + (1 + rest) * M2 * v2) / (M1 + M2);
+      const nextV2 = ((1 + rest) * M1 * v1 + (M2 - rest * M1) * v2) / (M1 + M2);
+      v1 = nextV1;
+      v2 = nextV2;
+      impactX = x1 + sep * 0.5;
+      lastImpactElapsed = totalSim;
+    } else if (dtWall1 <= dtWall2) {
+      x1 = minCenter;
+      const glued = rest < 0.02 && Math.abs((x2 - x1) - sep) < 1e-3 && Math.abs(v1 - v2) < 1e-3;
+      v1 = -v1 * wallE;
+      if (glued) v2 = v1;
+    } else {
+      x2 = maxCenter;
+      const glued = rest < 0.02 && Math.abs((x2 - x1) - sep) < 1e-3 && Math.abs(v1 - v2) < 1e-3;
+      v2 = -v2 * wallE;
+      if (glued) v1 = v2;
+    }
+    if (Math.abs(v1) < 1e-3 && Math.abs(v2) < 1e-3) {
+      v1 = 0;
+      v2 = 0;
+      break;
+    }
+  }
+  return {
+    x1: srClamp(x1, minCenter, maxCenter - sep),
+    x2: srClamp(x2, minCenter + sep, maxCenter),
+    v1: v1,
+    v2: v2,
+    impactX: impactX,
+    impactAge: lastImpactElapsed >= 0 ? Math.max(0, srNum(t, 0) - lastImpactElapsed) : -1
+  };
+}
 function srRGB(c) {
   var s = String(c || "#000000");
   if (s.indexOf("rgb") === 0) {

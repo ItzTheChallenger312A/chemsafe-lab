@@ -9,8 +9,8 @@
   const SIM_ROOM_SUBJECTS = ['earth', 'physics', 'biology'];
   const WORKFLOW_STEPS = ['intro', 'predict', 'experiment', 'observe', 'explain', 'check'];
   const WORKFLOW_FEEDBACK = {
-    recorded: 'Đã ghi nhận dự đoán — hãy bấm Bắt đầu hoặc đổi thông số để kiểm chứng!',
-    compare: 'Hãy đối chiếu kết quả quan sát với dự đoán ban đầu và xem phần Giải thích bên dưới.'
+    recorded: 'Đã lưu dự đoán. Nhấn Bắt đầu hoặc chỉnh thông số để kiểm chứng.',
+    compare: 'Đối chiếu số liệu quan sát được với dự đoán ban đầu và phần Giải thích bên dưới.'
   };
 
   let currentDisplayMode = 'immersive';
@@ -221,8 +221,11 @@
     const doneSet = new Set(doneSteps);
     root?.querySelectorAll('.workflow-steps [data-wf-step]').forEach(li => {
       const step = li.dataset.wfStep;
-      li.classList.toggle('is-active', activeSet.has(step));
+      const isActive = activeSet.has(step);
+      li.classList.toggle('is-active', isActive);
       li.classList.toggle('is-done', doneSet.has(step));
+      if (isActive) li.setAttribute('aria-current', 'step');
+      else li.removeAttribute('aria-current');
     });
   }
 
@@ -294,9 +297,12 @@
       }
     }
     if (!target) return;
-    const instant = document.body.classList.contains('reduce-motion')
-      || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    target.scrollIntoView({ behavior: instant ? 'auto' : 'smooth', block: 'nearest' });
+    target.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+    target.classList.remove('is-wf-highlight');
+    void target.offsetWidth;
+    target.classList.add('is-wf-highlight');
+    window.clearTimeout(target._wfPulseTimer);
+    target._wfPulseTimer = window.setTimeout(() => target.classList.remove('is-wf-highlight'), 900);
   }
 
   function bindWorkflowUI() {
@@ -304,6 +310,19 @@
       if (root.dataset.wfBound) return;
       root.dataset.wfBound = '1';
       const scope = root.dataset.workspaceWorkflow;
+
+      root.querySelectorAll('.workflow-steps [data-wf-step]').forEach(stepEl => {
+        stepEl.setAttribute('role', 'button');
+        if (!stepEl.hasAttribute('tabindex')) stepEl.tabIndex = 0;
+      });
+
+      const handleStepActivation = stepEl => {
+        const step = stepEl?.dataset.wfStep;
+        const idx = WORKFLOW_STEPS.indexOf(step);
+        if (idx < 0) return;
+        applyStepClasses(root, [step], WORKFLOW_STEPS.slice(0, idx));
+        scrollToWorkflowTarget(scope, step);
+      };
 
       root.addEventListener('click', event => {
         const chip = event.target.closest('.prediction-chip');
@@ -320,10 +339,15 @@
         }
 
         const stepEl = event.target.closest('[data-wf-step]');
-        if (stepEl) {
-          const step = stepEl.dataset.wfStep;
-          if (WORKFLOW_STEPS.includes(step)) scrollToWorkflowTarget(scope, step);
-        }
+        if (stepEl) handleStepActivation(stepEl);
+      });
+
+      root.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        const stepEl = event.target.closest('[data-wf-step]');
+        if (!stepEl) return;
+        event.preventDefault();
+        handleStepActivation(stepEl);
       });
     });
 

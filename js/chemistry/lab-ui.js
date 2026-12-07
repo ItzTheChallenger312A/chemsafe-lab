@@ -409,7 +409,7 @@
   function comboDisplay(id){
     const c = CHEM[id];
     const name = chemicalName(c);
-    return name === c.formula ? c.formula : `${c.formula} — ${name}`;
+    return name === c.formula ? c.formula : `${c.formula} - ${name}`;
   }
 
   function setComboDisplay(slot){
@@ -505,7 +505,7 @@
       const quick = ['sugar', 'caco3', 'nacl', 'h2so4d'].map(id => CHEM[id]).filter(Boolean);
       combo.items = quick;
       const label = combo.query.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      combo.list.innerHTML = `<div class="chem-empty">${tx('Không tìm thấy “')}${label}${tx('” trong thư viện.')}<br>${tx('Thử chọn nhanh:')}</div>` + quick.map(c => optMarkup(c, combo, false)).join('');
+      combo.list.innerHTML = `<div class="chem-empty">${tx('Không tìm thấy "')}${label}${tx('" trong thư viện.')}<br>${tx('Thử chọn nhanh:')}</div>` + quick.map(c => optMarkup(c, combo, false)).join('');
       combo.input.removeAttribute('aria-activedescendant');
       return;
     }
@@ -513,7 +513,7 @@
     combo.items = items;
     const html = [];
     if (guessMode){
-      html.push(`<div class="chem-group" role="presentation">${tx('Gần giống — có phải bạn muốn?')}</div>`);
+      html.push(`<div class="chem-group" role="presentation">${tx('Gần giống, bạn muốn chọn?')}</div>`);
       items.forEach((c, idx) => html.push(optMarkup(c, combo, idx === combo.active)));
     } else {
       FAMILY_ORDER.forEach(family => {
@@ -689,8 +689,8 @@
     const subs = {
       idle: 'Chọn hóa chất và nhấn Bắt đầu để theo dõi chỉ số.',
       safe: 'Các chỉ số đang trong ngưỡng kiểm soát.',
-      warning: 'Chỉ số tăng cao — cần quan sát và bảo hộ.',
-      danger: 'Nguy cơ bỏng hóa chất hoặc khí độc — dừng quan sát!'
+      warning: 'Chỉ số tăng cao: cần quan sát và bảo hộ.',
+      danger: 'Nguy cơ bỏng hóa chất hoặc khí độc: dừng quan sát!'
     };
     const labels = { idle: 'CHƯA BẮT ĐẦU', safe: 'AN TOÀN', warning: 'CẢNH BÁO', danger: 'NGUY HIỂM CAO' };
     const run = (state.running || state.done) ? getRun() : null;
@@ -715,7 +715,7 @@
     els.tempValue.textContent = String(Math.round(v));
     els.tempNeedle.style.transform = `rotate(${-90 + (v / 150) * 180}deg)`;
     els.tempValue.dataset.temp = v >= 100 ? 'critical' : v >= 70 ? 'hot' : 'normal';
-    setLocalizedText(els.tempNote, v < 40 ? 'Bình thường' : v < 60 ? 'Ấm lên' : v < 90 ? 'Nóng – cần làm mát' : 'Cực nóng – nguy hiểm');
+    setLocalizedText(els.tempNote, v < 40 ? 'Bình thường' : v < 60 ? 'Ấm lên' : v < 90 ? 'Nóng - cần làm mát' : 'Cực nóng - nguy hiểm');
   }
 
   function setPH(value){
@@ -826,7 +826,7 @@
     state.elapsedMs = 0;
     els.runTime.textContent = '00:00';
     addLog('Sẵn sàng: ' + run.hint, 'info');
-    setLocalizedText(els.phenomenonText, `Sẵn sàng · ${CHEM[state.chemA].formula} + ${CHEM[state.chemB].formula} — nhấn “Bắt đầu phản ứng” để quan sát.`);
+    setLocalizedText(els.phenomenonText, `Sẵn sàng · ${CHEM[state.chemA].formula} + ${CHEM[state.chemB].formula} - nhấn 'Bắt đầu phản ứng' để quan sát.`);
     els.phenomenonBox.dataset.level = 'idle';
     els.logList.scrollTop = 0;
   }
@@ -1071,13 +1071,13 @@
       }
       if (run.catalystDrop) schedule(() => sound.drop(), 520);
     }
-    setStartLabel(noChange ? 'Đang quan sát…' : 'Đang phản ứng…');
+    setStartLabel(noChange ? 'Đang quan sát...' : 'Đang phản ứng...');
     setStatus('running');
     setLevel(levelAt(run.levelKeys, 0));
-    setLocalizedText(els.simHint, 'Đang mô phỏng — theo dõi đồng hồ đo và đèn cảnh báo.');
+    setLocalizedText(els.simHint, 'Đang mô phỏng: theo dõi đồng hồ đo và đèn cảnh báo.');
     setLocalizedText(els.phenomenonText, noChange
-      ? 'Quan sát hỗn hợp — dự kiến không có hiện tượng hóa học rõ rệt.'
-      : 'Phản ứng bắt đầu — quan sát bọt khí, hơi và sự thay đổi màu.');
+      ? 'Quan sát hỗn hợp: dự kiến không có hiện tượng hóa học rõ rệt.'
+      : 'Phản ứng bắt đầu: quan sát bọt khí, hơi và sự thay đổi màu.');
     els.phenomenonBox.dataset.level = 'safe';
     addLog('Bắt đầu: ' + run.name, 'info');
 
@@ -1106,10 +1106,10 @@
     const baseLabel = opening.base ? (opening.base.id === 'h2so4d' ? 'H₂SO₄ đặc' : opening.base.formula) : '';
     const addLabel = opening.add ? (opening.add.id === 'h2so4d' ? 'H₂SO₄ đặc' : opening.add.formula) : '';
     const events = [
-      [.018, 'Cốc thủy tinh đang trống — chuẩn bị đưa hóa chất vào.'],
-      [.075, opening.hasLiquid ? `Rót ${baseLabel} vào cốc, bọt khí va chạm với đáy cốc.` : `Cho ${addLabel} vào cốc thủy tinh.`],
-      [.49, `Thêm ${addLabel}${opening.second ? ' và ' + opening.second.formula : ''} — quan sát giọt chất bắn tung tóe.`],
-      [opening.end - .012, 'Hoàn tất đưa hóa chất vào cốc — bắt đầu quan sát phản ứng.']
+      [.018, 'Cốc thủy tinh đang trống, chuẩn bị đưa hóa chất vào.'],
+      [.075, opening.hasLiquid ? `Rót ${baseLabel} vào cốc thủy tinh.` : `Cho ${addLabel} vào cốc thủy tinh.`],
+      [.49, `Thêm ${addLabel}${opening.second ? ' và ' + opening.second.formula : ''} vào cốc, quan sát giọt chất tiếp xúc.`],
+      [opening.end - .012, 'Đã đưa hóa chất vào cốc, bắt đầu quan sát phản ứng.']
     ];
     events.forEach((event, index) => {
       if (p < event[0] || state.openingLogged.has(index)) return;
@@ -1372,7 +1372,7 @@
     const noChange = isNoChangeReaction(getReaction());
     setStartLabel(noChange ? 'Quan sát lại' : 'Chạy lại phản ứng');
     sound.finish(noChange);
-    setLocalizedText(els.simHint, 'Đã kết thúc mô phỏng — xem cơ chế khoa học và tình huống sơ cứu.');
+    setLocalizedText(els.simHint, 'Đã kết thúc mô phỏng: xem cơ chế khoa học và tình huống sơ cứu.');
     addLog('Phản ứng kết thúc. Quan sát hiện tượng và ghi chép kết quả.', 'success');
 
     if (run.emergency && !state.shownEmergency){
