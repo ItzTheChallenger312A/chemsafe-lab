@@ -5,15 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>OmniLab STEM — Khám phá khoa học</title>
 <meta name="description" content="OmniLab STEM — không gian học tập STEM đa lĩnh vực với mô phỏng trực quan, kiến thức chuẩn THPT và hướng dẫn an toàn." />
+<meta name="theme-color" content="#0e2942" />
+<link rel="icon" type="image/svg+xml" href="assets/brand/omnilab-symbol-favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/web/favicon-32.png" />
+<link rel="icon" href="assets/brand/web/favicon.ico" sizes="any" />
+<link rel="apple-touch-icon" href="assets/brand/web/apple-touch-icon.png" />
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/main.css">
 <link rel="stylesheet" href="css/stem-subjects.css">
+<link rel="stylesheet" href="css/lab-theme.css">
+<link rel="stylesheet" href="css/design-system.css">
 </head>
 <body>
+<canvas id="labBackdrop3d" class="lab-backdrop-3d" aria-hidden="true"></canvas>
 <header class="topbar">
   <a class="brand" id="brandHome" href="#homeScreen" title="Về trang chủ" aria-label="Về trang chủ">
     <div class="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.3L4.9 18A2.4 2.4 0 0 0 7 21.5h10a2.4 2.4 0 0 0 2.1-3.5L13.5 8.3V3"/><path d="M7 14.5h10"/></svg>
+      <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path class="brand-mark-wings" d="M 154.52 82.39 L 176.44 60.47 L 142.14 26.18 A 20 20 0 0 0 113.86 26.18 L 79.56 60.47 L 101.48 82.39 Z M 173.61 154.52 L 195.53 176.44 L 229.82 142.14 A 20 20 0 0 0 229.82 113.86 L 195.53 79.56 L 173.61 101.48 Z M 101.48 173.61 L 79.56 195.53 L 113.86 229.82 A 20 20 0 0 0 142.14 229.82 L 176.44 195.53 L 154.52 173.61 Z M 82.39 101.48 L 60.47 79.56 L 26.18 113.86 A 20 20 0 0 0 26.18 142.14 L 60.47 176.44 L 82.39 154.52 Z"/><path class="brand-mark-core" d="M 124.82 105.02 A 4.5 4.5 0 0 1 131.18 105.02 L 150.98 124.82 A 4.5 4.5 0 0 1 150.98 131.18 L 131.18 150.98 A 4.5 4.5 0 0 1 124.82 150.98 L 105.02 131.18 A 4.5 4.5 0 0 1 105.02 124.82 Z"/></svg>
     </div>
     <div class="brand-copy">
       <div class="brand-line">
@@ -22,7 +30,18 @@
       <p>Không gian học tập STEM đa lĩnh vực</p>
     </div>
   </a>
+  <nav class="lab-breadcrumb" id="labBreadcrumb" aria-label="Điều hướng vị trí" hidden>
+    <button class="crumb-link" type="button" data-crumb-action="welcome">Trang chủ</button>
+    <span class="crumb-sep" aria-hidden="true">/</span>
+    <button class="crumb-link" type="button" id="crumbHubBtn" data-crumb-action="hub">Chọn lĩnh vực</button>
+    <span class="crumb-sep" id="crumbCurrentSep" aria-hidden="true" hidden>/</span>
+    <span class="crumb-current" id="crumbCurrentLabel" hidden></span>
+  </nav>
   <div class="topbar-right">
+    <button class="mode-switch-btn" id="displayModeBtn" type="button" aria-pressed="false" title="Chuyển chế độ hiển thị 3D / Tối giản">
+      <span class="mode-dot" aria-hidden="true"></span>
+      <span id="displayModeLabel"></span>
+    </button>
     <button class="home-btn" id="homeBtn" type="button" title="Trang chủ" aria-label="Trang chủ">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-7h6v7"/></svg>
     </button>
@@ -40,7 +59,7 @@
 
         <section class="setting-section">
           <label class="setting-label" for="languageSelect">Ngôn ngữ</label>
-          <label class="language-picker" for="languageSelect" title="Ngôn ngữ">
+          <div class="language-picker" title="Ngôn ngữ">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.6 5.5 3.6 9S14.4 18.5 12 21c-2.4-2.5-3.6-5.5-3.6-9S9.6 5.5 12 3Z"/></svg>
             <select id="languageSelect" aria-label="Chọn ngôn ngữ">
               <option value="vi">Tiếng Việt</option>
@@ -50,7 +69,7 @@
               <option value="ko">한국어</option>
               <option value="fr">Français</option>
             </select>
-          </label>
+          </div>
         </section>
 
         <section class="setting-section">
@@ -63,18 +82,19 @@
           <label class="sound-option"><span>Hiệu ứng phản ứng</span><input id="soundEffects" type="checkbox" checked><span class="sound-switch" aria-hidden="true"></span></label>
         </section>
 
-<section class="setting-section">
-          <span class="setting-label">Góc nhìn</span>
-          <div class="view-picker" id="viewPicker" role="group" aria-label="Góc nhìn mô phỏng">
-            <button class="view-btn" type="button" data-view="front" aria-pressed="true">Nhìn thẳng</button>
-            <button class="view-btn" type="button" data-view="top" aria-pressed="false">Nhìn thẳng từ trên</button>
-          </div>
-        </section>
+        <label class="setting-section studio-setting-row" for="focusModeToggle">
+          <span class="studio-setting-copy"><span>Chế độ tối giản (Focus)</span><small>Tắt nền 3D, ưu tiên tốc độ cho máy yếu</small></span>
+          <input id="focusModeToggle" type="checkbox"><span class="sound-switch" aria-hidden="true"></span>
+        </label>
+        <label class="setting-section studio-setting-row" for="reducedMotionToggle">
+          <span class="studio-setting-copy"><span>Giảm chuyển động</span><small>Bỏ hiệu ứng đi bộ và chuyển cảnh</small></span>
+          <input id="reducedMotionToggle" type="checkbox"><span class="sound-switch" aria-hidden="true"></span>
+        </label>
 
-        <section class="setting-section studio-setting-row">
-          <label for="studioToggle"><span>Chế độ quay video</span><small>Ẩn thông tin phụ, phóng to mô phỏng</small></label>
+        <label class="setting-section studio-setting-row" for="studioToggle">
+          <span class="studio-setting-copy"><span>Chế độ quay video</span><small>Ẩn thông tin phụ, phóng to mô phỏng</small></span>
           <input id="studioToggle" type="checkbox"><span class="sound-switch" aria-hidden="true"></span>
-        </section>
+        </label>
       </div>
     </div>
   </div>
@@ -83,14 +103,18 @@
 <section class="home-screen screen-enter" id="homeScreen" aria-labelledby="homeTitle">
   <div class="home-content">
     <div class="home-hero">
+      <div class="hero-brand-backdrop" aria-hidden="true">
+        <svg viewBox="0 0 256 256" fill="currentColor"><path class="brand-mark-wings" d="M 154.52 82.39 L 176.44 60.47 L 142.14 26.18 A 20 20 0 0 0 113.86 26.18 L 79.56 60.47 L 101.48 82.39 Z M 173.61 154.52 L 195.53 176.44 L 229.82 142.14 A 20 20 0 0 0 229.82 113.86 L 195.53 79.56 L 173.61 101.48 Z M 101.48 173.61 L 79.56 195.53 L 113.86 229.82 A 20 20 0 0 0 142.14 229.82 L 176.44 195.53 L 154.52 173.61 Z M 82.39 101.48 L 60.47 79.56 L 26.18 113.86 A 20 20 0 0 0 26.18 142.14 L 60.47 176.44 L 82.39 154.52 Z"/><path class="brand-mark-core" d="M 124.82 105.02 A 4.5 4.5 0 0 1 131.18 105.02 L 150.98 124.82 A 4.5 4.5 0 0 1 150.98 131.18 L 131.18 150.98 A 4.5 4.5 0 0 1 124.82 150.98 L 105.02 131.18 A 4.5 4.5 0 0 1 105.02 124.82 Z"/></svg>
+      </div>
       <div class="hero-copy">
         <span class="home-eyebrow"><span class="pulse-dot"></span>Không gian học tập STEM đa lĩnh vực</span>
+        <p class="hero-motto">Khám phá - Thử nghiệm - Thấu hiểu</p>
         <h2 id="homeTitle"><span class="hero-line">Khám phá khoa học</span><span class="hero-line accent">theo cách của bạn.</span></h2>
         <p class="hero-description">Từ phản ứng hóa học đến vũ trụ, OmniLab STEM biến kiến thức trừu tượng thành trải nghiệm trực quan, an toàn và dễ hiểu.</p>
         <div class="hero-actions">
           <button class="btn primary hero-primary" id="heroStartBtn" type="button">
-            Bắt đầu khám phá
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-5-5 5 5 5-5"/></svg>
+            <span class="hero-btn-label">Bắt đầu khám phá</span>
+            <span class="hero-btn-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span>
           </button>
         </div>
         <div class="hero-points" aria-label="Điểm nổi bật">
@@ -161,35 +185,132 @@
     </div>
     <div class="subjects-section" id="subjectDirectory">
       <div class="section-heading">
-        <div><span class="section-kicker">OmniLab STEM</span><h3>Các lĩnh vực khám phá</h3></div>
-        <span class="section-note">Bốn lĩnh vực. Một không gian học tập.</span>
+        <div><span class="focus-welcome-kicker" hidden>Chào mừng đến với OmniLab STEM</span><span class="section-kicker">OmniLab STEM</span><h3>Các lĩnh vực khám phá</h3></div>
+        <span class="section-note">Chọn khu vực thực hành hoặc mở góc nhìn 3D tự do.</span>
+        <button class="hub-continue-btn" id="continueLearningBtn" type="button" hidden>
+          <span class="continue-dot" aria-hidden="true"></span>
+          <span class="continue-copy">
+            <small>Tiếp tục học</small>
+            <strong id="continueLearningLabel"></strong>
+          </span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+        </button>
+        <div class="hub-observe-wrap">
+          <span class="hub-observe-note">Muốn xem toàn cảnh không gian 3D?</span>
+          <button class="observe-btn" id="observeModeBtn" type="button" aria-pressed="false">
+            <span class="observe-btn-backdrop-eye" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+            </span>
+            <span class="observe-btn-content">
+              <span class="observe-eye-icon" aria-hidden="true">
+                <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-.722-3.25"/><path d="M2 8a10.645 10.645 0 0 0 20 0"/><path d="m20 15-1.726-2.05"/><path d="m4 15 1.726-2.05"/><path d="m9 18 .722-3.25"/></svg>
+                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+              </span>
+              <span class="observe-btn-label">Quan sát phòng thí nghiệm</span>
+            </span>
+          </button>
+        </div>
+      </div>
+      <button class="exit-observe-btn" id="exitObserveBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <span>Quay lại chọn lĩnh vực</span>
+      </button>
+      <div class="observe-waypoints" id="observeWaypoints" role="navigation" aria-label="Đi tới các phòng thí nghiệm">
+        <button class="observe-wp observe-wp-chem" type="button" data-observe-room="chemistry" title="Tới phòng Hóa học" aria-label="Tới phòng Hóa học">
+          <span class="observe-wp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span>
+          <span class="observe-wp-label">Tới phòng Hóa học</span>
+        </button>
+        <button class="observe-wp observe-wp-astro" type="button" data-observe-room="astronomy" title="Tới Đài thiên văn" aria-label="Tới Đài thiên văn">
+          <span class="observe-wp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></span>
+          <span class="observe-wp-label">Tới Đài thiên văn</span>
+        </button>
+        <button class="observe-wp observe-wp-nuc" type="button" data-observe-room="nuclear" title="Tới Buồng Hạt nhân" aria-label="Tới Buồng Hạt nhân">
+          <span class="observe-wp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m6-6-6 6-6-6"/></svg></span>
+          <span class="observe-wp-label">Tới Buồng Hạt nhân</span>
+        </button>
+        <button class="observe-wp observe-wp-earth" type="button" data-observe-room="earth" title="Tới phòng Trái Đất" aria-label="Tới phòng Trái Đất">
+          <span class="observe-wp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          <span class="observe-wp-label">Tới phòng Trái Đất</span>
+        </button>
       </div>
       <div class="subject-grid">
         <button class="subject-card subject-chemistry" type="button" data-subject="chemistry" title="Mở phòng thí nghiệm hóa học" aria-label="Mở phòng thí nghiệm hóa học">
-          <span class="subject-index">01</span>
-          <span class="subject-icon" aria-hidden="true">
-            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7h12M21 7v12L11 36a4 4 0 0 0 3.5 6h19a4 4 0 0 0 3.5-6L27 19V7"/><path d="M16 30h16"/><circle cx="21" cy="35" r="1.5"/><circle cx="28" cy="38" r="1.5"/><circle cx="25" cy="33" r="1"/></svg>
-          </span>
-          <span class="subject-copy"><span class="subject-name">Hóa học</span><span class="subject-start">Bắt đầu khám phá</span></span>
+          <div class="subject-card-top">
+            <span class="subject-icon" aria-hidden="true">
+              <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path class="subject-mark-base" d="M 92 22 L 110 40 L 110 92 L 66 168.21 A 18 18 0 0 0 81.59 195.21 L 174.41 195.21 A 18 18 0 0 0 190 168.21 L 146 92 L 146 40 L 164 22 L 178 22 Q 194 22 198 40 L 230.15 160 Q 238 200 214 222 Q 198 234 174 234 L 82 234 Q 58 234 42 222 Q 18 200 25.85 160 L 58 40 Q 62 22 78 22 Z"/><path class="subject-mark-accent" d="M 123.76 121.72 A 6 6 0 0 1 132.24 121.72 L 156.28 145.76 A 6 6 0 0 1 156.28 154.24 L 132.24 178.28 A 6 6 0 0 1 123.76 178.28 L 99.72 154.24 A 6 6 0 0 1 99.72 145.76 Z"/></svg>
+            </span>
+            <div class="subject-badges">
+              <span class="subject-progress-pill" data-subject-progress="chemistry"></span>
+              <span class="subject-index">01</span>
+            </div>
+          </div>
+          <div class="subject-copy">
+            <span class="subject-name">Hóa học</span>
+            <span class="subject-desc">Phản ứng vô cơ, hữu cơ, chuẩn độ và an toàn phòng lab.</span>
+            <div class="subject-meta-row">
+              <span class="subject-meta-tag">314 hóa chất</span>
+              <span class="subject-level-tag">Cơ bản - Nâng cao</span>
+            </div>
+          </div>
           <span class="subject-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span>
+          <span class="subject-progress-bar" aria-hidden="true"><i data-subject-progress-bar="chemistry"></i></span>
         </button>
         <button class="subject-card subject-astronomy" type="button" data-subject="astronomy" title="Mở mô phỏng Hệ thiên văn" aria-label="Mở mô phỏng Hệ thiên văn">
-          <span class="subject-index">02</span>
-          <span class="subject-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="11"/><ellipse cx="24" cy="24" rx="21" ry="7" transform="rotate(-22 24 24)"/><path d="m29 16 2 1M18 28l2 1"/><circle cx="38" cy="9" r="2"/><path d="M10 8v6M7 11h6"/></svg></span>
-          <span class="subject-copy"><span class="subject-name">Hệ thiên văn</span><span class="subject-start">15 bài mô phỏng tương tác</span></span>
+          <div class="subject-card-top">
+            <span class="subject-icon" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path class="subject-mark-base" d="M 184.35 104.32 A 64 64 0 1 0 80.8 164.1 A 206.29 206.29 0 0 0 184.35 104.32 Z M 119.34 213.06 A 64 64 0 0 0 207.48 162.17 A 145.55 145.55 0 0 1 119.34 213.06 Z"/><path class="subject-mark-accent" d="M 37.47 185.48 A 222.29 222.29 0 0 0 224.53 77.48 A 129.55 129.55 0 0 1 37.47 185.48 Z M 56 38 Q 56 62 80 62 Q 56 62 56 86 Q 56 62 32 62 Q 56 62 56 38 Z"/></svg></span>
+            <div class="subject-badges">
+              <span class="subject-progress-pill" data-subject-progress="astronomy"></span>
+              <span class="subject-index">02</span>
+            </div>
+          </div>
+          <div class="subject-copy">
+            <span class="subject-name">Hệ thiên văn</span>
+            <span class="subject-desc">Quỹ đạo hành tinh, tiến hóa sao, quang phổ và lỗ đen.</span>
+            <div class="subject-meta-row">
+              <span class="subject-meta-tag">15 mô phỏng</span>
+              <span class="subject-level-tag">Cơ bản - Nâng cao</span>
+            </div>
+          </div>
           <span class="subject-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span>
+          <span class="subject-progress-bar" aria-hidden="true"><i data-subject-progress-bar="astronomy"></i></span>
         </button>
         <button class="subject-card subject-nuclear" type="button" data-subject="nuclear" title="Mở mô phỏng Hạt nhân" aria-label="Mở mô phỏng Hạt nhân">
-          <span class="subject-index">03</span>
-          <span class="subject-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="3"/><ellipse cx="24" cy="24" rx="19" ry="7"/><ellipse cx="24" cy="24" rx="19" ry="7" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="7" transform="rotate(120 24 24)"/></svg></span>
-          <span class="subject-copy"><span class="subject-name">Hạt nhân</span><span class="subject-start">15 bài mô phỏng tương tác</span></span>
+          <div class="subject-card-top">
+            <span class="subject-icon" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path class="subject-mark-base" fill-rule="evenodd" d="M 43.15 116.69 L 116.69 43.15 A 68 68 0 0 1 212.85 139.31 L 139.31 212.85 A 68 68 0 0 1 43.15 116.69 Z M 61.53 135.07 A 42 42 0 0 0 120.93 194.47 L 194.47 120.93 A 42 42 0 0 0 135.07 61.53 Z M 230.45 147.17 A 68 68 0 0 1 147.17 230.45 L 171.38 206.25 A 42 42 0 0 0 206.25 171.38 Z M 25.55 108.83 A 68 68 0 0 1 108.83 25.55 L 84.62 49.75 A 42 42 0 0 0 49.75 84.62 Z"/><circle class="subject-mark-accent" cx="128" cy="128" r="25"/></svg></span>
+            <div class="subject-badges">
+              <span class="subject-progress-pill" data-subject-progress="nuclear"></span>
+              <span class="subject-index">03</span>
+            </div>
+          </div>
+          <div class="subject-copy">
+            <span class="subject-name">Hạt nhân</span>
+            <span class="subject-desc">Phân hạch, lò SMR, tổng hợp nhiệt hạch và an toàn bức xạ.</span>
+            <div class="subject-meta-row">
+              <span class="subject-meta-tag">15 mô phỏng</span>
+              <span class="subject-level-tag">Trung bình - Nâng cao</span>
+            </div>
+          </div>
           <span class="subject-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span>
+          <span class="subject-progress-bar" aria-hidden="true"><i data-subject-progress-bar="nuclear"></i></span>
         </button>
         <button class="subject-card subject-earth" type="button" data-subject="earth" title="Mở mô phỏng Trái Đất" aria-label="Mở mô phỏng Trái Đất">
-          <span class="subject-index">04</span>
-          <span class="subject-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18"/><path d="M12 17c4-4 8-2 10 0s2 5 6 5 5-2 8-6M9 28c5-3 8-1 11 2s7 5 11 3 5-4 8-6M24 6c-5 5-7 11-7 18s2 13 7 18M24 6c5 5 7 11 7 18s-2 13-7 18"/></svg></span>
-          <span class="subject-copy"><span class="subject-name">Trái Đất</span><span class="subject-start">15 bài mô phỏng tương tác</span></span>
+          <div class="subject-card-top">
+            <span class="subject-icon" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path class="subject-mark-base" fill-rule="evenodd" d="M 128 24 A 104 104 0 1 1 127.9 24 Z M 128 50 A 78 78 0 1 0 128.1 50 Z"/><path class="subject-mark-accent" d="M 101.17 185 L 106.47 179.7 Q 110 176.17 110 170.17 L 110 156 Q 110 150 105.76 145.76 L 100.24 140.24 Q 96 136 96 130.4 L 96 127.6 Q 96 122 100.24 117.76 L 109.76 108.24 Q 114 104 114 98 L 114 89.83 Q 114 83.83 109.76 79.59 L 101.17 71 A 63 63 0 0 0 101.17 185 Z M 154.83 71 A 63 63 0 0 1 169 175.83 L 152.24 159.07 Q 148 154.83 148 148.83 L 148 128 Q 148 122 143.76 117.76 L 138.24 112.24 Q 134 108 134 102 L 134 97.83 Q 134 91.83 138.24 87.59 L 154.83 71 Z"/></svg></span>
+            <div class="subject-badges">
+              <span class="subject-progress-pill" data-subject-progress="earth"></span>
+              <span class="subject-index">04</span>
+            </div>
+          </div>
+          <div class="subject-copy">
+            <span class="subject-name">Trái Đất</span>
+            <span class="subject-desc">Cấu trúc địa tầng, kiến tạo mảng, khí quyển và đại dương.</span>
+            <div class="subject-meta-row">
+              <span class="subject-meta-tag">15 mô phỏng</span>
+              <span class="subject-level-tag">Cơ bản - Nâng cao</span>
+            </div>
+          </div>
           <span class="subject-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span>
+          <span class="subject-progress-bar" aria-hidden="true"><i data-subject-progress-bar="earth"></i></span>
         </button>
       </div>
     </div>
@@ -213,6 +334,12 @@
       </div>
       <span class="page-index" aria-hidden="true">15</span>
     </div>
+    <div class="lesson-library-toolbar">
+      <div class="lesson-search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="lesson-search-input" id="lessonSearchInput" type="search" placeholder="Tìm bài mô phỏng..." aria-label="Tìm bài mô phỏng" autocomplete="off">
+      </div>
+    </div>
     <div class="lesson-select-grid" id="lessonSelectGrid" role="listbox" aria-label="Chọn bài mô phỏng"></div>
   </div>
 </section>
@@ -227,7 +354,7 @@
       <span class="page-chip"><i></i>Phòng thí nghiệm hạt nhân</span>
     </div>
     <div class="stem-heading">
-      <div class="preview-icon nuclear-page-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="24" cy="24" r="4" fill="currentColor"/><ellipse cx="24" cy="24" rx="19" ry="8" transform="rotate(-35 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="8" transform="rotate(35 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="8" transform="rotate(90 24 24)"/></svg></div>
+      <div class="preview-icon nuclear-page-icon" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path class="subject-mark-base" fill-rule="evenodd" d="M 43.15 116.69 L 116.69 43.15 A 68 68 0 0 1 212.85 139.31 L 139.31 212.85 A 68 68 0 0 1 43.15 116.69 Z M 61.53 135.07 A 42 42 0 0 0 120.93 194.47 L 194.47 120.93 A 42 42 0 0 0 135.07 61.53 Z M 230.45 147.17 A 68 68 0 0 1 147.17 230.45 L 171.38 206.25 A 42 42 0 0 0 206.25 171.38 Z M 25.55 108.83 A 68 68 0 0 1 108.83 25.55 L 84.62 49.75 A 42 42 0 0 0 49.75 84.62 Z"/><circle class="subject-mark-accent" cx="128" cy="128" r="25"/></svg></div>
       <div>
         <span class="section-kicker">Mô phỏng khoa học tương tác</span>
         <h2 id="nuclearPageTitle">Hạt nhân</h2>
@@ -237,6 +364,25 @@
     </div>
   </div>
   <article class="stem-panel is-active" id="stemPanelNuclear" data-panel="nuclear">
+    <div class="workspace-workflow" data-workspace-workflow="nuclear">
+      <ol class="workflow-steps" aria-label="Quy trình học tập khoa học">
+        <li data-wf-step="intro" class="is-active"><span>01</span><b>Giới thiệu</b></li>
+        <li data-wf-step="predict"><span>02</span><b>Dự đoán</b></li>
+        <li data-wf-step="experiment"><span>03</span><b>Thí nghiệm</b></li>
+        <li data-wf-step="observe"><span>04</span><b>Quan sát</b></li>
+        <li data-wf-step="explain"><span>05</span><b>Giải thích</b></li>
+        <li data-wf-step="check"><span>06</span><b>Kiểm tra</b></li>
+      </ol>
+      <div class="prediction-bar" data-prediction-bar="nuclear">
+        <span class="prediction-prompt">Dự đoán trước khi chạy: Khi tăng thông số chính, đại lượng kết quả sẽ thay đổi thế nào?</span>
+        <div class="prediction-choices" role="group" aria-label="Chọn dự đoán">
+          <button type="button" class="prediction-chip" data-predict-choice="up">Tăng lên</button>
+          <button type="button" class="prediction-chip" data-predict-choice="down">Giảm xuống</button>
+          <button type="button" class="prediction-chip" data-predict-choice="steady">Ổn định</button>
+        </div>
+        <span class="prediction-feedback" data-prediction-feedback hidden></span>
+      </div>
+    </div>
     <div class="stem-workspace">
       <div class="stem-visual-column">
       <div class="stem-visual nuclear-stage subject-canvas-stage" aria-label="Mô phỏng hạt nhân tương tác">
@@ -402,7 +548,7 @@
       <span class="page-chip"><i></i>Phòng thí nghiệm thiên văn</span>
     </div>
     <div class="stem-heading">
-      <div class="preview-icon astronomy-page-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="24" cy="24" r="8"/><ellipse cx="24" cy="24" rx="21" ry="8" transform="rotate(-25 24 24)"/><circle cx="40" cy="15" r="3" fill="currentColor"/></svg></div>
+      <div class="preview-icon astronomy-page-icon" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path class="subject-mark-base" d="M 184.35 104.32 A 64 64 0 1 0 80.8 164.1 A 206.29 206.29 0 0 0 184.35 104.32 Z M 119.34 213.06 A 64 64 0 0 0 207.48 162.17 A 145.55 145.55 0 0 1 119.34 213.06 Z"/><path class="subject-mark-accent" d="M 37.47 185.48 A 222.29 222.29 0 0 0 224.53 77.48 A 129.55 129.55 0 0 1 37.47 185.48 Z M 56 38 Q 56 62 80 62 Q 56 62 56 86 Q 56 62 32 62 Q 56 62 56 38 Z"/></svg></div>
       <div>
         <span class="section-kicker">Mô phỏng khoa học tương tác</span>
         <h2 id="astronomyPageTitle">Hệ thiên văn</h2>
@@ -412,6 +558,25 @@
     </div>
   </div>
   <article class="stem-panel is-active" id="stemPanelAstronomy" data-panel="astronomy">
+    <div class="workspace-workflow" data-workspace-workflow="astronomy">
+      <ol class="workflow-steps" aria-label="Quy trình học tập khoa học">
+        <li data-wf-step="intro" class="is-active"><span>01</span><b>Giới thiệu</b></li>
+        <li data-wf-step="predict"><span>02</span><b>Dự đoán</b></li>
+        <li data-wf-step="experiment"><span>03</span><b>Thí nghiệm</b></li>
+        <li data-wf-step="observe"><span>04</span><b>Quan sát</b></li>
+        <li data-wf-step="explain"><span>05</span><b>Giải thích</b></li>
+        <li data-wf-step="check"><span>06</span><b>Kiểm tra</b></li>
+      </ol>
+      <div class="prediction-bar" data-prediction-bar="astronomy">
+        <span class="prediction-prompt">Dự đoán trước khi chạy: Khi tăng thông số chính, đại lượng kết quả sẽ thay đổi thế nào?</span>
+        <div class="prediction-choices" role="group" aria-label="Chọn dự đoán">
+          <button type="button" class="prediction-chip" data-predict-choice="up">Tăng lên</button>
+          <button type="button" class="prediction-chip" data-predict-choice="down">Giảm xuống</button>
+          <button type="button" class="prediction-chip" data-predict-choice="steady">Ổn định</button>
+        </div>
+        <span class="prediction-feedback" data-prediction-feedback hidden></span>
+      </div>
+    </div>
     <div class="stem-workspace">
       <div class="stem-visual-column">
       <div class="stem-visual astro-stage subject-canvas-stage" aria-label="Mô phỏng thiên văn tương tác">
@@ -523,7 +688,7 @@
       <span class="page-chip"><i></i>Phòng thí nghiệm Trái Đất</span>
     </div>
     <div class="stem-heading">
-      <div class="preview-icon earth-page-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="24" cy="24" r="18"/><path d="M10 19c8 1 12-4 16-10M10 30c9-1 16 3 21 10M30 8c1 8 7 12 12 12"/><ellipse cx="24" cy="24" rx="8" ry="18"/></svg></div>
+      <div class="preview-icon earth-page-icon" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path class="subject-mark-base" fill-rule="evenodd" d="M 128 24 A 104 104 0 1 1 127.9 24 Z M 128 50 A 78 78 0 1 0 128.1 50 Z"/><path class="subject-mark-accent" d="M 101.17 185 L 106.47 179.7 Q 110 176.17 110 170.17 L 110 156 Q 110 150 105.76 145.76 L 100.24 140.24 Q 96 136 96 130.4 L 96 127.6 Q 96 122 100.24 117.76 L 109.76 108.24 Q 114 104 114 98 L 114 89.83 Q 114 83.83 109.76 79.59 L 101.17 71 A 63 63 0 0 0 101.17 185 Z M 154.83 71 A 63 63 0 0 1 169 175.83 L 152.24 159.07 Q 148 154.83 148 148.83 L 148 128 Q 148 122 143.76 117.76 L 138.24 112.24 Q 134 108 134 102 L 134 97.83 Q 134 91.83 138.24 87.59 L 154.83 71 Z"/></svg></div>
       <div>
         <span class="section-kicker">Mô phỏng khoa học tương tác</span>
         <h2 id="earthPageTitle">Trái Đất</h2>
@@ -533,6 +698,25 @@
     </div>
   </div>
   <article class="stem-panel is-active" id="stemPanelEarth" data-panel="earth">
+    <div class="workspace-workflow" data-workspace-workflow="earth">
+      <ol class="workflow-steps" aria-label="Quy trình học tập khoa học">
+        <li data-wf-step="intro" class="is-active"><span>01</span><b>Giới thiệu</b></li>
+        <li data-wf-step="predict"><span>02</span><b>Dự đoán</b></li>
+        <li data-wf-step="experiment"><span>03</span><b>Thí nghiệm</b></li>
+        <li data-wf-step="observe"><span>04</span><b>Quan sát</b></li>
+        <li data-wf-step="explain"><span>05</span><b>Giải thích</b></li>
+        <li data-wf-step="check"><span>06</span><b>Kiểm tra</b></li>
+      </ol>
+      <div class="prediction-bar" data-prediction-bar="earth">
+        <span class="prediction-prompt">Dự đoán trước khi chạy: Khi tăng thông số chính, đại lượng kết quả sẽ thay đổi thế nào?</span>
+        <div class="prediction-choices" role="group" aria-label="Chọn dự đoán">
+          <button type="button" class="prediction-chip" data-predict-choice="up">Tăng lên</button>
+          <button type="button" class="prediction-chip" data-predict-choice="down">Giảm xuống</button>
+          <button type="button" class="prediction-chip" data-predict-choice="steady">Ổn định</button>
+        </div>
+        <span class="prediction-feedback" data-prediction-feedback hidden></span>
+      </div>
+    </div>
     <div class="stem-workspace">
       <div class="stem-visual-column">
       <div class="stem-visual earth-stage subject-canvas-stage" aria-label="Mô phỏng Trái Đất tương tác">
@@ -676,6 +860,25 @@
 </section>
 
 <div id="labApp" hidden>
+<div class="workspace-workflow" data-workspace-workflow="chemistry">
+  <ol class="workflow-steps" aria-label="Quy trình học tập khoa học">
+    <li data-wf-step="intro" class="is-active"><span>01</span><b>Giới thiệu</b></li>
+    <li data-wf-step="predict"><span>02</span><b>Dự đoán</b></li>
+    <li data-wf-step="experiment"><span>03</span><b>Thí nghiệm</b></li>
+    <li data-wf-step="observe"><span>04</span><b>Quan sát</b></li>
+    <li data-wf-step="explain"><span>05</span><b>Giải thích</b></li>
+    <li data-wf-step="check"><span>06</span><b>Kiểm tra</b></li>
+  </ol>
+  <div class="prediction-bar" data-prediction-bar="chemistry">
+    <span class="prediction-prompt">Dự đoán trước khi chạy: Khi tăng thông số chính, đại lượng kết quả sẽ thay đổi thế nào?</span>
+    <div class="prediction-choices" role="group" aria-label="Chọn dự đoán">
+      <button type="button" class="prediction-chip" data-predict-choice="up">Tăng lên</button>
+      <button type="button" class="prediction-chip" data-predict-choice="down">Giảm xuống</button>
+      <button type="button" class="prediction-chip" data-predict-choice="steady">Ổn định</button>
+    </div>
+    <span class="prediction-feedback" data-prediction-feedback hidden></span>
+  </div>
+</div>
 <main class="layout">
   <aside class="panel chem-panel" aria-label="Chọn hóa chất cho thí nghiệm">
     <div class="panel-head">
@@ -781,6 +984,11 @@
       <div class="stage-head">
         <span class="stage-kicker"><span class="live-dot"></span><span id="stageScenario">Hóa chất · H₂O + H₂SO₄</span></span>
         <span class="level-chip" id="stageLevel" data-level="idle">CHƯA BẮT ĐẦU</span>
+      </div>
+      <div class="view-picker" id="viewPicker" role="group" aria-label="Góc nhìn mô phỏng">
+        <span class="graphics-label">Góc nhìn</span>
+        <button class="view-btn" type="button" data-view="front" aria-pressed="true">Nhìn thẳng</button>
+        <button class="view-btn" type="button" data-view="top" aria-pressed="false">Nhìn thẳng từ trên</button>
       </div>
       <div class="sim-disclaimer" id="simDisclaimer">
         <span class="disclaimer-mark" aria-hidden="true">i</span>
@@ -1444,6 +1652,9 @@
 </div>
 
 
+<script defer src="assets/vendor/three.min.js"></script>
+<script defer src="js/scenes-3d/glb-loader.js"></script>
+<script defer src="js/scenes-3d/lab-backdrop.js"></script>
 <script defer src="js/core/math-utils.js"></script>
 <script defer src="js/core/i18n.js"></script>
 <script defer src="js/chemistry/data.js"></script>
@@ -1452,6 +1663,7 @@
 <script defer src="js/stem/lessons-data.js"></script>
 <script defer src="js/stem/canvas-2d.js"></script>
 <script defer src="js/stem/quiz-engine.js"></script>
+<script defer src="js/stem/learning-progress.js"></script>
 <script defer src="js/stem/engine.js"></script>
 <script defer src="js/chemistry/lab-ui.js"></script>
 <script defer src="js/app.js"></script>

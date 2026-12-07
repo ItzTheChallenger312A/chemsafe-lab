@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">OmniLab Hóa học (Lõi Phản Ứng) (white)</title>
+  <g id="symbol">
+    <path class="subject-mark-base" fill="#FFFFFF" d="M 92 22 L 110 40 L 110 92 L 66 168.21 A 18 18 0 0 0 81.59 195.21 L 174.41 195.21 A 18 18 0 0 0 190 168.21 L 146 92 L 146 40 L 164 22 L 178 22 Q 194 22 198 40 L 230.15 160 Q 238 200 214 222 Q 198 234 174 234 L 82 234 Q 58 234 42 222 Q 18 200 25.85 160 L 58 40 Q 62 22 78 22 Z"/>
+    <path class="subject-mark-accent" fill="#FFFFFF" d="M 123.76 121.72 A 6 6 0 0 1 132.24 121.72 L 156.28 145.76 A 6 6 0 0 1 156.28 154.24 L 132.24 178.28 A 6 6 0 0 1 123.76 178.28 L 99.72 154.24 A 6 6 0 0 1 99.72 145.76 Z"/>
+  </g>
+</svg>

@@ -9,7 +9,7 @@
   };
   const scriptLoadCache = new Map();
 
-  function loadLocalScriptOnce(src, timeoutMs = 12000){
+  function loadLocalScriptOnce(src, timeoutMs = 24000){
     if (scriptLoadCache.has(src)) return scriptLoadCache.get(src);
     const promise = new Promise((resolve, reject) => {
       const script = document.createElement('script');
@@ -545,10 +545,6 @@
     active.pointerMove && stage.removeEventListener('pointermove', active.pointerMove);
     active.pointerUp && stage.removeEventListener('pointerup', active.pointerUp);
     active.pointerCancel && stage.removeEventListener('pointercancel', active.pointerCancel);
-    active.pickMove && stage.removeEventListener('pointermove', active.pickMove);
-    active.pickLeave && stage.removeEventListener('pointerleave', active.pickLeave);
-    active.pickDown && stage.removeEventListener('pointerdown', active.pickDown);
-    active.pickUp && stage.removeEventListener('pointerup', active.pickUp);
     if (active.wheel && active.canvas) active.canvas.removeEventListener('wheel', active.wheel);
     try { active.api?.dispose?.(); } catch (error) { /* renderer may already be gone */ }
     active.renderer?.dispose?.();
@@ -620,46 +616,10 @@
       if (selectedPart){
         const label = (api.labels?.() || []).find(item => item.key === selectedPart.sceneKey || item.key === selectedPart.key);
         if (label?.point) active.targetLook.copy(label.point);
-        active.targetZoom = subjectComponentZoom(selectedPart);
+        active.targetZoom = clamp(1 / subjectComponentZoom(selectedPart), .42, .92);
         api.setHighlight?.(selectedPart.sceneKey || selectedPart.key);
       }
       if (subject === 'earth' && lesson.id === 'earth-layers'){
-        let lastPick = 0, downX = 0, downY = 0;
-        const isEarthControl = target => !!target?.closest?.('button,input,select,textarea,a,label,[data-earth-lab-ui]');
-        active.pickMove = event => {
-          if (isEarthControl(event.target) || event.pointerType === 'touch' || event.buttons || performance.now() - lastPick < 48) return;
-          lastPick = performance.now();
-          const index = api.pick(event.clientX, event.clientY);
-          if (index === current.earthHovered) return;
-          current.earthHovered = index;
-          api.setHovered(index);
-          stage.style.cursor = index >= 0 ? 'pointer' : '';
-          renderEarthLayerCard(current, index);
-          requestSubjectDraw(subject);
-        };
-        active.pickLeave = () => {
-          current.earthHovered = -1;
-          api.setHovered(-1);
-          stage.style.cursor = '';
-          renderEarthLayerCard(current);
-        };
-        active.pickDown = event => {
-          if (isEarthControl(event.target)) return;
-          downX = event.clientX;
-          downY = event.clientY;
-        };
-        active.pickUp = event => {
-          if (isEarthControl(event.target) || Math.hypot(event.clientX - downX, event.clientY - downY) > 9) return;
-          const index = api.pick(event.clientX, event.clientY);
-          if (index >= 0){
-            selectEarthLayer(subject, index);
-            sound.click();
-          }
-        };
-        stage.addEventListener('pointermove', active.pickMove, { passive: true });
-        stage.addEventListener('pointerleave', active.pickLeave);
-        stage.addEventListener('pointerdown', active.pickDown, { passive: true });
-        stage.addEventListener('pointerup', active.pickUp, { passive: true });
         api.setMode(current.earthMode);
         api.setCut(current.earthCut);
         api.setSelected(current.earthLayer);
@@ -689,7 +649,8 @@
       const delta = last ? Math.min(50, Math.max(0, now - last)) : 16;
       last = now;
       drawSubjectCanvas(subject, sim.visualTime * 1000, delta);
-      const moving = Math.abs(active.targetYaw - active.yaw) > .001 || Math.abs(active.targetPitch - active.pitch) > .001 || Math.abs(active.targetZoom - active.zoom) > .001;
+      const targetMoving = Boolean(active.target && active.targetLook && active.target.distanceTo(active.targetLook) > .001);
+      const moving = Math.abs(active.targetYaw - active.yaw) > .001 || Math.abs(active.targetPitch - active.pitch) > .001 || Math.abs(active.targetZoom - active.zoom) > .001 || targetMoving;
       if (moving) active._viewRaf = requestAnimationFrame(tick);
     };
     active._viewRaf = requestAnimationFrame(tick);
@@ -817,23 +778,23 @@
     if (!sim || !stage || sim._orbit) return;
     const pointers = new Map();
     const orbit = { pointers, lastX: 0, lastY: 0, pinchDistance: 0, velocityX: 0, velocityY: 0, lastMove: 0 };
-    const isControl = target => !!target.closest?.('button,input,select,textarea,a,label,[data-component-card]');
+    const isControl = target => !!target.closest?.('button,input,select,textarea,a,label,[data-component-card],[data-earth-lab-ui],[data-tokamak-assembly]');
     const canOrbit = () => subjectHybrid?.active?.subject === subject;
-    const enhancedView = () => subjectHybrid?.active?.subject === subject && ['chain-fast', 'reactor-control', 'critical-threshold', 'neutron-density', 'alpha-beta-magnetic', 'gamma-shield', 'half-life', 'isotope-dating', 'binding-energy', 'core-overheat', 'passive-safety', 'neutron-moderation', 'proton-proton', 'cno-cycle', 'red-dwarf-life', 'sun-life', 'supergiant-life', 'planetary-orbit', 'kepler-laws', 'cosmic-velocities', 'tides', 'eclipses', 'spectral-class', 'hertzsprung-russell', 'doppler-shift'].includes(subjectHybrid.active.lesson?.id);
-    const zoomMin = () => enhancedView() ? .42 : .62;
-    const zoomMax = () => enhancedView() ? 1.8 : 1.65;
+    const zoomMin = () => .42;
+    const zoomMax = () => 1.85;
+    const isEarthLayers = () => subject === 'earth' && subjectHybrid?.active?.subject === 'earth' && subjectHybrid.active.lesson?.id === 'earth-layers';
     const pointerDown = event => {
       if (isControl(event.target)) return;
       orbit.downX = event.clientX;
       orbit.downY = event.clientY;
       orbit.moved = false;
+      orbit.velocityX = 0;
+      orbit.velocityY = 0;
       if (!canOrbit()) return;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       if (pointers.size === 1){
         orbit.lastX = event.clientX;
         orbit.lastY = event.clientY;
-        orbit.velocityX = 0;
-        orbit.velocityY = 0;
       } else if (pointers.size === 2){
         const [a, b] = [...pointers.values()];
         orbit.pinchDistance = Math.hypot(a.x - b.x, a.y - b.y);
@@ -843,11 +804,22 @@
     };
     const pointerMove = event => {
       if (!canOrbit() || !pointers.has(event.pointerId)){
-        if (!pointers.size && !isControl(event.target) && event.pointerType !== 'touch' && subjectComponentList(subject).length){
+        if (!pointers.size && !isControl(event.target) && event.pointerType !== 'touch' && canOrbit()){
           const now = performance.now();
-          if (!orbit.hoverAt || now - orbit.hoverAt > 70){
+          if (!orbit.hoverAt || now - orbit.hoverAt > 56){
             orbit.hoverAt = now;
-            stage.style.cursor = subjectComponentFromPoint(subject, event.clientX, event.clientY) ? 'pointer' : '';
+            if (isEarthLayers()){
+              const index = subjectHybrid.active.api.pick(event.clientX, event.clientY);
+              if (index !== sim.earthHovered){
+                sim.earthHovered = index;
+                subjectHybrid.active.api.setHovered(index);
+                renderEarthLayerCard(sim, index);
+                requestSubjectDraw(subject);
+              }
+              stage.style.cursor = index >= 0 ? 'pointer' : '';
+            } else if (subjectComponentList(subject).length){
+              stage.style.cursor = subjectComponentFromPoint(subject, event.clientX, event.clientY) ? 'pointer' : '';
+            }
           }
         }
         return;
@@ -860,7 +832,7 @@
         const [a, b] = [...pointers.values()];
         const distance = Math.hypot(a.x - b.x, a.y - b.y);
         if (orbit.pinchDistance > 0 && distance > 0){
-          const ratio = enhancedView() ? orbit.pinchDistance / distance : distance / orbit.pinchDistance;
+          const ratio = orbit.pinchDistance / distance;
           target.targetZoom = clamp(target.targetZoom * ratio, zoomMin(), zoomMax());
         }
         orbit.pinchDistance = distance;
@@ -872,12 +844,21 @@
         orbit.velocityX = dx / delta * 16;
         orbit.velocityY = dy / delta * 16;
         orbit.lastMove = now;
-        target.targetYaw += dx * .007;
+        target.targetYaw -= dx * .007;
         target.targetPitch = clamp(target.targetPitch + dy * .006, -1.35, 1.35);
         orbit.lastX = event.clientX;
         orbit.lastY = event.clientY;
       }
       requestSubjectCameraDraw(subject);
+    };
+    const pointerLeave = () => {
+      stage.style.cursor = '';
+      if (isEarthLayers() && sim.earthHovered !== -1){
+        sim.earthHovered = -1;
+        subjectHybrid.active?.api?.setHovered?.(-1);
+        renderEarthLayerCard(sim);
+        requestSubjectDraw(subject);
+      }
     };
     const finishComponentTap = event => {
       if (orbit.moved || !Number.isFinite(orbit.downX) || Math.hypot(event.clientX - orbit.downX, event.clientY - orbit.downY) > 8) return;
@@ -906,9 +887,11 @@
         orbit.velocityX = 0;
         orbit.velocityY = 0;
       } else {
-        const target = subjectOrbitTarget(subject);
-        target.targetYaw += clamp(orbit.velocityX * 2.5, -.35, .35);
-        target.targetPitch = clamp(target.targetPitch + clamp(orbit.velocityY * 2, -.22, .22), -1.35, 1.35);
+        if (orbit.moved && performance.now() - orbit.lastMove < 80){
+          const target = subjectOrbitTarget(subject);
+          target.targetYaw -= clamp(orbit.velocityX * 2.5, -.35, .35);
+          target.targetPitch = clamp(target.targetPitch + clamp(orbit.velocityY * 2, -.22, .22), -1.35, 1.35);
+        }
         orbit.pinchDistance = 0;
         stage.classList.remove('is-rotating');
         finishComponentTap(event);
@@ -929,13 +912,29 @@
       if (!canOrbit() || isControl(event.target)) return;
       resetSubjectView(subject);
     };
+    const keyDown = event => {
+      if (!canOrbit() || event.target !== subjectHybrid.active?.canvas) return;
+      const target = subjectOrbitTarget(subject);
+      if (event.key === 'ArrowLeft') target.targetYaw += .12;
+      else if (event.key === 'ArrowRight') target.targetYaw -= .12;
+      else if (event.key === 'ArrowUp') target.targetPitch = clamp(target.targetPitch + .1, -1.35, 1.35);
+      else if (event.key === 'ArrowDown') target.targetPitch = clamp(target.targetPitch - .1, -1.35, 1.35);
+      else if (event.key === '+' || event.key === '=') target.targetZoom = clamp(target.targetZoom * .88, zoomMin(), zoomMax());
+      else if (event.key === '-' || event.key === '_') target.targetZoom = clamp(target.targetZoom * 1.14, zoomMin(), zoomMax());
+      else if (event.key === '0' || event.key === 'r' || event.key === 'R') resetSubjectView(subject);
+      else return;
+      event.preventDefault();
+      requestSubjectCameraDraw(subject);
+    };
     stage.addEventListener('pointerdown', pointerDown);
     stage.addEventListener('pointermove', pointerMove);
+    stage.addEventListener('pointerleave', pointerLeave);
     stage.addEventListener('pointerup', pointerUp);
     stage.addEventListener('pointercancel', pointerUp);
     stage.addEventListener('wheel', wheel, { passive: false });
     stage.addEventListener('dblclick', doubleClick);
-    sim._orbit = { ...orbit, pointerDown, pointerMove, pointerUp, wheel, doubleClick };
+    stage.addEventListener('keydown', keyDown);
+    sim._orbit = { ...orbit, pointerDown, pointerMove, pointerLeave, pointerUp, wheel, doubleClick, keyDown };
   }
 
   function bindSubjectPresentationEvents(){
@@ -1009,6 +1008,7 @@
         const index = Number(quizAnswer.dataset.quizAnswer);
         const choice = Number(quizAnswer.dataset.quizChoice);
         if (window.OmniLabQuiz?.answer({ subject, lesson: subjectLesson(subject), index, choice, langIdx: langIndex(), labels: stemQuizLabels() })){
+          window.OmniLabProgress?.setWorkflowStage?.(subject, 'check');
           sound.click();
         }
         return;
@@ -1448,6 +1448,7 @@
     renderSubjectDetail(subject);
     subjectPresentationRefresh(subject);
     drawSubjectCanvas(subject, 0);
+    window.OmniLabProgress?.resetWorkflow?.(subject);
     if (subject === 'nuclear' && lesson?.id === 'tokamak-cross-section' && sim.tokamakExplode > .0001) ensureSubjectSmoothing(subject);
   }
 
@@ -1583,6 +1584,10 @@
       renderSubjectDetail(subject);
       sim._detailAt = now;
     }
+    if (sim.progress >= 0.98 && !sim._wfExplainTriggered){
+      sim._wfExplainTriggered = true;
+      window.OmniLabProgress?.markWorkflowExplained?.(subject);
+    }
     const drawGap = sim.reduced ? 90 : 0;
     if (!drawGap || now - subjectLastDraw >= drawGap){
       drawSubjectCanvas(subject, sim.visualTime * 1000, delta);
@@ -1629,10 +1634,12 @@
     sim.status = 'running';
     sim.pulse = 1;
     sim.paramPulse = Math.max(sim.paramPulse, .35);
+    sim._wfExplainTriggered = false;
     sim.reduced = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     renderSubjectSimulation(subject);
     drawSubjectCanvas(subject, sim.visualTime * 1000);
     revealSubjectStage(subject);
+    window.OmniLabProgress?.setWorkflowStage?.(subject, 'experiment');
     sound.click();
     startSubjectLoop(subject);
   }
@@ -1676,6 +1683,8 @@
     resetSubjectCamera(subject, true);
     renderSubjectInterface(subject);
     openSubjectHybrid(subject);
+    window.OmniLabProgress?.resetWorkflow?.(subject);
+    window.OmniLabProgress?.recordStemVisit(subject, index);
     if (subject === 'nuclear' && lesson.id === 'tokamak-cross-section' && sim.tokamakExplode > .0001) ensureSubjectSmoothing(subject);
     if (!quiet) sound.click();
   }
@@ -1700,9 +1709,35 @@
     renderSubjectNarration(subject);
     renderSubjectDetail(subject);
     requestSubjectDraw(subject);
+    window.OmniLabProgress?.setWorkflowStage?.(subject, 'experiment');
+  }
+
+  function normalizeLessonSearch(text){
+    return String(text || '')
+      .replace(/[đĐ]/g, 'd')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
+  function filterLessonPicker(query){
+    const q = normalizeLessonSearch(query);
+    const grid = els.lessonSelectGrid || document.getElementById('lessonSelectGrid');
+    if (!grid) return;
+    grid.querySelectorAll('.lesson-choice-card').forEach(card => {
+      if (!q){
+        card.hidden = false;
+        return;
+      }
+      card.hidden = !normalizeLessonSearch(card.textContent).includes(q);
+    });
   }
 
   function bindSubjectEvents(){
+    document.getElementById('lessonSearchInput')?.addEventListener('input', event => {
+      filterLessonPicker(event.target.value);
+    });
     SUBJECT_ORDER.forEach(subject => {
       const panel = document.querySelector(`[data-panel="${subject}"]`);
       if (!panel) return;
@@ -1773,8 +1808,10 @@
 
   function scrollToSubjects(){
     if (!els.subjectDirectory) return;
+    document.body.classList.add('home-exploring');
+    window.OmniLabProgress?.refreshUI();
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    els.subjectDirectory.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    els.subjectDirectory.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
     sound.click();
   }
 
@@ -1797,9 +1834,19 @@
     document.body.classList.remove('in-subject');
     document.body.classList.add('in-lab');
     applyStudioMode();
-    revealScreen(els.labApp);
-    updatePageTitle();
     sound.click();
+    const enterLab = () => {
+      revealScreen(els.labApp);
+      updatePageTitle();
+      window.OmniLabProgress?.resetWorkflow?.('chemistry');
+      window.OmniLabProgress?.refreshUI();
+    };
+    window.OmniLabProgress?.refreshUI();
+    if (window.OmniLabBackdrop?.focusRoom) {
+      window.OmniLabBackdrop.focusRoom('chemistry', enterLab);
+    } else {
+      enterLab();
+    }
   }
 
   function renderLessonPicker(subject){
@@ -1810,14 +1857,22 @@
     screen.dataset.subject = subject;
     if (els.lessonSelectSubject) els.lessonSelectSubject.textContent = subjectTitle;
     if (els.lessonSelectTitle) els.lessonSelectTitle.textContent = subjectTitle;
-    if (els.lessonSelectSummary) els.lessonSelectSummary.textContent = tx('Chọn một trong 15 bài để mở trang mô phỏng tương tác.');
+    if (els.lessonSelectSummary) {
+      const stats = window.OmniLabProgress?.getSubjectStats?.(subject);
+      els.lessonSelectSummary.textContent = stats
+        ? tx(`Đã khám phá ${stats.done}/15 bài — chọn một bài để mở mô phỏng tương tác.`)
+        : tx('Chọn một trong 15 bài để mở trang mô phỏng tương tác.');
+    }
+    const searchInput = document.getElementById('lessonSearchInput');
+    if (searchInput) searchInput.value = '';
     const grid = els.lessonSelectGrid;
     grid.setAttribute('aria-label', `${subjectTitle} · ${stemTr(STEM_UI.choose)}`);
     grid.replaceChildren();
     lessons.forEach((lesson, index) => {
+      const visited = !!window.OmniLabProgress?.isLessonVisited?.(subject, lesson.id);
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'lesson-choice-card';
+      button.className = visited ? 'lesson-choice-card is-visited' : 'lesson-choice-card';
       button.dataset.lessonChoice = String(index);
       button.setAttribute('role', 'option');
       button.setAttribute('aria-selected', 'false');
@@ -1831,6 +1886,12 @@
       const summary = document.createElement('small');
       summary.textContent = stemTr(lesson.summary);
       copy.append(title, summary);
+      if (visited) {
+        const badge = document.createElement('span');
+        badge.className = 'lesson-visited-badge';
+        badge.textContent = tx('Đã khám phá');
+        copy.append(badge);
+      }
       const arrow = document.createElement('span');
       arrow.className = 'lesson-choice-arrow';
       arrow.setAttribute('aria-hidden', 'true');
@@ -1852,9 +1913,18 @@
     document.body.classList.remove('in-lab');
     document.body.classList.add('in-subject');
     renderLessonPicker(subject);
-    revealScreen(els.lessonSelectScreen);
-    updatePageTitle();
     sound.click();
+    const enterPicker = () => {
+      revealScreen(els.lessonSelectScreen);
+      updatePageTitle();
+      window.OmniLabProgress?.refreshUI();
+    };
+    window.OmniLabProgress?.refreshUI();
+    if (window.OmniLabBackdrop?.focusRoom) {
+      window.OmniLabBackdrop.focusRoom(subject, enterPicker);
+    } else {
+      enterPicker();
+    }
   }
 
   function openSubjectPreview(subject, lessonIndex = null){
@@ -1870,11 +1940,15 @@
     revealScreen(screen);
     selectSubject(subject);
     if (Number.isInteger(lessonIndex)) selectSubjectLesson(subject, lessonIndex, true);
+    const activeIdx = Number.isInteger(lessonIndex) ? lessonIndex : (subjectSimulations[subject]?.lessonIndex || 0);
+    window.OmniLabProgress?.recordStemVisit(subject, activeIdx);
+    window.OmniLabBackdrop?.focusRoom(subject);
     updatePageTitle();
+    window.OmniLabProgress?.refreshUI();
     sound.click();
   }
 
-  function showHome(){
+  function returnToMainHall(showChoices){
     closeEmergency();
     closeSettingsPopover();
     stopAllSubjectSimulations();
@@ -1883,10 +1957,27 @@
     applyScenario();
     if (!els.homeScreen) return;
     state.previewSubject = null;
-    document.body.classList.remove('in-lab', 'in-subject');
-    revealScreen(els.homeScreen);
-    updatePageTitle();
     sound.click();
+    const arrive = () => {
+      document.body.classList.remove('in-lab', 'in-subject', 'home-observing');
+      document.body.classList.toggle('home-exploring', !!showChoices);
+      revealScreen(els.homeScreen);
+      updatePageTitle();
+      window.OmniLabProgress?.refreshUI();
+    };
+    if (window.OmniLabBackdrop?.focusRoom) {
+      window.OmniLabBackdrop.focusRoom('home', arrive);
+    } else {
+      arrive();
+    }
+  }
+
+  function showSubjectHub(){
+    returnToMainHall(true);
+  }
+
+  function showHome(){
+    returnToMainHall(false);
   }
 
   function applyStudioMode(){

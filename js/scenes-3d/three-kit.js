@@ -382,6 +382,16 @@ function srSubjectHighlighter(THREE, scene, root){
   };
 }
 
+function srIsObjectVisible(object, root){
+  let current = object;
+  while (current){
+    if (current.visible === false) return false;
+    if (current === root) break;
+    current = current.parent;
+  }
+  return true;
+}
+
 function srPickSubjectObject(THREE, camera, renderer, root, clientX, clientY){
   const rect = renderer.domElement.getBoundingClientRect();
   if (rect.width < 2 || rect.height < 2) return '';
@@ -390,11 +400,15 @@ function srPickSubjectObject(THREE, camera, renderer, root, clientX, clientY){
     -(clientY - rect.top) / rect.height * 2 + 1
   );
   const raycaster = new THREE.Raycaster();
+  raycaster.params.Points.threshold = .08;
+  raycaster.params.Line.threshold = .05;
   raycaster.setFromCamera(pointer, camera);
   const hits = raycaster.intersectObjects(root.children, true);
   for (const hit of hits){
+    if (!srIsObjectVisible(hit.object, root)) continue;
     let object = hit.object;
     while (object && object !== root){
+      if (object.userData.ignorePick){ object = null; break; }
       if (object.userData.partKey) return object.userData.partKey;
       object = object.parent;
     }

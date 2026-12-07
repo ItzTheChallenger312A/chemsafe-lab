@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">OmniLab Khoa học Trái Đất (Địa Cầu Kiến Tạo) (color)</title>
+  <g id="symbol">
+    <path class="subject-mark-base" fill="#0E2942" fill-rule="evenodd" d="M 128 24 A 104 104 0 1 1 127.9 24 Z M 128 50 A 78 78 0 1 0 128.1 50 Z"/>
+    <path class="subject-mark-accent" fill="#059669" d="M 101.17 185 L 106.47 179.7 Q 110 176.17 110 170.17 L 110 156 Q 110 150 105.76 145.76 L 100.24 140.24 Q 96 136 96 130.4 L 96 127.6 Q 96 122 100.24 117.76 L 109.76 108.24 Q 114 104 114 98 L 114 89.83 Q 114 83.83 109.76 79.59 L 101.17 71 A 63 63 0 0 0 101.17 185 Z M 154.83 71 A 63 63 0 0 1 169 175.83 L 152.24 159.07 Q 148 154.83 148 148.83 L 148 128 Q 148 122 143.76 117.76 L 138.24 112.24 Q 134 108 134 102 L 134 97.83 Q 134 91.83 138.24 87.59 L 154.83 71 Z"/>
+  </g>
+</svg>

@@ -25,22 +25,22 @@
 .subject-canvas-stage.has-3d{cursor:grab;touch-action:none}
 .subject-canvas-stage.has-3d.is-rotating{cursor:grabbing}
 .subject-hybrid-canvas{position:absolute;z-index:2;inset:0;display:block;width:100%;height:100%;outline:none;touch-action:none}
-.subject-detail{grid-column:1/-1;padding:24px 26px;background:linear-gradient(135deg,rgba(255,255,252,.96),rgba(246,251,244,.9))}
+.subject-detail{grid-column:1/-1;padding:24px 26px;background:linear-gradient(145deg,rgba(21,42,64,.92),rgba(12,22,36,.94));border:1px solid rgba(32,188,235,.18);color:#EAF5FC}
 .subject-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
-.subject-detail-head h3{margin:7px 0 0;font-size:clamp(18px,2.3vw,25px);line-height:1.25}
-.subject-detail-mode{flex:none;padding:7px 10px;border-radius:99px;color:var(--green-deep);background:#e9f6ed;border:1px solid rgba(23,115,75,.12);font:650 8px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.subject-detail-head h3{margin:7px 0 0;color:#EAF5FC;font-size:clamp(18px,2.3vw,25px);line-height:1.25}
+.subject-detail-mode{flex:none;padding:7px 10px;border-radius:99px;color:#7CE2FF;background:rgba(32,188,235,.14);border:1px solid rgba(32,188,235,.32);font:650 8px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
 .subject-detail-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:20px 26px}
-.subject-detail-section{min-width:0;padding-top:14px;border-top:1px solid rgba(23,115,75,.1)}
-.subject-detail-section h4{margin:0 0 7px;color:var(--green-deep);font-size:11px;letter-spacing:-.01em}
-.subject-detail-section p{margin:0;color:#526a60;font-size:11px;line-height:1.85}
+.subject-detail-section{min-width:0;padding-top:14px;border-top:1px solid rgba(156,180,204,.16)}
+.subject-detail-section h4{margin:0 0 7px;color:#7CE2FF;font-size:11px;letter-spacing:-.01em}
+.subject-detail-section p{margin:0;color:#CBDCEB;font-size:11px;line-height:1.85}
 .subject-detail-section p+p{margin-top:8px}
 .subject-live-values{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-.subject-live-values span{padding:7px 9px;border-radius:9px;color:#3f5f52;background:#edf6ef;border:1px solid rgba(23,115,75,.09);font:600 9px/1.35 var(--mono);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.subject-live-values span{padding:7px 9px;border-radius:9px;color:#EAF5FC;background:rgba(12,22,36,.8);border:1px solid rgba(32,188,235,.22);font:600 9px/1.35 var(--mono);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .subject-live-values b{display:inline-block;min-width:7ch;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .subject-narration small{font-variant-numeric:tabular-nums}
 .subject-narration small:last-child{min-height:3.3em}
-.subject-detail-tip{margin-top:18px!important;padding:12px 14px;border-radius:12px;color:#405e51!important;background:#eef8f1;border-left:3px solid #49b97e}
-.author-signature{position:fixed;z-index:20;right:14px;bottom:10px;padding:6px 9px;border-radius:8px;color:#547164;background:rgba(255,255,252,.84);border:1px solid rgba(23,115,75,.1);box-shadow:0 8px 24px -18px rgba(23,63,53,.5);font-size:8.5px;pointer-events:none;backdrop-filter:blur(8px)}
+.subject-detail-tip{margin-top:18px!important;padding:12px 14px;border-radius:12px;color:#EAF5FC!important;background:rgba(32,188,235,.1);border-left:3px solid #20BCEB}
+.author-signature{position:fixed;z-index:20;right:14px;bottom:10px;padding:6px 9px;border-radius:8px;color:#9CB4CC;background:rgba(12,22,36,.86);border:1px solid rgba(32,188,235,.18);box-shadow:0 8px 24px -18px rgba(0,0,0,.7);font-size:8.5px;pointer-events:none;backdrop-filter:blur(8px)}
 body.subject-focus-mode{overflow:hidden}
 body.subject-focus-mode .topbar,body.subject-focus-mode .footer,body.subject-focus-mode .author-signature,body.subject-focus-mode .stem-page-header,body.subject-focus-mode .subject-controls,body.subject-focus-mode .subject-narration,body.subject-focus-mode .stem-notes{display:none!important}
 body.subject-focus-mode .subject-screen{padding:0;min-height:100vh;background:#030711}
@@ -51,6 +51,9 @@ body.subject-focus-mode .stem-visual{border:0;border-radius:0;box-shadow:none}
 body.subject-focus-mode .stem-visual-caption{bottom:14px}
 body.subject-focus-mode .subject-view-tools{right:18px;bottom:48px}
 body.subject-focus-mode .subject-3d-status{top:54px}
+body.presentation-mode .footer,body.presentation-mode .author-signature,body.presentation-mode .stem-page-header,body.presentation-mode .subject-controls,body.presentation-mode .subject-narration,body.presentation-mode .stem-notes{display:none!important}
+body.presentation-mode .stem-workspace{grid-template-columns:minmax(0,1fr)!important}
+body.presentation-mode .stem-visual{min-height:calc(100vh - 110px)}
 .earth-lab-ui{position:absolute;z-index:7;top:13px;left:50%;display:flex;align-items:center;justify-content:center;gap:7px;max-width:calc(100% - 26px);padding:5px;border:1px solid rgba(196,237,214,.15);border-radius:12px;background:rgba(3,12,22,.76);backdrop-filter:blur(14px);box-shadow:0 14px 34px -22px #000;transform:translateX(-50%);flex-wrap:wrap}
 .earth-lab-ui[hidden],.earth-extra[hidden]{display:none!important}
 .earth-mode-switch,.earth-cut-switch,.earth-language-switch{display:flex;align-items:center;gap:2px}
@@ -61,47 +64,47 @@ body.subject-focus-mode .subject-3d-status{top:54px}
 .earth-language-switch{padding-left:6px;border-left:1px solid rgba(196,237,214,.14)}
 .earth-language-switch button{min-width:25px;padding:0 6px}
 .earth-language-switch button[aria-pressed="true"]{color:#ecfeff;background:rgba(255,255,255,.12)}
-.earth-extra{grid-column:1/-1;display:grid;grid-template-columns:1.15fr .85fr;gap:18px;padding:0 26px 24px;background:linear-gradient(180deg,rgba(246,251,244,.9),rgba(255,255,252,.96))}
-.earth-depth-panel,.earth-layer-panel,.earth-quiz-panel{min-width:0;padding-top:15px;border-top:1px solid rgba(23,115,75,.1)}
+.earth-extra{grid-column:1/-1;display:grid;grid-template-columns:1.15fr .85fr;gap:18px;padding:0 26px 24px;background:linear-gradient(180deg,rgba(21,42,64,.64),rgba(12,22,36,.92))}
+.earth-depth-panel,.earth-layer-panel,.earth-quiz-panel{min-width:0;padding-top:15px;border-top:1px solid rgba(156,180,204,.16)}
 .earth-depth-panel{grid-row:span 2}
 .earth-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:11px}
-.earth-section-head h4{margin:5px 0 0;color:var(--green-deep);font-size:12px}
-.earth-section-head>span{padding:7px 9px;border-radius:8px;color:#3f5f52;background:#edf6ef;font:650 9px/1 var(--mono)}
-.earth-chart-wrap{padding:9px 7px 5px;border:1px solid rgba(23,115,75,.08);border-radius:13px;background:rgba(255,255,255,.58)}
+.earth-section-head h4{margin:5px 0 0;color:#EAF5FC;font-size:12px}
+.earth-section-head>span{padding:7px 9px;border-radius:8px;color:#7CE2FF;background:rgba(32,188,235,.12);border:1px solid rgba(32,188,235,.22);font:650 9px/1 var(--mono)}
+.earth-chart-wrap{padding:9px 7px 5px;border:1px solid rgba(32,188,235,.18);border-radius:13px;background:rgba(12,22,36,.8)}
 #earthDepthChart{display:block;width:100%;height:auto;overflow:visible}
-#earthDepthChart text{font:8px var(--mono);fill:#71877d}
-#earthDepthChart .depth-tick{stroke:rgba(23,115,75,.1);stroke-width:1}
-#earthDepthChart .depth-guide{stroke:#285f4c;stroke-width:1.2;stroke-dasharray:3 3}
+#earthDepthChart text{font:8px var(--mono);fill:#9CB4CC}
+#earthDepthChart .depth-tick{stroke:rgba(156,180,204,.18);stroke-width:1}
+#earthDepthChart .depth-guide{stroke:#20BCEB;stroke-width:1.2;stroke-dasharray:3 3}
 #earthDepthChart .profile{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#earthDepthChart .profile.temp{stroke:#ef7b32}
-#earthDepthChart .profile.pressure{stroke:#3479c8}
-#earthDepthChart .profile.density{stroke:#7d62ba}
-#earthDepthChart circle{stroke:#fff;stroke-width:1.5}
+#earthDepthChart .profile.temp{stroke:#fb923c}
+#earthDepthChart .profile.pressure{stroke:#38bdf8}
+#earthDepthChart .profile.density{stroke:#a78bfa}
+#earthDepthChart circle{stroke:#0C1624;stroke-width:1.5}
 .earth-chart-legend{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
-.earth-chart-legend span{display:inline-flex;align-items:center;gap:5px;padding:6px 8px;border:1px solid rgba(23,115,75,.08);border-radius:8px;color:#526a60;background:#fff;font:600 8px/1.2 var(--mono)}
+.earth-chart-legend span{display:inline-flex;align-items:center;gap:5px;padding:6px 8px;border:1px solid rgba(156,180,204,.18);border-radius:8px;color:#9CB4CC;background:rgba(12,22,36,.8);font:600 8px/1.2 var(--mono)}
 .earth-chart-legend i{width:6px;height:6px;border-radius:50%;background:currentColor}
-.earth-chart-legend .temp{color:#ef7b32}.earth-chart-legend .pressure{color:#3479c8}.earth-chart-legend .density{color:#7d62ba}
-.earth-chart-legend b{font-weight:650;color:#2f5144}
+.earth-chart-legend .temp{color:#fb923c}.earth-chart-legend .pressure{color:#38bdf8}.earth-chart-legend .density{color:#a78bfa}
+.earth-chart-legend b{font-weight:650;color:#EAF5FC}
 .earth-layer-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:9px}
-.earth-layer-tabs button{min-height:30px;padding:0 5px;border:1px solid rgba(23,115,75,.1);border-radius:8px;color:#526a60;background:rgba(255,255,255,.72);font:650 8.5px/1.2 system-ui,sans-serif;cursor:pointer}
-.earth-layer-tabs button[aria-pressed="true"]{color:#fff;border-color:#2f7659;background:#2f7659}
-.earth-layer-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:12px;border:1px solid rgba(23,115,75,.09);border-radius:12px;background:rgba(255,255,255,.64);color:#526a60;font-size:10px;line-height:1.6}
-.earth-layer-card strong{display:block;color:#2f5144;font-size:10px}
+.earth-layer-tabs button{min-height:30px;padding:0 5px;border:1px solid rgba(156,180,204,.2);border-radius:8px;color:#9CB4CC;background:rgba(12,22,36,.78);font:650 8.5px/1.2 system-ui,sans-serif;cursor:pointer}
+.earth-layer-tabs button[aria-pressed="true"]{color:#0C1624;border-color:#20BCEB;background:#20BCEB}
+.earth-layer-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:12px;border:1px solid rgba(32,188,235,.18);border-radius:12px;background:rgba(12,22,36,.8);color:#9CB4CC;font-size:10px;line-height:1.6}
+.earth-layer-card strong{display:block;color:#EAF5FC;font-size:10px}
 .earth-layer-card .earth-layer-desc{grid-column:1/-1;margin-bottom:2px}
 .earth-quiz-panel{grid-column:1/-1}
 .earth-quiz-score{display:flex;align-items:center;gap:7px;flex:none}
-.earth-quiz-score span{padding:6px 8px;border-radius:8px;color:#2f5144;background:#e9f6ed;font:700 9px/1 var(--mono)}
-.earth-quiz-score button{border:0;color:#39765d;background:transparent;font:650 8px/1 var(--mono);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.earth-quiz-score span{padding:6px 8px;border-radius:8px;color:#7CE2FF;background:rgba(32,188,235,.14);border:1px solid rgba(32,188,235,.24);font:700 9px/1 var(--mono)}
+.earth-quiz-score button{border:0;color:#7CE2FF;background:transparent;font:650 8px/1 var(--mono);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .earth-quiz{display:grid;gap:9px}
-.earth-quiz-item{padding:12px;border:1px solid rgba(23,115,75,.09);border-radius:12px;background:rgba(255,255,255,.62)}
-.earth-quiz-item>p{margin:0 0 8px;color:#2f5144;font-size:10.5px;font-weight:650}
+.earth-quiz-item{padding:12px;border:1px solid rgba(156,180,204,.18);border-radius:12px;background:rgba(21,42,64,.72)}
+.earth-quiz-item>p{margin:0 0 8px;color:#EAF5FC;font-size:10.5px;font-weight:650}
 .earth-quiz-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-.earth-quiz-answers button{padding:7px 8px;border:1px solid rgba(23,115,75,.1);border-radius:8px;color:#526a60;background:#fff;text-align:left;font-size:9px;line-height:1.4;cursor:pointer}
-.earth-quiz-answers button:hover:not(:disabled){border-color:#68a88c;background:#f0f9f3}
-.earth-quiz-answers button.is-correct{color:#17613f;border-color:#70bd91;background:#e6f7ec}
-.earth-quiz-answers button.is-wrong{color:#9d332b;border-color:#e39b94;background:#fff0ee}
-.earth-quiz-answers button:disabled{cursor:default;opacity:.78}
-.earth-quiz-feedback{display:none;margin:8px 0 0;padding-top:8px;border-top:1px solid rgba(23,115,75,.08);color:#526a60;font-size:9.5px;line-height:1.6}
+.earth-quiz-answers button{padding:7px 8px;border:1px solid rgba(156,180,204,.22);border-radius:8px;color:#EAF5FC;background:rgba(12,22,36,.82);text-align:left;font-size:9px;line-height:1.4;cursor:pointer}
+.earth-quiz-answers button:hover:not(:disabled){border-color:#20BCEB;background:rgba(32,188,235,.14)}
+.earth-quiz-answers button.is-correct{color:#A7F3D0;border-color:rgba(52,211,153,.55);background:rgba(16,185,129,.22)}
+.earth-quiz-answers button.is-wrong{color:#FECACA;border-color:rgba(248,113,113,.55);background:rgba(239,68,68,.22)}
+.earth-quiz-answers button:disabled{cursor:default;opacity:.82}
+.earth-quiz-feedback{display:none;margin:8px 0 0;padding-top:8px;border-top:1px solid rgba(156,180,204,.16);color:#CBDCEB;font-size:9.5px;line-height:1.6}
 .earth-quiz-feedback.is-visible{display:block}
 .subject-controls .stem-progress{display:none}
 body.subject-focus-mode .earth-lab-ui{top:14px}
@@ -157,41 +160,41 @@ body.subject-focus-mode .earth-extra{display:none}
 .subject-component-card p{margin:0;color:#c4dbe3;font:400 10.5px/1.75 system-ui,sans-serif}
 .subject-component-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.1);color:#9fc5d1;font:600 8px/1.3 var(--mono)}
 .subject-component-overview{border:0;padding:0;color:#b7f3ff;background:transparent;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.tokamak-science{margin-top:24px;padding-top:22px;border-top:1px solid rgba(23,115,75,.12)}
+.tokamak-science{margin-top:24px;padding-top:22px;border-top:1px solid rgba(156,180,204,.16)}
 .tokamak-science[hidden]{display:none}
-.tokamak-science-head{position:relative;padding:20px 22px;overflow:hidden;border:1px solid rgba(23,115,75,.12);border-radius:16px;background:linear-gradient(135deg,#e8f7ee 0%,#eef8ff 52%,#f4efff 100%)}
-.tokamak-science-head::after{content:"";position:absolute;width:170px;height:170px;right:-52px;top:-82px;border:1px solid rgba(47,118,89,.14);border-radius:50%;box-shadow:0 0 0 22px rgba(47,118,89,.035),0 0 0 46px rgba(47,118,89,.025);pointer-events:none}
-.tokamak-science-kicker{position:relative;z-index:1;display:block;color:#39765d;font:650 8.5px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
-.tokamak-science-head h4{position:relative;z-index:1;margin:8px 0 7px;color:#173e30;font-size:clamp(20px,2.6vw,30px);line-height:1.2;letter-spacing:-.035em}
-.tokamak-science-head p{position:relative;z-index:1;max-width:780px;margin:0;color:#526a60;font-size:11.5px;line-height:1.85}
+.tokamak-science-head{position:relative;padding:20px 22px;overflow:hidden;border:1px solid rgba(32,188,235,.22);border-radius:16px;background:linear-gradient(135deg,rgba(21,42,64,.95),rgba(12,22,36,.95))}
+.tokamak-science-head::after{content:"";position:absolute;width:170px;height:170px;right:-52px;top:-82px;border:1px solid rgba(32,188,235,.16);border-radius:50%;box-shadow:0 0 0 22px rgba(32,188,235,.04),0 0 0 46px rgba(32,188,235,.025);pointer-events:none}
+.tokamak-science-kicker{position:relative;z-index:1;display:block;color:#20BCEB;font:650 8.5px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.tokamak-science-head h4{position:relative;z-index:1;margin:8px 0 7px;color:#EAF5FC;font-size:clamp(20px,2.6vw,30px);line-height:1.2;letter-spacing:-.035em}
+.tokamak-science-head p{position:relative;z-index:1;max-width:780px;margin:0;color:#9CB4CC;font-size:11.5px;line-height:1.85}
 .tokamak-science-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
-.tokamak-science-stats article{padding:15px 16px;border:1px solid rgba(23,115,75,.1);border-radius:13px;background:rgba(255,255,255,.76)}
-.tokamak-science-stats strong{display:block;color:#285f4c;font:700 clamp(18px,2.1vw,25px)/1.2 var(--mono);letter-spacing:-.04em}
-.tokamak-science-stats span{display:block;margin-top:6px;color:#687d74;font-size:9.5px;line-height:1.55}
-.tokamak-science-section-title{margin:22px 0 11px;color:#285f4c;font-size:12px;line-height:1.35;letter-spacing:-.01em}
+.tokamak-science-stats article{padding:15px 16px;border:1px solid rgba(32,188,235,.18);border-radius:13px;background:rgba(12,22,36,.8)}
+.tokamak-science-stats strong{display:block;color:#7CE2FF;font:700 clamp(18px,2.1vw,25px)/1.2 var(--mono);letter-spacing:-.04em}
+.tokamak-science-stats span{display:block;margin-top:6px;color:#9CB4CC;font-size:9.5px;line-height:1.55}
+.tokamak-science-section-title{margin:22px 0 11px;color:#7CE2FF;font-size:12px;line-height:1.35;letter-spacing:-.01em}
 .tokamak-science-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tokamak-science-cards article{position:relative;min-width:0;padding:17px 18px 16px;overflow:hidden;border:1px solid rgba(23,115,75,.09);border-radius:14px;background:rgba(255,255,255,.64)}
-.tokamak-science-cards article::after{content:"";position:absolute;right:-28px;bottom:-42px;width:90px;height:90px;border-radius:50%;background:rgba(73,185,126,.045);pointer-events:none}
-.tokamak-card-index{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;margin-bottom:9px;border:1px solid rgba(47,118,89,.14);border-radius:8px;color:#39765d;background:#eef8f1;font:700 8px/1 var(--mono)}
-.tokamak-science-cards h6,.tokamak-energy-flow h6{margin:0 0 6px;color:#2f5144;font-size:11.5px;line-height:1.35}
-.tokamak-science-cards p,.tokamak-energy-flow p{margin:0;color:#5f746a;font-size:10.5px;line-height:1.8}
-.tokamak-energy-path{padding:17px 18px 15px;border:1px solid rgba(23,115,75,.09);border-radius:15px;background:linear-gradient(135deg,rgba(238,248,241,.8),rgba(248,252,255,.82))}
+.tokamak-science-cards article{position:relative;min-width:0;padding:17px 18px 16px;overflow:hidden;border:1px solid rgba(32,188,235,.16);border-radius:14px;background:rgba(12,22,36,.78)}
+.tokamak-science-cards article::after{content:"";position:absolute;right:-28px;bottom:-42px;width:90px;height:90px;border-radius:50%;background:rgba(32,188,235,.06);pointer-events:none}
+.tokamak-card-index{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;margin-bottom:9px;border:1px solid rgba(32,188,235,.28);border-radius:8px;color:#7CE2FF;background:rgba(32,188,235,.12);font:700 8px/1 var(--mono)}
+.tokamak-science-cards h6,.tokamak-energy-flow h6{margin:0 0 6px;color:#EAF5FC;font-size:11.5px;line-height:1.35}
+.tokamak-science-cards p,.tokamak-energy-flow p{margin:0;color:#9CB4CC;font-size:10.5px;line-height:1.8}
+.tokamak-energy-path{padding:17px 18px 15px;border:1px solid rgba(32,188,235,.18);border-radius:15px;background:rgba(15,30,48,.82)}
 .tokamak-energy-path .tokamak-science-section-title{margin-top:0}
 .tokamak-energy-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .tokamak-energy-flow article{position:relative;min-width:0;padding-right:8px}
-.tokamak-energy-flow article:not(:last-child)::after{content:"";position:absolute;right:-7px;top:11px;width:12px;height:1px;background:#87b59e;box-shadow:4px -3px 0 -0.2px #87b59e}
-.tokamak-flow-step{display:flex;align-items:center;justify-content:center;width:23px;height:23px;margin-bottom:9px;border-radius:50%;color:#fff;background:#39765d;font:700 8px/1 var(--mono)}
-.tokamak-live-analysis{margin-top:13px;padding:18px;border:1px solid rgba(47,118,89,.12);border-radius:15px;background:#f2f8f4}
+.tokamak-energy-flow article:not(:last-child)::after{content:"";position:absolute;right:-7px;top:11px;width:12px;height:1px;background:#20BCEB;box-shadow:4px -3px 0 -0.2px #20BCEB}
+.tokamak-flow-step{display:flex;align-items:center;justify-content:center;width:23px;height:23px;margin-bottom:9px;border-radius:50%;color:#0C1624;background:#20BCEB;font:700 8px/1 var(--mono)}
+.tokamak-live-analysis{margin-top:13px;padding:18px;border:1px solid rgba(32,188,235,.2);border-radius:15px;background:rgba(12,22,36,.82)}
 .tokamak-live-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .tokamak-live-head .tokamak-science-section-title{margin:0}
-.tokamak-live-head>span{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid rgba(73,185,126,.16);border-radius:99px;color:#39765d;background:#e9f6ed;font:650 8px/1 var(--mono);text-transform:uppercase;letter-spacing:.04em}
-.tokamak-live-head>span::before{content:"";width:5px;height:5px;border-radius:50%;background:#49b97e;box-shadow:0 0 0 3px rgba(73,185,126,.12)}
+.tokamak-live-head>span{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid rgba(32,188,235,.28);border-radius:99px;color:#7CE2FF;background:rgba(32,188,235,.12);font:650 8px/1 var(--mono);text-transform:uppercase;letter-spacing:.04em}
+.tokamak-live-head>span::before{content:"";width:5px;height:5px;border-radius:50%;background:#20BCEB;box-shadow:0 0 0 3px rgba(32,188,235,.16)}
 .tokamak-live-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
-.tokamak-live-grid article{min-width:0;padding:13px 14px;border:1px solid rgba(23,115,75,.08);border-radius:12px;background:rgba(255,255,255,.72)}
-.tokamak-live-grid article>span{display:block;color:#687d74;font-size:9.5px;line-height:1.4}
-.tokamak-live-grid strong{display:block;margin:6px 0 7px;color:#285f4c;font:700 23px/1.1 var(--mono);letter-spacing:-.04em}
-.tokamak-live-grid p{margin:0;color:#61756c;font-size:9.5px;line-height:1.7}
-.tokamak-science-caution{margin:12px 0 0!important;padding:11px 13px;border-left:3px solid #d9a54b;border-radius:0 9px 9px 0;color:#735b31!important;background:#fff9ec;font-size:9.5px;line-height:1.75}
+.tokamak-live-grid article{min-width:0;padding:13px 14px;border:1px solid rgba(32,188,235,.16);border-radius:12px;background:rgba(21,42,64,.78)}
+.tokamak-live-grid article>span{display:block;color:#9CB4CC;font-size:9.5px;line-height:1.4}
+.tokamak-live-grid strong{display:block;margin:6px 0 7px;color:#7CE2FF;font:700 23px/1.1 var(--mono);letter-spacing:-.04em}
+.tokamak-live-grid p{margin:0;color:#CBDCEB;font-size:9.5px;line-height:1.7}
+.tokamak-science-caution{margin:12px 0 0!important;padding:11px 13px;border-left:3px solid #F59E0B;border-radius:0 9px 9px 0;color:#FDE68A!important;background:rgba(245,158,11,.12);font-size:9.5px;line-height:1.75}
 @keyframes componentFocusPulse{0%,100%{opacity:.45}50%{opacity:1}}
 @media (max-width:900px){
   .tokamak-energy-flow{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -215,7 +218,7 @@ body.subject-focus-mode .earth-extra{display:none}
   .tokamak-energy-path{padding:15px}
   .tokamak-energy-flow{grid-template-columns:1fr;gap:12px}
   .tokamak-energy-flow article{padding:0 0 11px 36px}
-  .tokamak-energy-flow article:not(:last-child)::after{left:11px;right:auto;top:25px;width:1px;height:calc(100% - 10px);background:rgba(47,118,89,.16);box-shadow:none}
+  .tokamak-energy-flow article:not(:last-child)::after{left:11px;right:auto;top:25px;width:1px;height:calc(100% - 10px);background:rgba(32,188,235,.32);box-shadow:none}
   .tokamak-flow-step{position:absolute;left:0;top:0}
   .tokamak-energy-flow article:nth-child(2)::after{display:block}
   .tokamak-live-analysis{padding:15px}

@@ -6797,179 +6797,617 @@ function srBuildEclipsesScene(THREE, lesson, sim){
 function srBuildBlackHoleScene(THREE, lesson, sim){
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x02050d);
-  const camera = new THREE.PerspectiveCamera(44, 1, .1, 90);
+  const camera = new THREE.PerspectiveCamera(44, 1, .1, 110);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.24;
+  renderer.toneMappingExposure = 1.22;
   const root = new THREE.Group();
-  scene.add(root);
+  scene.add(root, camera);
   const highlighter = srSubjectHighlighter(THREE, scene, root);
-  scene.add(camera);
-  const nebulaBlue = srSubjectGlowSprite(THREE, 0x24538f, 42, .16);
-  nebulaBlue.position.set(-13, 8, -46);
-  nebulaBlue.material.depthTest = false;
-  nebulaBlue.renderOrder = -10;
-  camera.add(nebulaBlue);
-  const nebulaViolet = srSubjectGlowSprite(THREE, 0x6d2f86, 34, .12);
-  nebulaViolet.position.set(15, -9, -48);
-  nebulaViolet.material.depthTest = false;
-  nebulaViolet.renderOrder = -9;
-  camera.add(nebulaViolet);
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
 
-  const starCount = 720;
+  // Subtle cosmic nebula backdrop attached to camera
+  const nebulaWarm = srSubjectGlowSprite(THREE, 0x5c2314, 38, .11);
+  nebulaWarm.position.set(-14, 8, -46);
+  nebulaWarm.material.depthTest = false;
+  nebulaWarm.renderOrder = -10;
+  camera.add(nebulaWarm);
+  const nebulaBlue = srSubjectGlowSprite(THREE, 0x1a3f78, 42, .14);
+  nebulaBlue.position.set(16, -9, -48);
+  nebulaBlue.material.depthTest = false;
+  nebulaBlue.renderOrder = -9;
+  camera.add(nebulaBlue);
+
+  // Deep 3D background starfield
+  const starCount = reducedMotion ? 420 : 820;
   const starPositions = new Float32Array(starCount * 3);
+  const starColors = new Float32Array(starCount * 3);
+  const tmpColor = new THREE.Color();
   for (let i = 0; i < starCount; i++){
-    const radius = 24 + srRnd(i, 71) * 28;
+    const radius = 26 + srRnd(i, 71) * 32;
     const u = srRnd(i, 72) * Math.PI * 2;
     const v = Math.acos(2 * srRnd(i, 73) - 1);
     starPositions[i * 3] = Math.sin(v) * Math.cos(u) * radius;
     starPositions[i * 3 + 1] = Math.cos(v) * radius;
     starPositions[i * 3 + 2] = Math.sin(v) * Math.sin(u) * radius;
+    tmpColor.set(i % 7 === 0 ? 0xffd7ad : i % 3 === 0 ? 0xa5ccff : 0xe2efff);
+    starColors[i * 3] = tmpColor.r;
+    starColors[i * 3 + 1] = tmpColor.g;
+    starColors[i * 3 + 2] = tmpColor.b;
   }
   const starGeometry = new THREE.BufferGeometry();
   starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
-  const starMaterial = new THREE.PointsMaterial({ color: 0xb8d4f2, size: .052, transparent: true, opacity: .62, depthWrite: false });
-  scene.add(new THREE.Points(starGeometry, starMaterial));
-  const brightStarGeometry = new THREE.BufferGeometry();
-  brightStarGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions.slice(0, 90 * 3), 3));
-  const brightStarMaterial = new THREE.PointsMaterial({ color: 0xe6f4ff, size: .095, transparent: true, opacity: .78, depthWrite: false, blending: THREE.AdditiveBlending });
-  scene.add(new THREE.Points(brightStarGeometry, brightStarMaterial));
+  starGeometry.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+  const starMaterial = new THREE.PointsMaterial({ size: .062, vertexColors: true, transparent: true, opacity: .7, depthWrite: false });
+  const bgStars = new THREE.Points(starGeometry, starMaterial);
+  bgStars.renderOrder = 0;
+  scene.add(bgStars);
 
-  const coreGlow = srSubjectGlowSprite(THREE, 0xffa64d, 4.8, .28);
-  root.add(coreGlow);
-  const horizon = new THREE.Mesh(new THREE.SphereGeometry(1.02, 64, 48), new THREE.MeshBasicMaterial({ color: 0x000000 }));
-  horizon.userData.partKey = 'horizon';
-  root.add(horizon);
-  const horizonGlow = new THREE.Mesh(new THREE.SphereGeometry(1.075, 64, 48), srSubjectGlowMaterial(THREE, 0xffc46b, .72));
-  horizonGlow.userData.partKey = 'horizon';
-  root.add(horizonGlow);
+  // ---------------------------------------------------------------------------
+  // 1. HYBRID CORE: Real-time Schwarzschild Geodesic Ray-Bending GLSL Shader
+  // ---------------------------------------------------------------------------
+  const bhCoreGroup = new THREE.Group();
+  root.add(bhCoreGroup);
 
-  const diskMaterial = srSubjectDiskMaterial(THREE);
-  const disk = new THREE.Mesh(new THREE.RingGeometry(1.28, 5.8, 192, 36), diskMaterial);
-  disk.userData.partKey = 'disk';
-  disk.rotation.x = -Math.PI / 2;
-  root.add(disk);
-  const diskHalo = new THREE.Mesh(new THREE.RingGeometry(1.2, 6.15, 160, 12), new THREE.MeshBasicMaterial({ color: 0x6f2f8f, transparent: true, opacity: .075, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
-  diskHalo.userData.partKey = 'disk';
-  diskHalo.rotation.x = -Math.PI / 2;
-  root.add(diskHalo);
+  const raySteps = reducedMotion ? 32 : 52;
+  const rayBendUniforms = {
+    uTime: { value: 0 },
+    uCamPosLocal: { value: new THREE.Vector3(0, 2, 11) },
+    uActivity: { value: .6 },
+    uMassNorm: { value: .3 },
+    uRs: { value: .48 },
+    uBoundRadius: { value: 6.4 }
+  };
 
-  const moteCount = 2200;
+  const rayBendMaterial = new THREE.ShaderMaterial({
+    uniforms: rayBendUniforms,
+    vertexShader: `
+      varying vec3 vLocalPos;
+      void main() {
+        vLocalPos = position;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      precision highp float;
+      uniform float uTime;
+      uniform vec3 uCamPosLocal;
+      uniform float uActivity;
+      uniform float uMassNorm;
+      uniform float uRs;
+      uniform float uBoundRadius;
+      varying vec3 vLocalPos;
+
+      float hash31(vec3 p) {
+        p = fract(p * 0.1031);
+        p += dot(p, p.yzx + 33.33);
+        return fract((p.x + p.y) * p.z);
+      }
+
+      float noise3(vec3 p) {
+        vec3 i = floor(p);
+        vec3 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(mix(hash31(i), hash31(i + vec3(1, 0, 0)), f.x),
+              mix(hash31(i + vec3(0, 1, 0)), hash31(i + vec3(1, 1, 0)), f.x), f.y),
+          mix(mix(hash31(i + vec3(0, 0, 1)), hash31(i + vec3(1, 0, 1)), f.x),
+              mix(hash31(i + vec3(0, 1, 1)), hash31(i + vec3(1, 1, 1)), f.x), f.y),
+          f.z
+        );
+      }
+
+      float fbm(vec3 p) {
+        float v = 0.0;
+        float a = 0.5;
+        for (int i = 0; i < 4; i++) {
+          v += a * noise3(p);
+          p = p * 2.04 + vec3(3.1, 5.7, 2.3);
+          a *= 0.5;
+        }
+        return v;
+      }
+
+      // Blackbody-inspired accretion palette: white-hot ISCO -> amber -> crimson
+      vec3 diskPalette(float q, float doppler) {
+        vec3 whiteHot = vec3(1.0, 0.96, 0.86);
+        vec3 gold = vec3(1.0, 0.68, 0.24);
+        vec3 orange = vec3(0.95, 0.34, 0.06);
+        vec3 crimson = vec3(0.38, 0.035, 0.015);
+        vec3 c = mix(whiteHot, gold, smoothstep(0.0, 0.26, q));
+        c = mix(c, orange, smoothstep(0.22, 0.64, q));
+        c = mix(c, crimson, smoothstep(0.58, 1.0, q));
+        // Subtle blue-white shift on approaching side, warm red shift on receding side
+        vec3 blueShift = vec3(0.86, 0.94, 1.0);
+        c = mix(c, c * blueShift, clamp((doppler - 1.0) * 0.65, 0.0, 0.55));
+        return c;
+      }
+
+      // Procedural lensed background starfield sampled along deflected outgoing ray
+      vec3 lensedStars(vec3 dir) {
+        vec3 p = normalize(dir) * 42.0;
+        vec3 cell = floor(p);
+        vec3 f = fract(p) - 0.5;
+        float rnd = hash31(cell);
+        float d = length(f - (vec3(hash31(cell + 1.3), hash31(cell + 2.7), hash31(cell + 4.1)) - 0.5) * 0.55);
+        float star = smoothstep(0.16, 0.02, d) * step(0.962, rnd);
+        vec3 starTint = mix(vec3(1.0, 0.86, 0.72), vec3(0.72, 0.88, 1.0), fract(rnd * 19.7));
+        return starTint * star * 1.45;
+      }
+
+      void main() {
+        vec3 ro = uCamPosLocal;
+        vec3 rd = normalize(vLocalPos - uCamPosLocal);
+
+        // Intersect ray with bounding sphere of radius uBoundRadius
+        float b = dot(ro, rd);
+        float c = dot(ro, ro) - uBoundRadius * uBoundRadius;
+        float disc = b * b - c;
+        if (disc < 0.0) discard;
+        float sqrtDisc = sqrt(disc);
+        float tNear = max(0.0, -b - sqrtDisc);
+        float tFar = -b + sqrtDisc;
+        if (tFar <= tNear) discard;
+
+        vec3 pos = ro + rd * (tNear + 0.01);
+        vec3 dir = rd;
+        float rHorizon = uRs * 2.02;
+        float rInner = 1.68;
+        float rOuter = 5.45;
+
+        vec3 accumColor = vec3(0.0);
+        float accumAlpha = 0.0;
+        float minR = 100.0;
+        bool swallowed = false;
+
+        for (int i = 0; i < ${raySteps}; i++) {
+          float r = length(pos);
+          minR = min(minR, r);
+
+          if (r < rHorizon) {
+            swallowed = true;
+            break;
+          }
+          if (r > uBoundRadius + 0.18 && dot(pos, dir) > 0.0) {
+            break;
+          }
+
+          // Adaptive step size: fine near photon sphere, coarser outside
+          float dt = clamp(r * 0.13, 0.075, 0.34);
+
+          // Exact Schwarzschild null geodesic deflection: d2x/dl2 = -1.5 * Rs * |x x v|^2 / r^5 * x
+          vec3 hVec = cross(pos, dir);
+          float h2 = dot(hVec, hVec);
+          float r5 = pow(max(r, 0.35), 5.0);
+          vec3 nextDir = normalize(dir - (1.5 * uRs * h2 / r5) * pos * dt);
+          vec3 nextPos = pos + nextDir * dt;
+
+          // Check equatorial accretion disk crossing or volumetric slab
+          float prevY = pos.y;
+          float nextY = nextPos.y;
+          float diskThick = 0.075 + 0.09 * smoothstep(rInner, rOuter, r);
+          bool crossedPlane = (prevY * nextY <= 0.0);
+          bool inSlab = (abs(pos.y) < diskThick);
+
+          if (crossedPlane || inSlab) {
+            vec3 samplePos = pos;
+            if (crossedPlane && abs(nextY - prevY) > 1e-4) {
+              float frac = clamp(-prevY / (nextY - prevY), 0.0, 1.0);
+              samplePos = mix(pos, nextPos, frac);
+            }
+            float rr = length(samplePos.xz);
+            if (rr > rInner && rr < rOuter) {
+              float q = clamp((rr - rInner) / (rOuter - rInner), 0.0, 1.0);
+              float ang = atan(samplePos.z, samplePos.x);
+              float omega = 1.15 / pow(max(rr, 0.7), 1.35);
+              float swirlAng = ang - uTime * omega * (0.65 + uActivity * 0.55);
+
+              // Polar-spiral coordinates for turbulent plasma filaments
+              vec3 noiseCoord = vec3(
+                cos(swirlAng) * rr * 1.15,
+                samplePos.y * 4.2,
+                sin(swirlAng) * rr * 1.15
+              );
+              float n1 = fbm(noiseCoord * 1.35 + vec3(0.0, 0.0, uTime * 0.08));
+              float n2 = fbm(noiseCoord * 3.1 - vec3(uTime * 0.12, 0.0, 0.0));
+              float rings = 0.58 + 0.42 * sin(rr * 11.0 - swirlAng * 2.0 + n1 * 4.5);
+              float density = smoothstep(0.0, 0.09, q) * (1.0 - smoothstep(0.68, 1.0, q));
+              density *= clamp(n1 * 0.95 + n2 * 0.55, 0.15, 1.35) * rings;
+
+              if (crossedPlane) {
+                density *= 1.15;
+              } else {
+                float vertFade = exp(-pow(samplePos.y / diskThick, 2.0) * 2.4);
+                density *= vertFade * 0.45;
+              }
+
+              // Relativistic Doppler beaming based on local tangent velocity vs view ray
+              vec3 velDir = normalize(vec3(-samplePos.z, 0.0, samplePos.x));
+              float beta = clamp(0.46 / sqrt(max(rr, 0.8)), 0.08, 0.52);
+              float doppler = pow(1.0 + beta * dot(velDir, -nextDir), 2.3);
+
+              vec3 col = diskPalette(q, doppler);
+              float brightness = (0.85 + uActivity * 0.55) * doppler * (1.25 - q * 0.65);
+              float alphaStep = clamp(density * (0.42 + uActivity * 0.28), 0.0, 0.78);
+
+              accumColor += (1.0 - accumAlpha) * col * brightness * alphaStep;
+              accumAlpha += (1.0 - accumAlpha) * alphaStep;
+            }
+          }
+
+          pos = nextPos;
+          dir = nextDir;
+          if (accumAlpha > 0.97) break;
+        }
+
+        // Photon ring glow for rays grazing near the photon sphere
+        float photonProximity = exp(-pow((minR - rHorizon * 1.24) / (0.14 + uMassNorm * 0.05), 2.0));
+        vec3 photonCol = vec3(1.0, 0.88, 0.64) * photonProximity * (0.95 + uActivity * 0.65);
+
+        if (swallowed) {
+          // Pure black event horizon shadow behind accumulated foreground disk
+          vec3 finalCol = accumColor + photonCol * (1.0 - accumAlpha) * 0.85;
+          gl_FragColor = vec4(finalCol, 1.0);
+          return;
+        }
+
+        // Deflected background stars near the Einstein radius
+        float bendAmount = clamp(length(dir - rd) * 2.2, 0.0, 1.0);
+        vec3 bgLensed = lensedStars(dir) * bendAmount;
+
+        vec3 finalCol = accumColor + (1.0 - accumAlpha) * (photonCol + bgLensed);
+        float outAlpha = clamp(accumAlpha + photonProximity * 0.72 + length(bgLensed) * 0.9, 0.0, 1.0);
+        if (outAlpha < 0.01) discard;
+        gl_FragColor = vec4(finalCol, outAlpha);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.BackSide
+  });
+
+  const rayBendSphere = new THREE.Mesh(new THREE.SphereGeometry(6.4, 48, 36), rayBendMaterial);
+  rayBendSphere.userData.ignorePick = true;
+  rayBendSphere.renderOrder = 1;
+  bhCoreGroup.add(rayBendSphere);
+
+  // Invisible depth-only occluder at the shadow radius so far-side 3D jets/rays hide behind the black hole
+  const horizonOccluder = new THREE.Mesh(
+    new THREE.SphereGeometry(1.18, 32, 24),
+    new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true })
+  );
+  horizonOccluder.userData.ignorePick = true;
+  horizonOccluder.renderOrder = 2;
+  bhCoreGroup.add(horizonOccluder);
+
+  // Pickable & highlightable groups for the 4 lesson components: horizon, disk, ring, jet
+  const horizonGroup = new THREE.Group();
+  horizonGroup.userData.partKey = 'horizon';
+  const horizonHit = new THREE.Mesh(
+    new THREE.SphereGeometry(1.18, 24, 16),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
+  );
+  horizonGroup.add(horizonHit);
+  root.add(horizonGroup);
+
+  const diskGroup = new THREE.Group();
+  diskGroup.userData.partKey = 'disk';
+  const diskHit = new THREE.Mesh(
+    new THREE.CylinderGeometry(5.3, 5.3, .45, 36, 1, false),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
+  );
+  diskGroup.add(diskHit);
+  root.add(diskGroup);
+
+  // Dust motes swirling inside the accretion disk for crisp 3D parallax
+  const moteCount = reducedMotion ? 900 : 1800;
   const motePositions = new Float32Array(moteCount * 3);
   const moteColors = new Float32Array(moteCount * 3);
   const moteData = [];
-  const inner = new THREE.Color(0xfff8cf);
-  const middle = new THREE.Color(0xff8a35);
-  const outer = new THREE.Color(0x8b4fd1);
+  const innerCol = new THREE.Color(0xfff4d2);
+  const midCol = new THREE.Color(0xff9238);
+  const outerCol = new THREE.Color(0x9e2a14);
   for (let i = 0; i < moteCount; i++){
-    const radius = 1.32 + Math.pow(srRnd(i, 11), .72) * 4.35;
+    const radius = 1.75 + Math.pow(srRnd(i, 11), .76) * 3.6;
     const angle = srRnd(i, 12) * Math.PI * 2;
-    const color = inner.clone().lerp(middle, Math.min(1, (radius - 1.3) / 1.55)).lerp(outer, Math.max(0, (radius - 2.45) / 3.25));
-    moteData.push({ radius, angle, height: (srRnd(i, 13) - .5) * .11, speed: .38 + 1.45 / Math.pow(radius, 1.5) });
-    moteColors.set([color.r, color.g, color.b], i * 3);
+    const col = innerCol.clone()
+      .lerp(midCol, Math.min(1, (radius - 1.75) / 1.5))
+      .lerp(outerCol, Math.max(0, (radius - 2.9) / 2.45));
+    moteData.push({ radius, angle, height: (srRnd(i, 13) - .5) * .12, speed: .42 + 1.55 / Math.pow(radius, 1.4) });
+    moteColors.set([col.r, col.g, col.b], i * 3);
   }
   const moteGeometry = new THREE.BufferGeometry();
   moteGeometry.setAttribute('position', new THREE.BufferAttribute(motePositions, 3));
   moteGeometry.setAttribute('color', new THREE.BufferAttribute(moteColors, 3));
-  const moteMaterial = new THREE.PointsMaterial({ size: .052, vertexColors: true, transparent: true, opacity: .92, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
+  const moteMaterial = new THREE.PointsMaterial({ size: .048, vertexColors: true, transparent: true, opacity: .78, blending: THREE.AdditiveBlending, depthWrite: false });
   const motes = new THREE.Points(moteGeometry, moteMaterial);
   motes.userData.partKey = 'disk';
-  root.add(motes);
+  motes.renderOrder = 3;
+  diskGroup.add(motes);
 
-  const lensing = new THREE.Group();
-  lensing.userData.partKey = 'ring';
-  const photonRing = new THREE.Mesh(new THREE.TorusGeometry(1.14, .026, 12, 192), new THREE.MeshBasicMaterial({ color: 0xfff1b8, transparent: true, opacity: .94, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
-  const photonHalo = new THREE.Mesh(new THREE.TorusGeometry(1.18, .085, 12, 192), new THREE.MeshBasicMaterial({ color: 0xffa83d, transparent: true, opacity: .2, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
-  lensing.add(photonHalo, photonRing);
-  [1, -1].forEach(sign => {
-    const arc = new THREE.Mesh(new THREE.TorusGeometry(1.34, .042, 10, 120, Math.PI), new THREE.MeshBasicMaterial({ color: sign > 0 ? 0xffd27a : 0xff9b45, transparent: true, opacity: .34, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
-    arc.rotation.z = sign > 0 ? 0 : Math.PI;
-    arc.position.z = .025;
-    lensing.add(arc);
-  });
-  lensing.renderOrder = 6;
-  root.add(lensing);
+  // ---------------------------------------------------------------------------
+  // 2. 3D PEDAGOGICAL LENSING LAYER (Source Star, Einstein Arcs, Light Rays)
+  // ---------------------------------------------------------------------------
+  const lensingGroup = new THREE.Group();
+  lensingGroup.userData.partKey = 'ring';
+  lensingGroup.renderOrder = 5;
+  root.add(lensingGroup);
 
+  // Dynamic Einstein ring / dual lensed image arcs facing the camera
+  const arcPrimaryMat = new THREE.MeshBasicMaterial({ color: 0xffe49e, transparent: true, opacity: .82, blending: THREE.AdditiveBlending, depthWrite: false });
+  const arcSecondaryMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false });
+  const arcPrimary = new THREE.Mesh(new THREE.TorusGeometry(1.48, .028, 10, 128, Math.PI * 1.1), arcPrimaryMat);
+  const arcSecondary = new THREE.Mesh(new THREE.TorusGeometry(1.42, .02, 10, 128, Math.PI * .75), arcSecondaryMat);
+  const einsteinRingGuide = new THREE.Mesh(
+    new THREE.TorusGeometry(1.48, .01, 8, 128),
+    new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  lensingGroup.add(einsteinRingGuide, arcPrimary, arcSecondary);
+
+  // Background source star behind the black hole
+  const sourceGroup = new THREE.Group();
+  const sourceStarMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(.2, 24, 16),
+    new THREE.MeshBasicMaterial({ color: 0xbae6fd })
+  );
+  const sourceStarGlow = srSubjectGlowSprite(THREE, 0x7dd3fc, 1.35, .62);
+  sourceGroup.add(sourceStarMesh, sourceStarGlow);
+  sourceGroup.renderOrder = 3;
+  root.add(sourceGroup);
+
+  // Geodesic light rays bending from source star around the black hole toward observer
+  const rayCount = 6;
+  const raySamples = 32;
+  const lightRays = [];
+  const rayPhotonPositions = new Float32Array(rayCount * 2 * 3);
+  const rayPhotonGeo = new THREE.BufferGeometry();
+  rayPhotonGeo.setAttribute('position', new THREE.BufferAttribute(rayPhotonPositions, 3));
+  const rayPhotons = new THREE.Points(
+    rayPhotonGeo,
+    new THREE.PointsMaterial({ color: 0xfef08a, size: .11, transparent: true, opacity: .92, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  rayPhotons.userData.ignorePick = true;
+  rayPhotons.renderOrder = 6;
+  root.add(rayPhotons);
+
+  for (let i = 0; i < rayCount; i++){
+    const rayGeo = new THREE.BufferGeometry();
+    const pts = new Float32Array(raySamples * 3);
+    rayGeo.setAttribute('position', new THREE.BufferAttribute(pts, 3));
+    const rayMat = new THREE.LineBasicMaterial({
+      color: i % 2 === 0 ? 0x7dd3fc : 0xfde047,
+      transparent: true,
+      opacity: .34,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const rayLine = new THREE.Line(rayGeo, rayMat);
+    rayLine.userData.partKey = 'ring';
+    rayLine.renderOrder = 4;
+    root.add(rayLine);
+    lightRays.push({ geo: rayGeo, mat: rayMat, pts, angle: (i / rayCount) * Math.PI * 2 });
+  }
+
+  // ---------------------------------------------------------------------------
+  // 3. RELATIVISTIC JETS: Helical Magnetic Filaments + Shock Knots
+  // ---------------------------------------------------------------------------
   const jetGroup = new THREE.Group();
   jetGroup.userData.partKey = 'jet';
-  const jetMaterials = [];
-  [-1, 1].forEach(sign => {
-    const material = srSubjectJetMaterial(THREE, sign > 0 ? 0x79ddff : 0xb393ff);
-    const coreMaterial = srSubjectJetMaterial(THREE, 0xe9faff);
-    jetMaterials.push(material, coreMaterial);
-    const jet = new THREE.Mesh(new THREE.CylinderGeometry(.34, .028, 5.8, 24, 1, true), material);
-    jet.position.y = sign * 3.55;
-    if (sign < 0) jet.rotation.z = Math.PI;
-    jetGroup.add(jet);
-    const core = new THREE.Mesh(new THREE.CylinderGeometry(.06, .01, 5.35, 12, 1, true), coreMaterial);
-    core.position.y = sign * 3.32;
-    if (sign < 0) core.rotation.z = Math.PI;
-    jetGroup.add(core);
-  });
+  jetGroup.renderOrder = 4;
   root.add(jetGroup);
 
-  const jetCount = 360;
+  const jetMaterials = [];
+  [-1, 1].forEach(sign => {
+    const outerMat = srSubjectJetMaterial(THREE, sign > 0 ? 0x67e8f9 : 0x93c5fd);
+    const coreMat = srSubjectJetMaterial(THREE, 0xe0f7ff);
+    jetMaterials.push(outerMat, coreMat);
+
+    // Tapered inner plasma beam
+    const cone = new THREE.Mesh(new THREE.CylinderGeometry(.24, .03, 5.2, 24, 1, true), outerMat);
+    cone.position.y = sign * 3.45;
+    if (sign < 0) cone.rotation.z = Math.PI;
+    jetGroup.add(cone);
+
+    const beamCore = new THREE.Mesh(new THREE.CylinderGeometry(.055, .012, 4.9, 12, 1, true), coreMat);
+    beamCore.position.y = sign * 3.3;
+    if (sign < 0) beamCore.rotation.z = Math.PI;
+    jetGroup.add(beamCore);
+
+    // Helical magnetic field filaments wrapping each jet
+    for (let h = 0; h < 2; h++){
+      const helixPts = [];
+      const phaseOffset = h * Math.PI;
+      for (let s = 0; s <= 40; s++){
+        const p = s / 40;
+        const y = sign * (1.05 + p * 4.8);
+        const r = .045 + p * .22;
+        const theta = p * Math.PI * 5.0 + phaseOffset;
+        helixPts.push(new THREE.Vector3(Math.cos(theta) * r, y, Math.sin(theta) * r));
+      }
+      const helixGeo = new THREE.BufferGeometry().setFromPoints(helixPts);
+      const helixLine = new THREE.Line(
+        helixGeo,
+        new THREE.LineBasicMaterial({ color: sign > 0 ? 0x7dd3fc : 0xa5b4fc, transparent: true, opacity: .44, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      jetGroup.add(helixLine);
+    }
+
+    // Polar shock-knot glows
+    for (let k = 0; k < 2; k++){
+      const knot = srSubjectGlowSprite(THREE, 0xbae6fd, .65 + k * .28, .28);
+      knot.position.y = sign * (2.1 + k * 1.55);
+      jetGroup.add(knot);
+    }
+  });
+
+  const jetCount = reducedMotion ? 160 : 320;
   const jetPositions = new Float32Array(jetCount * 3);
   const jetData = [];
-  for (let i = 0; i < jetCount; i++) jetData.push({ phase: srRnd(i, 31), angle: srRnd(i, 32) * Math.PI * 2, side: i % 2 ? 1 : -1, spread: .025 + srRnd(i, 33) * .16 });
+  for (let i = 0; i < jetCount; i++){
+    jetData.push({ phase: srRnd(i, 31), angle: srRnd(i, 32) * Math.PI * 2, side: i % 2 ? 1 : -1, spread: .03 + srRnd(i, 33) * .16 });
+  }
   const jetGeometry = new THREE.BufferGeometry();
   jetGeometry.setAttribute('position', new THREE.BufferAttribute(jetPositions, 3));
-  const jetParticles = new THREE.Points(jetGeometry, new THREE.PointsMaterial({ color: 0xb8f2ff, size: .04, transparent: true, opacity: .78, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const jetParticles = new THREE.Points(
+    jetGeometry,
+    new THREE.PointsMaterial({ color: 0xcffafe, size: .045, transparent: true, opacity: .82, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
   jetParticles.userData.partKey = 'jet';
-  root.add(jetParticles);
+  jetParticles.renderOrder = 4;
+  jetGroup.add(jetParticles);
 
   const labels = () => [
-    { key: 'horizon', point: new THREE.Vector3(-.75, .55, .35), label: ['Chân trời sự kiện', 'Event horizon', '事件视界', '事象の地平面', '사건 지평선', 'Horizon des événements'] },
-    { key: 'disk', point: new THREE.Vector3(3.2, 0, 1.8), label: ['Đĩa bồi tụ', 'Accretion disk', '吸积盘', '降着円盤', '강착 원반', 'Disque d’accrétion'] },
-    { key: 'ring', point: new THREE.Vector3(-1.1, .04, .15), label: ['Vòng photon', 'Photon ring', '光子环', '光子リング', '광자 고리', 'Anneau de photons'] },
-    { key: 'jet', point: new THREE.Vector3(.12, 2.8, .03), label: ['Luồng phun tương đối tính', 'Relativistic jet', '相对论喷流', '相対論的ジェット', '상대론적 제트', 'Jet relativiste'] }
+    { key: 'horizon', point: new THREE.Vector3(-.72, .52, .35), label: ['Chân trời sự kiện', 'Event horizon', '事件视界', '事象の地平面', '사건 지평선', 'Horizon des événements'] },
+    { key: 'disk', point: new THREE.Vector3(3.15, 0, 1.75), label: ['Đĩa bồi tụ', 'Accretion disk', '吸积盘', '降着円盤', '강착 원반', 'Disque d’accrétion'] },
+    { key: 'ring', point: new THREE.Vector3(-1.35, .15, .15), label: ['Vòng photon', 'Photon ring', '光子环', '光子リング', '광자 고리', 'Anneau de photons'] },
+    { key: 'jet', point: new THREE.Vector3(.12, 2.85, .03), label: ['Luồng phun tương đối tính', 'Relativistic jet', '相对论喷流', '相対論的ジェット', '상대론적 제트', 'Jet relativiste'] }
   ];
+
+  const camLocalPos = new THREE.Vector3();
+  const invRootMatrix = new THREE.Matrix4();
+  const invRotMatrix = new THREE.Matrix4();
+  const viewForward = new THREE.Vector3();
+  const viewRight = new THREE.Vector3();
+  const viewUp = new THREE.Vector3();
+  const obsPos = new THREE.Vector3();
+  const ringDir = new THREE.Vector3();
+  const p0 = new THREE.Vector3();
+  const p1 = new THREE.Vector3();
+  const p2 = new THREE.Vector3();
+  const p3 = new THREE.Vector3();
+  const rayTmp = new THREE.Vector3();
+
+  function evalCubic(out, a, b, c, d, tVal){
+    const u = 1 - tVal;
+    const uu = u * u;
+    const tt = tVal * tVal;
+    out.set(0, 0, 0)
+      .addScaledVector(a, uu * u)
+      .addScaledVector(b, 3 * uu * tVal)
+      .addScaledVector(c, 3 * u * tt)
+      .addScaledVector(d, tt * tVal);
+  }
 
   function update(time, state, delta, controls){
     const t = time * .001;
-    const values = state.displayParams || state.params;
-    const mass = srNum(values[0], 1);
-    const sourceDistance = srNum(values[1], 10);
+    const motion = reducedMotion ? .35 : 1;
+    const values = state.displayParams || state.params || [10, 10, .5];
+    const mass = clamp(srNum(values[0], 10), 1, 100);
+    const sourceDistance = clamp(srNum(values[1], 10), 1, 100);
     const impact = clamp(srNum(values[2], .5), .1, 2.5);
-    const activity = clamp(.38 + (1 - impact / 2.5) * .42, .28, .85);
-    root.scale.setScalar(.9 + Math.log10(Math.max(1, mass) + 1) * .12);
-    diskMaterial.uniforms.uTime.value = t;
-    diskMaterial.uniforms.uActivity.value = activity;
+
+    const massNorm = clamp(Math.log10(mass) / 2, 0, 1);
+    const alignStrength = clamp(1 - (impact - .1) / 2.4, 0, 1);
+    const activity = clamp(.42 + alignStrength * .32 + massNorm * .22, .35, .95);
+
+    root.scale.setScalar(.86 + massNorm * .22);
+
+    // Update camera first so local ray-bending coordinates match current frame
+    const distanceScale = .94 + Math.log10(sourceDistance + 1) * .06;
+    srSubjectCamera(THREE, camera, controls, 11.8 * controls.zoom * distanceScale);
+    root.updateMatrixWorld(true);
+    camera.updateMatrixWorld(true);
+
+    invRootMatrix.copy(root.matrixWorld).invert();
+    camLocalPos.copy(camera.position).applyMatrix4(invRootMatrix);
+    rayBendUniforms.uCamPosLocal.value.copy(camLocalPos);
+    rayBendUniforms.uTime.value = t * motion;
+    rayBendUniforms.uActivity.value = activity;
+    rayBendUniforms.uMassNorm.value = massNorm;
+    rayBendUniforms.uRs.value = .45 + massNorm * .08;
+
+    // Accretion disk motes
+    for (let i = 0; i < moteCount; i++){
+      const mote = moteData[i];
+      const angle = mote.angle + t * mote.speed * (.62 + activity * .65) * motion;
+      motePositions[i * 3] = Math.cos(angle) * mote.radius;
+      motePositions[i * 3 + 1] = mote.height + Math.sin(angle * 2 + mote.radius) * .018;
+      motePositions[i * 3 + 2] = Math.sin(angle) * mote.radius;
+    }
+    moteGeometry.attributes.position.needsUpdate = true;
+    moteMaterial.opacity = .48 + activity * .38;
+
+    // Relativistic jets
     jetMaterials.forEach(material => {
-      material.uniforms.jetTime.value = t;
+      material.uniforms.jetTime.value = t * motion;
       material.uniforms.jetActivity.value = activity;
     });
-    jetGroup.scale.y = .7 + activity * .68;
-    jetGroup.rotation.y = Math.sin(t * .17) * .025;
-    moteData.forEach((mote, index) => {
-      const angle = mote.angle + t * mote.speed * (.65 + activity * .75);
-      motePositions[index * 3] = Math.cos(angle) * mote.radius;
-      motePositions[index * 3 + 1] = mote.height + Math.sin(angle * 2 + mote.radius) * .018;
-      motePositions[index * 3 + 2] = Math.sin(angle) * mote.radius;
-    });
-    moteGeometry.attributes.position.needsUpdate = true;
-    jetData.forEach((particle, index) => {
-      const phase = srFract(particle.phase + t * (.18 + activity * .23));
-      const distance = 1.1 + phase * 5.25;
-      const radius = particle.spread * (.3 + phase);
-      jetPositions[index * 3] = Math.cos(particle.angle + t * .25) * radius;
-      jetPositions[index * 3 + 1] = particle.side * distance;
-      jetPositions[index * 3 + 2] = Math.sin(particle.angle + t * .25) * radius;
-    });
+    jetGroup.scale.y = .72 + activity * .58;
+    jetGroup.rotation.y = t * .28 * motion;
+    for (let i = 0; i < jetCount; i++){
+      const particle = jetData[i];
+      const phase = srFract(particle.phase + t * (.2 + activity * .25) * motion);
+      const dist = 1.05 + phase * 4.9;
+      const rad = particle.spread * (.28 + phase);
+      const ang = particle.angle + t * .45 * motion;
+      jetPositions[i * 3] = Math.cos(ang) * rad;
+      jetPositions[i * 3 + 1] = particle.side * dist;
+      jetPositions[i * 3 + 2] = Math.sin(ang) * rad;
+    }
     jetGeometry.attributes.position.needsUpdate = true;
-    moteMaterial.opacity = .5 + activity * .46;
-    starMaterial.opacity = .54 + Math.sin(t * .7) * .06;
-    brightStarMaterial.opacity = .7 + Math.sin(t * 1.1 + .8) * .1;
-    coreGlow.material.opacity = .16 + activity * .24;
-    const glowScale = 4.3 + activity * .9 + Math.sin(t * 1.1) * .08;
-    coreGlow.scale.set(glowScale, glowScale, 1);
-    const distanceScale = .96 + Math.log10(Math.max(1, sourceDistance) + 1) * .04;
-    srSubjectCamera(THREE, camera, controls, 11.8 * controls.zoom * distanceScale);
-    lensing.quaternion.copy(camera.quaternion);
-    lensing.scale.setScalar((.96 + impact * .08) * (1 + Math.sin(t * .8) * .004));
-    root.updateMatrixWorld(true);
+
+    // 3D Gravitational Lensing visualization synced to mass, distance, impact (thetaE)
+    invRotMatrix.extractRotation(invRootMatrix);
+    viewForward.set(0, 0, -1).applyQuaternion(camera.quaternion).applyMatrix4(invRotMatrix).normalize();
+    viewRight.set(1, 0, 0).applyQuaternion(camera.quaternion).applyMatrix4(invRotMatrix).normalize();
+    viewUp.set(0, 1, 0).applyQuaternion(camera.quaternion).applyMatrix4(invRotMatrix).normalize();
+
+    const einsteinR = 1.38 + massNorm * .36;
+    const sourceBackDist = 5.4 + Math.log10(sourceDistance + 1) * 1.6;
+    const sourceOffset = (impact - .1) * 1.15;
+    sourceGroup.position.copy(viewForward).multiplyScalar(sourceBackDist)
+      .addScaledVector(viewRight, sourceOffset)
+      .addScaledVector(viewUp, .25 * (impact - .5));
+    const mag = clamp((impact * impact + 2) / (impact * Math.sqrt(impact * impact + 4)), 1, 6);
+    sourceStarGlow.scale.setScalar(1.0 + Math.min(1.2, mag * .2));
+
+    // Einstein ring + primary/secondary arcs facing observer
+    lensingGroup.quaternion.copy(camera.quaternion);
+    const ringScale = einsteinR / 1.48;
+    lensingGroup.scale.setScalar(ringScale);
+    einsteinRingGuide.material.opacity = .14 + alignStrength * .48;
+    arcPrimary.material.opacity = .42 + alignStrength * .5;
+    arcPrimary.rotation.z = -Math.PI * .55 + (1 - alignStrength) * .25;
+    arcSecondary.material.opacity = .12 + alignStrength * .72;
+    arcSecondary.rotation.z = Math.PI * .62;
+    arcSecondary.visible = alignStrength > .06;
+
+    // Geodesic light rays bending from source star around the black hole toward camera
+    const deflectionPull = .72 + massNorm * .55;
+    obsPos.copy(camLocalPos).multiplyScalar(.72);
+    for (let i = 0; i < rayCount; i++){
+      const ray = lightRays[i];
+      const ang = ray.angle + t * .04 * motion;
+      ringDir.copy(viewRight).multiplyScalar(Math.cos(ang)).addScaledVector(viewUp, Math.sin(ang));
+      const apexRadius = einsteinR * (1.02 + (i % 2) * .16);
+      p0.copy(sourceGroup.position);
+      p1.copy(ringDir).multiplyScalar(apexRadius * deflectionPull).addScaledVector(viewForward, sourceBackDist * .36);
+      p2.copy(ringDir).multiplyScalar(apexRadius).addScaledVector(viewForward, -1.2);
+      p3.copy(obsPos);
+
+      for (let s = 0; s < raySamples; s++){
+        evalCubic(rayTmp, p0, p1, p2, p3, s / (raySamples - 1));
+        ray.pts[s * 3] = rayTmp.x;
+        ray.pts[s * 3 + 1] = rayTmp.y;
+        ray.pts[s * 3 + 2] = rayTmp.z;
+      }
+      ray.geo.attributes.position.needsUpdate = true;
+      ray.mat.opacity = .14 + alignStrength * .32;
+
+      for (let k = 0; k < 2; k++){
+        const pPhase = srFract(t * (.26 + alignStrength * .14) * motion + i / rayCount + k * .5);
+        evalCubic(rayTmp, p0, p1, p2, p3, pPhase);
+        const idx = (i * 2 + k) * 3;
+        rayPhotonPositions[idx] = rayTmp.x;
+        rayPhotonPositions[idx + 1] = rayTmp.y;
+        rayPhotonPositions[idx + 2] = rayTmp.z;
+      }
+    }
+    rayPhotonGeo.attributes.position.needsUpdate = true;
+
+    starMaterial.opacity = .6 + Math.sin(t * .7) * .06;
     highlighter.update();
   }
 

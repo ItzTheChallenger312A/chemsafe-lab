@@ -1402,6 +1402,59 @@
     "Không cung cấp công thức chế tạo, cách khởi tạo, kích thước hay hiệu suất vũ khí. Luôn tuân thủ quy định an toàn hạt nhân và hướng dẫn chuyên môn.": ["Không cung cấp công thức chế tạo, cách khởi tạo, kích thước hay hiệu suất vũ khí. Luôn tuân thủ quy định an toàn hạt nhân và hướng dẫn chuyên môn.", "No weapon recipes, initiation methods, dimensions, yields or operational details are provided. Always follow nuclear safety rules and professional guidance.", "不提供武器配方、起爆方法、尺寸、当量或操作细节。请始终遵守核安全规定和专业指导。", "兵器の製造法、起爆方法、寸法、威力、運用情報は示していません。原子力安全規則と専門家の指導を常に守ってください。", "무기 제조법, 기폭 방법, 치수, 위력 또는 운영 정보는 제공하지 않습니다. 항상 원자력 안전 규정과 전문가 지침을 따르세요.", "Aucune recette d’arme, méthode d’amorçage, dimension, rendement ou information opérationnelle n’est fourni. Respectez toujours les règles de sûreté nucléaire et les conseils professionnels."]
   });
 
+  Object.assign(TEXT, {
+    "Điều hướng vị trí": ["Điều hướng vị trí", "Location navigation", "位置导航", "現在地ナビゲーション", "위치 탐색", "Navigation de position"],
+    "Chọn lĩnh vực": ["Chọn lĩnh vực", "Choose a field", "选择领域", "分野を選択", "분야 선택", "Choisir un domaine"],
+    "Chọn khu vực thực hành hoặc mở góc nhìn 3D tự do.": ["Chọn khu vực thực hành hoặc mở góc nhìn 3D tự do.", "Choose a practice area or open the free 3D view.", "选择实验区域或打开自由 3D 视角。", "実習エリアを選択するか、自由な3Dビューを開きます。", "실습 영역을 선택하거나 자유 3D 시점을 여세요.", "Choisissez une zone de pratique ou ouvrez la vue 3D libre."],
+    "Tiếp tục học": ["Tiếp tục học", "Continue learning", "继续学习", "学習を続ける", "학습 계속하기", "Continuer l’apprentissage"],
+    "Hoặc có thể quan sát tại đây": ["Hoặc có thể quan sát tại đây", "Or observe right here", "或者在这里直接观察", "またはここで観察できます", "또는 여기서 바로 관찰하기", "Ou observer ici même"],
+    "Quan sát": ["Quan sát", "Observe", "观察", "観察", "관찰", "Observer"],
+    "Muốn xem toàn cảnh không gian 3D?": ["Muốn xem toàn cảnh không gian 3D?", "Want a full view of the 3D space?", "想查看 3D 空间全景吗？", "3D空間の全体を見ますか？", "3D 공간 전체를 보시겠어요?", "Envie d’une vue d’ensemble en 3D ?"],
+    "Quan sát phòng thí nghiệm": ["Quan sát phòng thí nghiệm", "Observe the laboratory", "观察实验室", "実験室を観察", "실험실 관찰", "Observer le laboratoire"],
+    "Quay lại chọn lĩnh vực": ["Quay lại chọn lĩnh vực", "Back to field selection", "返回领域选择", "分野選択に戻る", "분야 선택으로 돌아가기", "Retour au choix du domaine"],
+    "Phản ứng vô cơ, hữu cơ, chuẩn độ và an toàn phòng lab.": ["Phản ứng vô cơ, hữu cơ, chuẩn độ và an toàn phòng lab.", "Inorganic and organic reactions, titration and lab safety.", "无机与有机反应、滴定及实验室安全。", "無機・有機反応、滴定、実験室の安全。", "무기·유기 반응, 적정 및 실험실 안전.", "Réactions inorganiques et organiques, titrage et sécurité au laboratoire."],
+    "Quỹ đạo hành tinh, tiến hóa sao, quang phổ và lỗ đen.": ["Quỹ đạo hành tinh, tiến hóa sao, quang phổ và lỗ đen.", "Planetary orbits, stellar evolution, spectra and black holes.", "行星轨道、恒星演化、光谱与黑洞。", "惑星軌道、恒星進化、スペクトル、ブラックホール。", "행성 궤도, 항성 진화, 스펙트럼 및 블랙홀.", "Orbites planétaires, évolution stellaire, spectres et trous noirs."],
+    "Phân hạch, lò SMR, tổng hợp nhiệt hạch và an toàn bức xạ.": ["Phân hạch, lò SMR, tổng hợp nhiệt hạch và an toàn bức xạ.", "Fission, SMR reactors, nuclear fusion and radiation safety.", "核裂变、小型模块化反应堆、核聚变与辐射安全。", "核分裂、SMR炉、核融合、放射線安全。", "핵분열, SMR 원자로, 핵융합 및 방사선 안전.", "Fission, réacteurs SMR, fusion nucléaire et radioprotection."],
+    "Cấu trúc địa tầng, kiến tạo mảng, khí quyển và đại dương.": ["Cấu trúc địa tầng, kiến tạo mảng, khí quyển và đại dương.", "Earth layers, plate tectonics, atmosphere and oceans.", "地层结构、板块构造、大气层与海洋。", "地層構造、プレートテクトニクス、大気と海洋。", "지층 구조, 판 구조론, 대기 및 해양.", "Structure géologique, tectonique des plaques, atmosphère et océans."],
+    "314 hóa chất": ["314 hóa chất", "314 chemicals", "314 种化学品", "314種類の化学品", "화학물질 314종", "314 produits chimiques"],
+    "15 mô phỏng": ["15 mô phỏng", "15 simulations", "15 个模拟", "15個のシミュレーション", "시뮬레이션 15개", "15 simulations"],
+    "Cơ bản - Nâng cao": ["Cơ bản - Nâng cao", "Basic – Advanced", "基础 – 进阶", "基礎〜発展", "기초 - 심화", "Débutant – Avancé"],
+    "Trung bình - Nâng cao": ["Trung bình - Nâng cao", "Intermediate – Advanced", "中级 – 进阶", "中級〜発展", "중급 - 심화", "Intermédiaire – Avancé"],
+    "Đã khám phá": ["Đã khám phá", "Explored", "已探索", "探索済み", "탐험 완료", "Exploré"],
+    "Hoàn thành câu hỏi": ["Hoàn thành câu hỏi", "Quiz completed", "已完成测验", "クイズ完了", "퀴즈 완료", "Quiz terminé"],
+    "Khám phá - Thử nghiệm - Thấu hiểu": ["Khám phá - Thử nghiệm - Thấu hiểu", "Explore - Experiment - Understand", "探索 - 实验 - 理解", "探検 - 実験 - 理解", "탐구 - 실험 - 이해", "Explorer - Expérimenter - Comprendre"],
+    "Chào mừng đến với OmniLab STEM": ["Chào mừng đến với OmniLab STEM", "Welcome to OmniLab STEM", "欢迎来到 OmniLab STEM", "OmniLab STEM へようこそ", "OmniLab STEM에 오신 것을 환영합니다", "Bienvenue dans OmniLab STEM"],
+    "Chuyển chế độ hiển thị 3D / Tối giản": ["Chuyển chế độ hiển thị 3D / Tối giản", "Switch 3D / Focus display mode", "切换 3D / 极简显示模式", "3D / フォーカス表示モードを切り替え", "3D / 집중 보기 모드 전환", "Basculer entre l’affichage 3D et le mode simplifié"],
+    "3D Immersive": ["3D Immersive", "3D Immersive", "3D 沉浸模式", "3D没入モード", "3D 몰입 모드", "3D immersif"],
+    "Chế độ Focus": ["Chế độ Focus", "Focus mode", "专注模式", "フォーカスモード", "집중 모드", "Mode Focus"],
+    "Chế độ tối giản (Focus)": ["Chế độ tối giản (Focus)", "Minimalist mode (Focus)", "极简模式（Focus）", "シンプルモード（Focus）", "미니멀 모드 (Focus)", "Mode simplifié (Focus)"],
+    "Tắt nền 3D, ưu tiên tốc độ cho máy yếu": ["Tắt nền 3D, ưu tiên tốc độ cho máy yếu", "Disable 3D backdrop and prioritize speed for low-spec devices", "关闭 3D 背景，优先提升低配置设备速度", "3D背景を無効化し、低スペック端末の速度を優先します", "3D 배경을 끄고 저사양 기기의 속도를 우선합니다", "Désactiver l’arrière-plan 3D et privilégier la fluidité"],
+    "Giảm chuyển động": ["Giảm chuyển động", "Reduce motion", "减弱动态效果", "視差効果を減らす", "동작 줄이기", "Réduire les animations"],
+    "Bỏ hiệu ứng đi bộ và chuyển cảnh": ["Bỏ hiệu ứng đi bộ và chuyển cảnh", "Skip walk-through and camera transition effects", "跳过行走和镜头切换效果", "歩行アニメーションと画面遷移効果を省略します", "이동 및 화면 전환 효과를 생략합니다", "Désactiver les effets de déplacement et de transition"],
+    "Tìm bài mô phỏng...": ["Tìm bài mô phỏng...", "Search simulations...", "搜索模拟实验…", "シミュレーションを検索…", "시뮬레이션 검색...", "Rechercher une simulation..."],
+    "Tìm bài mô phỏng": ["Tìm bài mô phỏng", "Search simulations", "搜索模拟实验", "シミュレーションを検索", "시뮬레이션 검색", "Rechercher une simulation"],
+    "Quy trình học tập khoa học": ["Quy trình học tập khoa học", "Scientific learning workflow", "科学学习流程", "科学学習ワークフロー", "과학 학습 단계", "Parcours d’apprentissage scientifique"],
+    "Giới thiệu": ["Giới thiệu", "Intro", "简介", "導入", "소개", "Introduction"],
+    "Dự đoán": ["Dự đoán", "Predict", "预测", "予測", "예측", "Prédire"],
+    "Thí nghiệm": ["Thí nghiệm", "Experiment", "实验", "実験", "실험", "Expérimenter"],
+    "Giải thích": ["Giải thích", "Explain", "解释", "解説", "설명", "Expliquer"],
+    "Kiểm tra": ["Kiểm tra", "Check", "测验", "確認", "확인", "Vérifier"],
+    "Dự đoán trước khi chạy: Khi tăng thông số chính, đại lượng kết quả sẽ thay đổi thế nào?": ["Dự đoán trước khi chạy: Khi tăng thông số chính, đại lượng kết quả sẽ thay đổi thế nào?", "Predict before running: When you increase the main parameter, how will the outcome change?", "运行前预测：当增大主要参数时，结果量会如何变化？", "実行前の予測：主なパラメータを増やすと、結果の値はどのように変化しますか？", "실행 전 예측: 주요 매개변수를 높이면 결과 값은 어떻게 변할까요?", "Prédisez avant de lancer : en augmentant le paramètre principal, comment le résultat va-t-il évoluer ?"],
+    "Chọn dự đoán": ["Chọn dự đoán", "Choose a prediction", "选择预测", "予測を選択", "예측 선택", "Choisir une prédiction"],
+    "Tăng lên": ["Tăng lên", "Increases", "增大", "増加する", "증가함", "Augmente"],
+    "Giảm xuống": ["Giảm xuống", "Decreases", "减小", "減少する", "감소함", "Diminue"],
+    "Ổn định": ["Ổn định", "Stays steady", "保持稳定", "変わらない", "일정함", "Reste stable"],
+    "Đã ghi nhận dự đoán — hãy bấm Bắt đầu hoặc đổi thông số để kiểm chứng!": ["Đã ghi nhận dự đoán — hãy bấm Bắt đầu hoặc đổi thông số để kiểm chứng!", "Prediction recorded — press Start or adjust a parameter to test it!", "已记录预测——请点击“开始”或调整参数进行验证！", "予測を記録しました。「開始」を押すかパラメータを変更して確かめましょう。", "예측이 기록되었습니다. 시작을 누르거나 매개변수를 조정해 확인해 보세요!", "Prédiction enregistrée — appuyez sur Démarrer ou modifiez un paramètre pour la vérifier !"],
+    "Hãy đối chiếu kết quả quan sát với dự đoán ban đầu và xem phần Giải thích bên dưới.": ["Hãy đối chiếu kết quả quan sát với dự đoán ban đầu và xem phần Giải thích bên dưới.", "Compare your observation with your initial prediction and review the Explanation below.", "请将观察结果与最初预测进行对比，并查看下方的“解释”部分。", "観察結果を最初の予測と比べ、下の「解説」を確認しましょう。", "관찰 결과를 처음 예측과 비교하고 아래의 설명을 확인해 보세요.", "Comparez vos observations avec votre prédiction initiale et consultez l’explication ci-dessous."],
+    "Đi tới các phòng thí nghiệm": ["Đi tới các phòng thí nghiệm", "Navigate to laboratories", "前往各实验室", "各実験室へ移動", "실험실로 이동", "Aller vers les laboratoires"],
+    "Tới phòng Hóa học": ["Tới phòng Hóa học", "Go to Chemistry Lab", "前往化学实验室", "化学実験室へ", "화학 실험실로 이동", "Aller au labo de chimie"],
+    "Tới Đài thiên văn": ["Tới Đài thiên văn", "Go to Observatory", "前往天文台", "天文台へ", "천문대로 이동", "Aller à l’observatoire"],
+    "Tới Buồng Hạt nhân": ["Tới Buồng Hạt nhân", "Go to Nuclear Bay", "前往核反应室", "原子力実験室へ", "원자력실로 이동", "Aller au réacteur nucléaire"],
+    "Tới phòng Trái Đất": ["Tới phòng Trái Đất", "Go to Earth Lab", "前往地球科学室", "地球科学室へ", "지구과학실로 이동", "Aller au labo Terre"],
+    "Về sảnh trung tâm": ["Về sảnh trung tâm", "Return to Main Hall", "返回大厅", "中央ホールへ戻る", "중앙 홀로 돌아가기", "Retour au hall central"],
+    "Trở về sảnh chính": ["Trở về sảnh chính", "Return to Main Hall", "返回主大厅", "メインホールへ戻る", "메인 홀로 돌아가기", "Retour au hall principal"]
+  });
+
   const EMERGENCY_TEXT = {
     "Bị acid H₂SO₄ bắn lên tay": ["Bị acid H₂SO₄ bắn lên tay", "H₂SO₄ acid splashed on your hand", "H₂SO₄ 酸液溅到手上", "手にH₂SO₄酸が飛んだ", "손에 H₂SO₄ 산이 튀었습니다", "Acide H₂SO₄ projeté sur la main"],
     "Trong lúc dung dịch sôi bùng, vài giọt acid đặc bắn lên mu bàn tay bạn. Bạn xử lý thế nào đầu tiên?": ["Trong lúc dung dịch sôi bùng, vài giọt acid đặc bắn lên mu bàn tay bạn. Bạn xử lý thế nào đầu tiên?", "The solution is boiling and a few drops of concentrated acid splash onto the back of your hand. What do you do first?", "溶液沸腾时，几滴浓酸溅到了手背。你首先应该怎么做？", "溶液が沸騰し、数滴の濃酸が手の甲に飛びました。最初に何をしますか？", "용액이 끓으면서 농축 산 몇 방울이 손등에 튀었습니다. 먼저 무엇을 해야 할까요?", "La solution bout et quelques gouttes d’acide concentré giclent sur le dos de votre main. Que faites-vous d’abord ?"],
@@ -1784,6 +1837,39 @@
         'アルミニウムが $1 に溶けて H₂ を発生',
         '알루미늄이 $1에 녹아 H₂ 발생',
         'L’aluminium se dissout dans $1 en dégageant H₂'
+      ]
+    },
+    {
+      regex: /^(\d+)\/15 bài$/,
+      values: [
+        '$1/15 bài',
+        '$1/15 lessons',
+        '$1/15 课',
+        '$1/15 レッスン',
+        '$1/15개 수업',
+        '$1/15 leçons'
+      ]
+    },
+    {
+      regex: /^(\d+) thí nghiệm$/,
+      values: [
+        '$1 thí nghiệm',
+        '$1 experiments',
+        '$1 个实验',
+        '$1 件の実験',
+        '실험 $1회',
+        '$1 expériences'
+      ]
+    },
+    {
+      regex: /^Đã khám phá (\d+)\/15 bài — chọn một bài để mở mô phỏng tương tác\.$/,
+      values: [
+        'Đã khám phá $1/15 bài — chọn một bài để mở mô phỏng tương tác.',
+        'Explored $1/15 lessons — choose one to open its interactive simulation.',
+        '已探索 $1/15 课 — 选择一课打开交互式模拟。',
+        '$1/15 レッスンを探索済み — 1つ選んでインタラクティブシミュレーションを開きます。',
+        '$1/15개 수업을 탐험했습니다 — 하나를 선택해 인터랙티브 시뮬레이션을 여세요.',
+        '$1/15 leçons explorées — choisissez-en une pour ouvrir sa simulation interactive.'
       ]
     }
   ];

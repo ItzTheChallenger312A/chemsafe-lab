@@ -1805,7 +1805,7 @@ const SUBJECT_LESSONS = {
     if (active?.subject === subject){
       const label = (active.api.labels?.() || []).find(item => item.key === component.sceneKey || item.key === component.key);
       if (label?.point) active.targetLook.copy(label.point);
-      active.targetZoom = subjectComponentZoom(component);
+      active.targetZoom = clamp(1 / subjectComponentZoom(component), .42, .92);
       active.api?.setHighlight?.(component.sceneKey || component.key);
       ensureSubjectHybridSmoothing(subject);
     } else {
@@ -1901,7 +1901,7 @@ const SUBJECT_LESSONS = {
     const points = new Map();
     entries.forEach(entry => {
       const point = projectSubjectComponent(subject, entry.component, width, height);
-      point.visible = point.visible || Boolean(entry._labelVisible && Number.isFinite(point.z) && point.z > -1.2 && point.z < 1.2);
+      point.visible = point.visible || Boolean(entry._labelVisible && Number.isFinite(point.z) && point.z > -1 && point.z < 1);
       entry._labelVisible = point.visible;
       points.set(entry.component.key, point);
       const show = sim.labels && point.visible && (!compactSelection || entry.component.key === selected.key);

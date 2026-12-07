@@ -1,0 +1,26 @@
+{
+  "name": "OmniLab STEM",
+  "short_name": "OmniLab",
+  "description": "Khong gian hoc tap STEM da linh vuc: Hoa hoc, Thien van, Hat nhan va Trai Dat.",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "theme_color": "#0e2942",
+  "background_color": "#060b12",
+  "display": "standalone"
+}

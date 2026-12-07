@@ -167,6 +167,46 @@
     element.innerHTML = localizeHtml(value);
   }
 
+  const OBSERVE_ROOM_LABELS = {
+    chemistry: 'Tới phòng Hóa học',
+    astronomy: 'Tới Đài thiên văn',
+    nuclear: 'Tới Buồng Hạt nhân',
+    earth: 'Tới phòng Trái Đất'
+  };
+
+  function syncObserveWaypoints(){
+    const currentRoom = window.OmniLabBackdrop?.getCurrentRoom?.() || 'home';
+    const wrap = document.getElementById('observeWaypoints');
+    if (wrap) wrap.dataset.room = currentRoom;
+    const inRoom = currentRoom !== 'home';
+    document.querySelectorAll('[data-observe-room]').forEach(btn => {
+      const targetRoom = btn.dataset.observeRoom;
+      const isHere = inRoom && currentRoom === targetRoom;
+      btn.hidden = inRoom && !isHere;
+      btn.classList.toggle('is-return', isHere);
+      const rawText = isHere ? 'Trở về sảnh chính' : (OBSERVE_ROOM_LABELS[targetRoom] || '');
+      const text = tx(rawText);
+      const label = btn.querySelector('.observe-wp-label');
+      if (label) label.textContent = text;
+      btn.title = text;
+      btn.setAttribute('aria-label', text);
+    });
+  }
+
+  function leaveObserveMode(){
+    if (!document.body.classList.contains('home-observing')) return;
+    const arrive = () => {
+      document.body.classList.remove('home-observing');
+      syncObserveWaypoints();
+      window.OmniLabProgress?.refreshUI();
+    };
+    if (window.OmniLabBackdrop?.focusRoom) {
+      window.OmniLabBackdrop.focusRoom('home', arrive);
+    } else {
+      arrive();
+    }
+  }
+
   function refreshLocalizedElements(){
     localizedTextSources.forEach((source, element) => {
       if (element.isConnected) element.textContent = tx(source);
@@ -224,6 +264,7 @@
     if (els.simSvg) els.simSvg.setAttribute('aria-label', tx('Mô phỏng cốc thủy tinh chứa phản ứng hóa học'));
     syncSoundBtn();
     refreshLocalizedElements();
+    syncObserveWaypoints();
     if (els.lessonSelectScreen && !els.lessonSelectScreen.hidden) renderLessonPicker(els.lessonSelectScreen.dataset.subject);
     SUBJECT_ORDER.forEach(renderSubjectInterface);
     renderSuggestions();
@@ -256,6 +297,7 @@
       setStatus(state.running ? 'running' : state.done ? 'done' : 'idle');
     }
     refreshEmergencyTexts();
+    window.OmniLabProgress?.refreshUI();
   }
 
 
@@ -269,8 +311,67 @@
         else showHome();
       });
     });
-    document.querySelector('[data-lesson-picker-back]')?.addEventListener('click', showHome);
+    document.querySelector('[data-lesson-picker-back]')?.addEventListener('click', showSubjectHub);
     els.heroStartBtn.addEventListener('click', scrollToSubjects);
+    document.getElementById('labBreadcrumb')?.addEventListener('click', event => {
+      const btn = event.target.closest('[data-crumb-action]');
+      if (!btn) return;
+      const action = btn.dataset.crumbAction;
+      if (action === 'welcome') {
+        showHome();
+      } else if (action === 'hub') {
+        if (document.body.classList.contains('home-observing')) {
+          leaveObserveMode();
+          sound.click();
+        } else {
+          showSubjectHub();
+        }
+      }
+    });
+    document.getElementById('continueLearningBtn')?.addEventListener('click', () => {
+      const session = window.OmniLabProgress?.getLastSession?.();
+      if (!session) return;
+      if (session.type === 'chemistry') {
+        if (CHEM[session.chemA] && CHEM[session.chemB]) {
+          state.chemA = session.chemA;
+          state.chemB = session.chemB;
+          updateReaction();
+        }
+        openChemistryLab();
+      } else if (session.type === 'stem') {
+        if (SUBJECT_LESSONS[session.subject]?.[session.lessonIndex]) {
+          openSubjectPreview(session.subject, session.lessonIndex);
+        }
+      }
+    });
+    document.getElementById('displayModeBtn')?.addEventListener('click', () => {
+      const next = window.OmniLabProgress?.getDisplayMode?.() === 'focus' ? 'immersive' : 'focus';
+      window.OmniLabProgress?.setDisplayMode?.(next, true);
+      sound.click();
+    });
+    document.getElementById('focusModeToggle')?.addEventListener('change', event => {
+      window.OmniLabProgress?.setDisplayMode?.(event.target.checked ? 'focus' : 'immersive', true);
+      sound.click();
+    });
+    document.getElementById('reducedMotionToggle')?.addEventListener('change', event => {
+      window.OmniLabProgress?.setReducedMotion?.(event.target.checked, true);
+      sound.click();
+    });
+    document.getElementById('observeModeBtn')?.addEventListener('click', () => {
+      document.body.classList.add('home-observing');
+      syncObserveWaypoints();
+      window.OmniLabProgress?.refreshUI();
+    });
+    document.getElementById('exitObserveBtn')?.addEventListener('click', leaveObserveMode);
+    document.querySelectorAll('[data-observe-room]').forEach(button => {
+      button.addEventListener('click', () => {
+        const room = button.dataset.observeRoom;
+        const current = window.OmniLabBackdrop?.getCurrentRoom?.() || 'home';
+        window.OmniLabBackdrop?.focusRoom(current === room ? 'home' : room);
+        sound.click();
+      });
+    });
+    window.addEventListener('omnilab:roomchange', syncObserveWaypoints);
     els.brandHome.addEventListener('click', event => {
       event.preventDefault();
       showHome();
@@ -350,7 +451,13 @@
       });
       if (!e.target.closest('.app-settings')) closeSettingsPopover();
     });
-    els.swapBtn.addEventListener('click', swapChemicals);
+    els.swapBtn.addEventListener('click', () => {
+      swapChemicals();
+      window.OmniLabProgress?.resetWorkflow?.('chemistry');
+    });
+    [els.chemAList, els.chemBList].forEach(list => {
+      list?.addEventListener('click', () => window.OmniLabProgress?.resetWorkflow?.('chemistry'));
+    });
     els.conditionPanel.addEventListener('click', e => {
       const chip = e.target.closest('[data-condition]');
       if (!chip || chip.disabled || state.running) return;
@@ -359,11 +466,13 @@
       else if (key === 'catalyst') state.catalyst = chip.dataset.value;
       else if (key === 'concentration'){
         setSulfuricConcentration(chip.dataset.value);
+        window.OmniLabProgress?.setWorkflowStage?.('chemistry', 'experiment');
         sound.click();
         return;
       }
       sound.click();
       updateReaction();
+      window.OmniLabProgress?.setWorkflowStage?.('chemistry', 'experiment');
     });
     els.viewPicker.addEventListener('click', e => {
       const btn = e.target.closest('[data-view]');
@@ -377,12 +486,21 @@
       state.chemA = chip.dataset.a;
       state.chemB = chip.dataset.b;
       updateReaction();
+      window.OmniLabProgress?.resetWorkflow?.('chemistry');
     });
 
-    els.startBtn.addEventListener('click', startRun);
+    els.startBtn.addEventListener('click', () => {
+      const wasRunning = state.running;
+      startRun();
+      if (!wasRunning) {
+        window.OmniLabProgress?.setWorkflowStage?.('chemistry', 'experiment');
+        window.OmniLabProgress?.recordChemistryRun(state.chemA, state.chemB);
+      }
+    });
     els.resetBtn.addEventListener('click', () => {
       closeEmergency();
       applyScenario();
+      window.OmniLabProgress?.resetWorkflow?.('chemistry');
     });
 
     els.emContinue.addEventListener('click', closeEmergency);
@@ -390,9 +508,32 @@
 
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
-      if (!els.emergencyModal.hidden) closeEmergency();
-      else if (!els.settingsPopover.hidden) closeSettingsPopover();
-      else if (state.studio) setStudioMode(false);
+      if (els.emergencyModal && !els.emergencyModal.hidden) {
+        closeEmergency();
+        return;
+      }
+      if (els.settingsPopover && !els.settingsPopover.hidden) {
+        closeSettingsPopover();
+        return;
+      }
+      const openCombos = Object.keys(combos).filter(slot => combos[slot]?.open);
+      if (openCombos.length || document.querySelector('.chem-combo.is-open')) {
+        openCombos.forEach(slot => closeCombo(combos[slot]));
+        document.querySelectorAll('.chem-combo.is-open').forEach(el => el.classList.remove('is-open'));
+        return;
+      }
+      if (document.body.classList.contains('subject-focus-mode')) {
+        SUBJECT_ORDER.forEach(item => {
+          if (subjectSimulations[item]?.focus) setSubjectFocus(item, false);
+        });
+        document.body.classList.remove('subject-focus-mode');
+        return;
+      }
+      if (document.body.classList.contains('home-observing')) {
+        leaveObserveMode();
+        return;
+      }
+      if (state.studio) setStudioMode(false);
     });
   }
 
@@ -409,9 +550,13 @@
     renderSuggestions();
     state.reaction = resolvePair(CHEM[state.chemA], CHEM[state.chemB]);
     applyScenario();
+    window.OmniLabProgress?.initModes?.();
+    window.OmniLabProgress?.bindWorkflowUI?.();
     applyLanguage();
+    window.OmniLabBackdrop?.init();
+    window.OmniLabProgress?.refreshUI();
   }
 
   init();
-Object.assign(window.OmniLab, { state, sound, CHEM, SUBJECT_LESSONS, selectSubject, openChemistryLab, showHome });
+Object.assign(window.OmniLab, { state, sound, CHEM, SUBJECT_LESSONS, selectSubject, openChemistryLab, showHome, showSubjectHub });
 

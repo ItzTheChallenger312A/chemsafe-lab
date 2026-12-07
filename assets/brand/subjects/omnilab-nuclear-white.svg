@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">OmniLab Vật lý hạt nhân (Nhân Phân Hạch) (white)</title>
+  <g id="symbol">
+    <path class="subject-mark-base" fill="#FFFFFF" fill-rule="evenodd" d="M 43.15 116.69 L 116.69 43.15 A 68 68 0 0 1 212.85 139.31 L 139.31 212.85 A 68 68 0 0 1 43.15 116.69 Z M 61.53 135.07 A 42 42 0 0 0 120.93 194.47 L 194.47 120.93 A 42 42 0 0 0 135.07 61.53 Z M 230.45 147.17 A 68 68 0 0 1 147.17 230.45 L 171.38 206.25 A 42 42 0 0 0 206.25 171.38 Z M 25.55 108.83 A 68 68 0 0 1 108.83 25.55 L 84.62 49.75 A 42 42 0 0 0 49.75 84.62 Z"/>
+    <circle class="subject-mark-accent" cx="128" cy="128" r="25" fill="#FFFFFF"/>
+  </g>
+</svg>
