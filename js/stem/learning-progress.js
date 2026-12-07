@@ -5,7 +5,8 @@
   const QUIZ_STORAGE_KEY = 'omnilab_quiz_progress_v1';
   const DISPLAY_MODE_KEY = 'omnilab_display_mode_v1';
   const REDUCED_MOTION_KEY = 'omnilab_reduced_motion_v1';
-  const STEM_SUBJECTS = ['astronomy', 'nuclear', 'earth'];
+  const STEM_SUBJECTS = ['astronomy', 'nuclear', 'earth', 'physics', 'biology'];
+  const SIM_ROOM_SUBJECTS = ['earth', 'physics', 'biology'];
   const WORKFLOW_STEPS = ['intro', 'predict', 'experiment', 'observe', 'explain', 'check'];
   const WORKFLOW_FEEDBACK = {
     recorded: 'Đã ghi nhận dự đoán — hãy bấm Bắt đầu hoặc đổi thông số để kiểm chứng!',
@@ -54,7 +55,7 @@
 
   function emptyState() {
     return {
-      visitedLessons: { astronomy: [], nuclear: [], earth: [] },
+      visitedLessons: { astronomy: [], nuclear: [], earth: [], physics: [], biology: [] },
       chemistryPairs: [],
       lastSession: null
     };
@@ -365,6 +366,16 @@
       const done = progress.chemistryPairs.length;
       return { done, total: 10, pct: Math.min(100, done * 10) };
     }
+    if (subject === 'simulation') {
+      let done = 0;
+      let total = 0;
+      SIM_ROOM_SUBJECTS.forEach(sub => {
+        const s = getSubjectStats(sub);
+        done += s.done;
+        total += s.total;
+      });
+      return { done, total, pct: total ? Math.min(100, Math.round((done / total) * 100)) : 0 };
+    }
     if (STEM_SUBJECTS.includes(subject)) {
       const total = getLessons(subject)?.length || 15;
       const visitedSet = new Set(progress.visitedLessons[subject] || []);
@@ -415,7 +426,7 @@
       const stats = getSubjectStats(subject);
       el.textContent = subject === 'chemistry'
         ? t(`${stats.done} thí nghiệm`)
-        : t(`${stats.done}/15 bài`);
+        : t(`${stats.done}/${stats.total || 15} bài`);
     });
 
     document.querySelectorAll('[data-subject-progress-bar]').forEach(el => {
@@ -456,6 +467,7 @@
 
     const homeScreen = document.getElementById('homeScreen');
     const labApp = document.getElementById('labApp');
+    const simulationRoomScreen = document.getElementById('simulationRoomScreen');
     const lessonSelectScreen = document.getElementById('lessonSelectScreen');
     const hubBtn = document.getElementById('crumbHubBtn');
     const sep = document.getElementById('crumbCurrentSep');
@@ -496,6 +508,10 @@
       breadcrumb.hidden = false;
       setHubCurrent(false);
       setCurrentSegment(t('Hóa học'));
+    } else if (isVisible(simulationRoomScreen)) {
+      breadcrumb.hidden = false;
+      setHubCurrent(false);
+      setCurrentSegment(t('Phòng mô phỏng'));
     } else if (isVisible(lessonSelectScreen)) {
       const title = getPreviewTitle(lessonSelectScreen.dataset.subject);
       breadcrumb.hidden = false;

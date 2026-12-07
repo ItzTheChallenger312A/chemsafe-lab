@@ -3,7 +3,9 @@
   const SUBJECT_PREVIEWS = {
     astronomy: { title: 'Hệ thiên văn', summary: 'Theo dõi quá trình hydro kết hợp thành heli và năng lượng được giải phóng trong lõi sao.' },
     nuclear: { title: 'Hạt nhân', summary: 'Khám phá phân hạch và lò phản ứng kiểm soát bằng mô hình khái niệm an toàn.' },
-    earth: { title: 'Trái Đất', summary: 'Quan sát các lớp Trái Đất và dòng đối lưu nhiệt di chuyển rất chậm trong lòng hành tinh.' }
+    earth: { title: 'Trái Đất', summary: 'Quan sát các lớp Trái Đất và dòng đối lưu nhiệt di chuyển rất chậm trong lòng hành tinh.' },
+    physics: typeof PHYSICS_PREVIEW !== 'undefined' ? PHYSICS_PREVIEW : { title: 'Vật lý', summary: 'Thực hành cơ học, dao động sóng, quang học, điện từ và lượng tử chuẩn THCS - THPT.' },
+    biology: typeof BIOLOGY_PREVIEW !== 'undefined' ? BIOLOGY_PREVIEW : { title: 'Sinh học', summary: 'Khám phá tế bào, chuyển hóa năng lượng, phân bào, DNA - RNA - protein và tiến hóa chuẩn THCS - THPT.' }
   };
 
 const SUBJECT_LESSONS = {
@@ -909,11 +911,13 @@ const SUBJECT_LESSONS = {
         { label: ["Từ trường tại xích đạo", "Equatorial field", "赤道磁场", "赤道磁場", "적도 자기장", "Champ à l’équateur"], unit: "nT", digits: 0, calc:function(p,v){ return 31000*v[0]; } }
       ]
     }
-  ]
+  ],
+  physics: typeof PHYSICS_LESSONS !== 'undefined' ? PHYSICS_LESSONS : [],
+  biology: typeof BIOLOGY_LESSONS !== 'undefined' ? BIOLOGY_LESSONS : []
 };
 
 
-  const SUBJECT_ORDER = ['nuclear', 'astronomy', 'earth'];
+  const SUBJECT_ORDER = ['nuclear', 'astronomy', 'earth', 'physics', 'biology'];
   const STEM_UI = {
     choose: ['Chọn bài mô phỏng', 'Choose a simulation', '选择模拟实验', 'シミュレーションを選択', '시뮬레이션 선택', 'Choisir une simulation'],
     parameters: ['Thông số tương tác', 'Interactive parameters', '交互参数', 'インタラクティブパラメータ', '상호작용 매개변수', 'Paramètres interactifs'],
@@ -1325,6 +1329,8 @@ const SUBJECT_LESSONS = {
       "Le champ magnétique terrestre est surtout produit par le mouvement du fluide conducteur du noyau externe : le géodynamo. Il dévie de nombreuses particules chargées du vent solaire et réduit leurs effets directs sur la surface et l’atmosphère. Pôles et intensité varient avec le temps ; le modèle illustre protection et lignes de champ sans prévoir la météo spatiale."
     ]
   };
+  if (typeof PHYSICS_DETAILS !== 'undefined') Object.assign(SUBJECT_DETAILS, PHYSICS_DETAILS);
+  if (typeof BIOLOGY_DETAILS !== 'undefined') Object.assign(SUBJECT_DETAILS, BIOLOGY_DETAILS);
 
   const SUBJECT_DETAIL_SCOPE = {
     nuclear: [
@@ -1350,6 +1356,22 @@ const SUBJECT_LESSONS = {
       "教育用モデルは形状、速度、時間尺度を簡略化しています。実際の過程は数百万年から数十億年かかるものもあります。矢印、色、動きは流れやエネルギーを追うためのもので、直接の地理測定や災害予測には使用しません。",
       "교육용 모델은 형상, 속도, 시간 규모를 단순화하며 실제 과정은 수백만 년에서 수십억 년이 걸리기도 합니다. 화살표, 색, 움직임은 흐름이나 에너지를 추적하는 도구이며 직접적인 지리 측정이나 재해 예측에 사용하지 않습니다.",
       "Ce modèle éducatif simplifie géométrie, vitesses et échelles de temps ; de nombreux processus réels durent des millions à des milliards d’années. Flèches, couleurs et mouvements aident à suivre flux et énergie ; ils ne constituent ni des mesures géographiques directes ni des prévisions de catastrophes."
+    ],
+    physics: [
+      "Mô hình bám sát kiến thức Khoa học tự nhiên THCS và Vật lí THPT, ưu tiên trực quan hóa định luật và xu hướng biến thiên khi đổi thông số. Ma sát phụ, biến dạng nhỏ hoặc tổn hao thực tế được giản lược có chủ đích.",
+      "This model aligns with middle- and high-school physics, prioritizing clear laws and parameter trends while intentionally simplifying minor drag, deformation, or losses.",
+      "该模型紧扣中学物理课程，突出核心规律与参数变化趋势，并有意识地简化了次要阻力与损耗。",
+      "本モデルは中学・高校の物理単元に沿い、法則とパラメータ変化の傾向を分かりやすく示すため微小な抵抗や損失を簡略化しています。",
+      "이 모델은 중·고등 물리 교과 과정에 맞추어 핵심 법칙과 매개변수 경향을 명확히 보여주기 위해 미세한 저항과 손실을 단순화했습니다.",
+      "Ce modèle suit les programmes du secondaire et privilégie la clarté des lois physiques en simplifiant les pertes secondaires."
+    ],
+    biology: [
+      "Mô hình minh họa các cấu trúc và cơ chế cốt lõi trong SGK Sinh học THCS - THPT; kích thước phân tử, tế bào và tốc độ sinh lý được phóng đại và rút gọn thời gian để dễ quan sát.",
+      "This model illustrates core structures and mechanisms from secondary-school biology; molecular sizes and physiological timescales are scaled for clear visual study.",
+      "该模型展示中学生物教材的核心结构与机制；分子尺寸与生理过程时间尺度均经过缩放以便直观学习。",
+      "本モデルは中学・高校の生物教科書に基づく構造と仕組みを示し、分子サイズや時間尺度を観察しやすいよう調整しています。",
+      "이 모델은 중·고등 생물 교과서의 핵심 구조와 기작을 보여주며, 분자 크기와 생리 시간 척도를 관찰하기 쉽게 조정했습니다.",
+      "Ce modèle illustre les mécanismes essentiels des programmes de biologie du secondaire, avec échelles spatiales et temporelles adaptées."
     ]
   };
 
@@ -1382,7 +1404,9 @@ const SUBJECT_LESSONS = {
   const SUBJECT_3D_LESSONS = {
     nuclear: new Set(['chain-fast', 'reactor-control', 'critical-threshold', 'neutron-density', 'alpha-beta-magnetic', 'gamma-shield', 'half-life', 'isotope-dating', 'binding-energy', 'core-overheat', 'passive-safety', 'neutron-moderation', 'tokamak-cross-section', 'u235-fission', 'dt-fusion-lawson']),
     astronomy: new Set(['proton-proton', 'cno-cycle', 'red-dwarf-life', 'sun-life', 'supergiant-life', 'planetary-orbit', 'kepler-laws', 'cosmic-velocities', 'tides', 'eclipses', 'spectral-class', 'hertzsprung-russell', 'doppler-shift', 'exoplanet-transit', 'black-hole-lensing']),
-    earth: new Set(['earth-layers', 'mantle-convection', 'convergent-plates', 'divergent-plates', 'transform-fault', 'seismic-waves', 'volcano-viscosity', 'greenhouse-balance', 'carbon-cycle', 'surface-currents', 'thermohaline-circulation', 'enso', 'ozone-uv', 'water-cycle', 'magnetic-field'])
+    earth: new Set(['earth-layers', 'mantle-convection', 'convergent-plates', 'divergent-plates', 'transform-fault', 'seismic-waves', 'volcano-viscosity', 'greenhouse-balance', 'carbon-cycle', 'surface-currents', 'thermohaline-circulation', 'enso', 'ozone-uv', 'water-cycle', 'magnetic-field']),
+    physics: new Set((typeof PHYSICS_LESSONS !== 'undefined' ? PHYSICS_LESSONS : []).map(item => item.id)),
+    biology: new Set((typeof BIOLOGY_LESSONS !== 'undefined' ? BIOLOGY_LESSONS : []).map(item => item.id))
   };
 
   const subjectComponent = (key, label, detail, anchor, hit, sceneKey = '', zoom = .72) => ({ key, label, detail, anchor, hit, sceneKey, zoom });
@@ -1636,8 +1660,14 @@ const SUBJECT_LESSONS = {
       subjectComponent('solar-wind', ['Gió Mặt Trời', 'Solar wind', '太阳风', '太陽風', '태양풍', 'Vent solaire'], ['Dòng hạt mang điện phát từ Mặt Trời bị từ trường làm lệch. Phần lớn bị chặn trước khi xâm nhập sâu vào khí quyển.', 'A stream of charged particles from the Sun deflected by the magnetic field. Most is diverted before penetrating deep into the atmosphere.', '太阳发出的带电粒子流受磁场偏转，大部分在深入大气前被阻挡。', '太陽からの荷電粒子流が磁場で曲げられます。大部分は大気深部へ入る前にそらされます.', '태양에서 나온 대전 입자 흐름이 자기장에 휘어집니다. 대부분은 대기 깊이 들어가기 전에 차단됩니다.', 'Flux de particules chargées du Soleil dévié par le champ magnétique ; l’essentiel est détourné avant de pénétrer profondément dans l’atmosphère.'], [.17,.5],[.05,.2,.22,.5])
     ]
   };
+  if (typeof PHYSICS_COMPONENTS !== 'undefined') Object.assign(SUBJECT_COMPONENTS, PHYSICS_COMPONENTS);
+  if (typeof BIOLOGY_COMPONENTS !== 'undefined') Object.assign(SUBJECT_COMPONENTS, BIOLOGY_COMPONENTS);
 
-  ['mantle-convection', 'convergent-plates', 'divergent-plates', 'transform-fault', 'seismic-waves', 'volcano-viscosity', 'greenhouse-balance', 'carbon-cycle', 'surface-currents', 'thermohaline-circulation', 'enso', 'ozone-uv', 'water-cycle'].forEach(id => {
+  [
+    'mantle-convection', 'convergent-plates', 'divergent-plates', 'transform-fault', 'seismic-waves', 'volcano-viscosity', 'greenhouse-balance', 'carbon-cycle', 'surface-currents', 'thermohaline-circulation', 'enso', 'ozone-uv', 'water-cycle',
+    ...(typeof PHYSICS_LESSONS !== 'undefined' ? PHYSICS_LESSONS.map(item => item.id) : []),
+    ...(typeof BIOLOGY_LESSONS !== 'undefined' ? BIOLOGY_LESSONS.map(item => item.id) : [])
+  ].forEach(id => {
     (SUBJECT_COMPONENTS[id] || []).forEach(component => {
       if (!component.sceneKey) component.sceneKey = component.key;
     });
@@ -2065,8 +2095,16 @@ const SUBJECT_LESSONS = {
     subjectBadge: {
       nuclear: ['Hạt nhân', 'Nuclear', '核科学', '原子核', '원자핵', 'Nucléaire'],
       astronomy: ['Thiên văn', 'Astronomy', '天文学', '天文学', '천문학', 'Astronomie'],
-      earth: ['Trái Đất', 'Earth', '地球', '地球', '지구', 'Terre']
+      earth: ['Trái Đất', 'Earth', '地球', '地球', '지구', 'Terre'],
+      physics: ['Vật lý', 'Physics', '物理', '物理', '물리', 'Physique'],
+      biology: ['Sinh học', 'Biology', '生物', '生物', '생물', 'Biologie']
     },
+    physicsProcess: ['Hiện tượng vật lý đang diễn ra. Hãy thay đổi từng thông số để quan sát lực, quỹ đạo, sóng hoặc dòng năng lượng biến đổi.', 'The physical phenomenon is unfolding. Adjust one parameter at a time to watch forces, paths, waves, or energy change.', '物理过程正在进行。请逐个调节参数，观察受力、轨迹、波形或能量的变化。', '物理現象が進んでいます。パラメータを一つずつ変えて、力・軌道・波・エネルギーの変化を見ましょう。', '물리 현상이 진행 중입니다. 매개변수를 하나씩 바꾸며 힘, 궤적, 파동, 에너지 변화를 관찰하세요.', 'Le phénomène physique se déroule. Ajustez un paramètre à la fois pour observer forces, trajectoires, ondes ou énergie.'],
+    biologyProcess: ['Quá trình sinh học đang hoạt động. Hãy quan sát tế bào, phân tử sinh học hoặc cơ quan đáp ứng khi thay đổi điều kiện.', 'The biological process is active. Watch how cells, biomolecules, or organs respond as conditions change.', '生物过程正在进行。请观察细胞、生物分子或器官在条件变化时的响应。', '生命現象が進んでいます。条件を変えたときの細胞・生体分子・器官の反応を観察しましょう。', '생명 현상이 진행 중입니다. 조건 변화에 따른 세포, 생체분자, 기관의 반응을 살펴보세요.', 'Le processus biologique est actif. Observez la réponse des cellules, biomolécules ou organes selon les conditions.'],
+    physicsObserve: ['Chú ý các vectơ lực, vận tốc, mặt sóng và đường truyền tia sáng. Độ lớn và tốc độ đã được chuẩn hóa để dễ theo dõi.', 'Watch force vectors, velocity arrows, wavefronts, and rays. Scales and speeds are tuned for clear observation.', '注意受力矢量、速度箭头、波面与光线路径。比例和速度经过调整以便清晰观察。', '力のベクトル、速度矢印、波面、光線に注目しましょう。見やすくするため倍率と速度を調整しています。', '힘 벡터, 속도 화살표, 파면, 광선 경로에 주목하세요. 관찰하기 쉽도록 비율과 속도를 조정했습니다.', 'Observez vecteurs de force, vitesses, fronts d’onde et rayons. Échelles et vitesses sont ajustées pour plus de clarté.'],
+    biologyObserve: ['Chú ý cấu trúc phân tử, chiều mũi tên vận chuyển và phản ứng của tế bào. Kích thước vi mô được phóng đại trực quan.', 'Watch molecular shapes, transport arrows, and cellular responses. Microscopic scales are enlarged for clarity.', '注意分子结构、运输方向箭头与细胞响应。微观尺度已直观放大。', '分子構造、輸送方向の矢印、細胞の反応に注目しましょう。微視的なスケールを拡大して表示しています。', '분자 구조, 수송 화살표, 세포 반응에 주목하세요. 미시적 규모를 보기 쉽게 확대했습니다.', 'Observez formes moléculaires, flèches de transport et réponses cellulaires. Les échelles microscopiques sont agrandies.'],
+    physicsCaption: ['Mô hình giáo dục chuẩn THCS - THPT; tỷ lệ và tốc độ được tối ưu để quan sát định luật.', 'Secondary-school physics model; scales and speeds are tuned to highlight physical laws.', '中学物理教学模型，比例与速度经过优化以直观展现物理规律。', '中学・高校向けの物理モデルです。法則が見やすいよう縮尺と速度を調整しています。', '중·고등학교 물리 학습 모델로 법칙이 잘 보이도록 축척과 속도를 조정했습니다.', 'Modèle éducatif collège-lycée ; échelles et vitesses mettent les lois physiques en évidence.'],
+    biologyCaption: ['Mô hình sinh học THCS - THPT; cấu trúc vi mô và phân tử được phóng đại để dễ quan sát.', 'Secondary-school biology model; microscopic and molecular structures are enlarged for clarity.', '中学生物教学模型，微观与分子结构已放大以便清晰观察。', '中学・高校向けの生物モデルです。微細構造や分子を拡大して観察しやすくしています。', '중·고등학교 생물 학습 모델로 미세 구조와 분자를 보기 쉽게 확대했습니다.', 'Modèle éducatif de biologie ; structures microscopiques et moléculaires sont agrandies.'],
     simulationKicker: ['Mô phỏng khoa học tương tác', 'Interactive science simulation', '交互式科学模拟', 'インタラクティブ科学シミュレーション', '상호작용 과학 시뮬레이션', 'Simulation scientifique interactive'],
     'Mô phỏng 2.5D chuyên biệt': ['Mô phỏng khoa học tương tác', 'Interactive science simulation', '交互式科学模拟', 'インタラクティブ科学シミュレーション', '상호작용 과학 시뮬레이션', 'Simulation scientifique interactive'],
     '15 bài mô phỏng 2.5D': ['15 bài mô phỏng tương tác', '15 interactive simulations', '15 个交互式模拟', '15個のインタラクティブシミュレーション', '15개 인터랙티브 시뮬레이션', '15 simulations interactives'],

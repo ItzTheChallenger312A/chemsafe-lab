@@ -228,9 +228,21 @@
           <span class="observe-wp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m6-6-6 6-6-6"/></svg></span>
           <span class="observe-wp-label">Tới Buồng Hạt nhân</span>
         </button>
-        <button class="observe-wp observe-wp-earth" type="button" data-observe-room="earth" title="Tới phòng Trái Đất" aria-label="Tới phòng Trái Đất">
+        <button class="observe-wp observe-wp-earth" type="button" data-observe-room="earth" title="Tới Phòng mô phỏng" aria-label="Tới Phòng mô phỏng">
           <span class="observe-wp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
-          <span class="observe-wp-label">Tới phòng Trái Đất</span>
+          <span class="observe-wp-label">Tới Phòng mô phỏng</span>
+        </button>
+      </div>
+      <div class="observe-holo-bar" id="observeHoloBar" hidden role="region" aria-label="Chọn mô hình Hologram trong Phòng mô phỏng">
+        <span class="observe-holo-kicker">Hologram Phòng mô phỏng</span>
+        <div class="observe-holo-pills" role="group" aria-label="Chế độ Hologram">
+          <button type="button" class="observe-holo-btn" data-holo-switch="earth" aria-pressed="true">Trái Đất</button>
+          <button type="button" class="observe-holo-btn" data-holo-switch="physics" aria-pressed="false">Vật lý</button>
+          <button type="button" class="observe-holo-btn" data-holo-switch="biology" aria-pressed="false">Sinh học</button>
+        </div>
+        <button type="button" class="observe-holo-open" id="observeOpenSimBtn">
+          <span>Mở bài học</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
         </button>
       </div>
       <div class="subject-grid">
@@ -293,26 +305,88 @@
           <span class="subject-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span>
           <span class="subject-progress-bar" aria-hidden="true"><i data-subject-progress-bar="nuclear"></i></span>
         </button>
-        <button class="subject-card subject-earth" type="button" data-subject="earth" title="Mở mô phỏng Trái Đất" aria-label="Mở mô phỏng Trái Đất">
+        <button class="subject-card subject-earth subject-simulation" type="button" data-subject="simulation" title="Vào Phòng mô phỏng" aria-label="Vào Phòng mô phỏng">
           <div class="subject-card-top">
             <span class="subject-icon" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path class="subject-mark-base" fill-rule="evenodd" d="M 128 24 A 104 104 0 1 1 127.9 24 Z M 128 50 A 78 78 0 1 0 128.1 50 Z"/><path class="subject-mark-accent" d="M 101.17 185 L 106.47 179.7 Q 110 176.17 110 170.17 L 110 156 Q 110 150 105.76 145.76 L 100.24 140.24 Q 96 136 96 130.4 L 96 127.6 Q 96 122 100.24 117.76 L 109.76 108.24 Q 114 104 114 98 L 114 89.83 Q 114 83.83 109.76 79.59 L 101.17 71 A 63 63 0 0 0 101.17 185 Z M 154.83 71 A 63 63 0 0 1 169 175.83 L 152.24 159.07 Q 148 154.83 148 148.83 L 148 128 Q 148 122 143.76 117.76 L 138.24 112.24 Q 134 108 134 102 L 134 97.83 Q 134 91.83 138.24 87.59 L 154.83 71 Z"/></svg></span>
             <div class="subject-badges">
-              <span class="subject-progress-pill" data-subject-progress="earth"></span>
+              <span class="subject-progress-pill" data-subject-progress="simulation"></span>
               <span class="subject-index">04</span>
             </div>
           </div>
           <div class="subject-copy">
-            <span class="subject-name">Trái Đất</span>
-            <span class="subject-desc">Cấu trúc địa tầng, kiến tạo mảng, khí quyển và đại dương.</span>
+            <span class="subject-name">Phòng mô phỏng</span>
+            <span class="subject-desc">Trái Đất, Vật lý &amp; Sinh học — chọn chuyên đề sau khi vào phòng.</span>
             <div class="subject-meta-row">
-              <span class="subject-meta-tag">15 mô phỏng</span>
-              <span class="subject-level-tag">Cơ bản - Nâng cao</span>
+              <span class="subject-meta-tag">45 mô phỏng</span>
+              <span class="subject-level-tag">THCS - THPT</span>
             </div>
           </div>
           <span class="subject-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span>
-          <span class="subject-progress-bar" aria-hidden="true"><i data-subject-progress-bar="earth"></i></span>
+          <span class="subject-progress-bar" aria-hidden="true"><i data-subject-progress-bar="simulation"></i></span>
         </button>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="subject-screen sim-room-page" id="simulationRoomScreen" aria-labelledby="simRoomTitle" hidden>
+  <div class="sim-room-shell">
+    <div class="sim-room-topbar">
+      <button class="btn ghost sm subject-back" type="button" data-sim-room-back>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+        Về trang chủ
+      </button>
+      <div class="sim-room-heading">
+        <span class="page-chip"><i></i>Phòng mô phỏng</span>
+        <h2 id="simRoomTitle">Chọn chuyên đề trong Phòng mô phỏng</h2>
+        <p>Di chuột hoặc chạm để đổi mô hình Hologram 3D trên bệ chiếu, rồi chọn lĩnh vực để bắt đầu học.</p>
+      </div>
+    </div>
+
+    <div class="sim-room-stage-spacer" aria-hidden="true"></div>
+
+    <div class="sim-room-dock" role="list" aria-label="Các môn học trong Phòng mô phỏng">
+      <article class="sim-domain-card sim-domain-earth is-active-holo" data-sim-domain="earth" role="listitem">
+        <div class="sim-domain-top">
+          <span class="sim-domain-tag">Trái Đất · Địa lý tự nhiên</span>
+          <span class="subject-progress-pill" data-subject-progress="earth"></span>
+        </div>
+        <h3>Trái Đất</h3>
+        <p>Cấu trúc địa tầng, kiến tạo mảng, khí quyển, đại dương và từ trường hành tinh.</p>
+        <div class="sim-domain-actions">
+          <button type="button" class="sim-holo-btn" data-sim-preview="earth">Chiếu Hologram</button>
+          <span class="sim-domain-open">15 bài mô phỏng →</span>
+        </div>
+        <span class="subject-progress-bar" aria-hidden="true"><i data-subject-progress-bar="earth"></i></span>
+      </article>
+
+      <article class="sim-domain-card sim-domain-physics" data-sim-domain="physics" role="listitem">
+        <div class="sim-domain-top">
+          <span class="sim-domain-tag">Vật lý · KHTN THCS &amp; THPT</span>
+          <span class="subject-progress-pill" data-subject-progress="physics"></span>
+        </div>
+        <h3>Vật lý</h3>
+        <p>Cơ học, dao động sóng, quang học khúc xạ, điện từ Faraday và lượng tử ánh sáng.</p>
+        <div class="sim-domain-actions">
+          <button type="button" class="sim-holo-btn" data-sim-preview="physics">Chiếu Hologram</button>
+          <span class="sim-domain-open">15 bài mô phỏng →</span>
+        </div>
+        <span class="subject-progress-bar" aria-hidden="true"><i data-subject-progress-bar="physics"></i></span>
+      </article>
+
+      <article class="sim-domain-card sim-domain-biology" data-sim-domain="biology" role="listitem">
+        <div class="sim-domain-top">
+          <span class="sim-domain-tag">Sinh học · SGK THCS &amp; THPT</span>
+          <span class="subject-progress-pill" data-subject-progress="biology"></span>
+        </div>
+        <h3>Sinh học</h3>
+        <p>Tế bào, quang hợp, hô hấp, nguyên phân - giảm phân, DNA, RNA, Operon Lac và di truyền.</p>
+        <div class="sim-domain-actions">
+          <button type="button" class="sim-holo-btn" data-sim-preview="biology">Chiếu Hologram</button>
+          <span class="sim-domain-open">15 bài mô phỏng →</span>
+        </div>
+        <span class="subject-progress-bar" aria-hidden="true"><i data-subject-progress-bar="biology"></i></span>
+      </article>
     </div>
   </div>
 </section>
@@ -855,6 +929,268 @@
   </section>
 </div>
 <!-- EARTH_DETAILS:END -->
+    </div>
+  </article>
+</section>
+
+<section class="subject-screen subject-page physics-page" id="physicsScreen" data-subject-page="physics" aria-labelledby="physicsPageTitle" hidden>
+  <div class="stem-shell stem-page-header">
+    <div class="stem-topline">
+      <button class="btn ghost sm subject-back" type="button" data-subject-back>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+        Chọn bài khác
+      </button>
+      <span class="page-chip"><i></i>Phòng thí nghiệm Vật lý</span>
+    </div>
+    <div class="stem-heading">
+      <div class="preview-icon physics-page-icon" aria-hidden="true"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round"><ellipse cx="128" cy="128" rx="88" ry="34" transform="rotate(30 128 128)"/><ellipse cx="128" cy="128" rx="88" ry="34" transform="rotate(-30 128 128)"/><ellipse cx="128" cy="128" rx="88" ry="34" transform="rotate(90 128 128)"/><circle cx="128" cy="128" r="18" fill="currentColor"/></svg></div>
+      <div>
+        <span class="section-kicker">Mô phỏng khoa học tương tác</span>
+        <h2 id="physicsPageTitle">Vật lý</h2>
+        <p>Thực hành cơ học, dao động sóng, quang học, điện từ và lượng tử chuẩn THCS - THPT.</p>
+      </div>
+      <span class="page-index" aria-hidden="true">05</span>
+    </div>
+  </div>
+  <article class="stem-panel is-active" id="stemPanelPhysics" data-panel="physics">
+    <div class="workspace-workflow" data-workspace-workflow="physics">
+      <ol class="workflow-steps" aria-label="Quy trình học tập khoa học">
+        <li data-wf-step="intro" class="is-active"><span>01</span><b>Giới thiệu</b></li>
+        <li data-wf-step="predict"><span>02</span><b>Dự đoán</b></li>
+        <li data-wf-step="experiment"><span>03</span><b>Thí nghiệm</b></li>
+        <li data-wf-step="observe"><span>04</span><b>Quan sát</b></li>
+        <li data-wf-step="explain"><span>05</span><b>Giải thích</b></li>
+        <li data-wf-step="check"><span>06</span><b>Kiểm tra</b></li>
+      </ol>
+      <div class="prediction-bar" data-prediction-bar="physics">
+        <span class="prediction-prompt">Dự đoán trước khi chạy: Khi tăng thông số chính, đại lượng kết quả sẽ thay đổi thế nào?</span>
+        <div class="prediction-choices" role="group" aria-label="Chọn dự đoán">
+          <button type="button" class="prediction-chip" data-predict-choice="up">Tăng lên</button>
+          <button type="button" class="prediction-chip" data-predict-choice="down">Giảm xuống</button>
+          <button type="button" class="prediction-chip" data-predict-choice="steady">Ổn định</button>
+        </div>
+        <span class="prediction-feedback" data-prediction-feedback hidden></span>
+      </div>
+    </div>
+    <div class="stem-workspace">
+      <div class="stem-visual-column">
+      <div class="stem-visual physics-stage subject-canvas-stage" aria-label="Mô phỏng Vật lý tương tác">
+        <div class="stem-visual-head">
+          <span class="stem-badge">Vật lý · 2.5D</span>
+          <span class="stem-live"><i></i><span id="physicsLive">Sẵn sàng</span></span>
+        </div>
+        <canvas id="physicsCanvas" class="subject-canvas" role="img" aria-label="Mô phỏng Vật lý tương tác"></canvas>
+        <div class="subject-view-tools" data-subject-tools>
+          <div class="subject-speed-switch" role="group" aria-label="Tốc độ mô phỏng">
+            <button type="button" data-subject-speed="0.25" aria-pressed="false">0.25×</button>
+            <button type="button" data-subject-speed="0.5" aria-pressed="false">0.5×</button>
+            <button type="button" data-subject-speed="1" aria-pressed="true">1×</button>
+            <button type="button" data-subject-speed="2" aria-pressed="false">2×</button>
+          </div>
+          <button class="subject-tool-btn" type="button" data-subject-action="labels" aria-pressed="true" title="Chú thích">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12h5"/></svg><span>Chú thích</span>
+          </button>
+          <button class="subject-tool-btn" type="button" data-subject-action="reset-view" title="Đặt lại góc nhìn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Góc nhìn</span>
+          </button>
+          <button class="subject-tool-btn" type="button" data-subject-action="cutaway" aria-pressed="false" title="Mặt cắt X-ray" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><span>X-ray</span>
+          </button>
+          <button class="subject-tool-btn" type="button" data-subject-action="focus" aria-pressed="false" title="Chế độ tập trung">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg><span>Tập trung</span>
+          </button>
+        </div>
+        <span class="subject-3d-status" data-subject-render-status data-state="2d">2.5D</span>
+        <svg class="subject-vector-labels" data-subject-labels viewBox="0 0 800 500" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="stem-visual-caption" id="physicsCaption">Mô hình giáo dục chuẩn THCS - THPT; tỷ lệ và tốc độ được tối ưu để quan sát định luật.</div>
+      </div>
+      <div class="subject-narration" id="physicsNarration">
+        <span class="subject-narration-kicker"><i></i><span id="physicsNarrationStage">Hướng dẫn học tập</span></span>
+        <p id="physicsNarrationText" aria-live="polite">Nhấn Bắt đầu để quan sát từng giai đoạn của mô phỏng.</p>
+        <small id="physicsNarrationHint">Hướng dẫn quan sát</small>
+        <small id="physicsNarrationMetrics">Chỉ số hiện tại</small>
+      </div>
+      </div>
+      <aside class="stem-controls subject-controls">
+        <div class="stem-control-group lesson-group">
+          <div class="lesson-heading"><h3 id="physicsLessonTitle">Rơi tự do và va chạm nảy</h3></div>
+          <p class="stem-mode-note" id="physicsLessonSummary">Khảo sát chuyển động rơi dưới trọng lực và độ cao nảy lại theo hệ số đàn hồi.</p>
+        </div>
+        <div class="stem-control-group">
+          <span class="stem-label">Thông số tương tác</span>
+          <div class="parameter-list" id="physicsParams"></div>
+        </div>
+        <div class="stem-metrics" id="physicsMetrics"></div>
+        <div class="stem-progress" aria-hidden="true"><i id="physicsProgress"></i></div>
+        <div class="stem-actions subject-actions">
+          <button class="btn primary" id="physicsStartBtn" type="button">Bắt đầu</button>
+          <button class="btn ghost" id="physicsPauseBtn" type="button" disabled>Tạm dừng</button>
+          <button class="btn ghost" id="physicsResetBtn" type="button">Làm lại</button>
+        </div>
+      </aside>
+    </div>
+    <div class="stem-notes">
+      <div class="stem-note">
+        <span class="stem-note-kicker">Giải thích khoa học</span>
+        <h3 id="physicsExplainTitle">Rơi tự do và va chạm nảy</h3>
+        <p id="physicsExplanation"></p>
+      </div>
+      <div class="stem-note">
+        <span class="stem-note-kicker">Mô hình giáo dục</span>
+        <h3>Quan sát, điều chỉnh và so sánh</h3>
+        <p>Thay đổi từng thông số để kiểm chứng trực tiếp các định luật Vật lý THCS - THPT.</p>
+      </div>
+      <div class="stem-note subject-detail" id="physicsDetail">
+        <div class="subject-detail-head">
+          <div><span class="stem-note-kicker">Giải thích khoa học đầy đủ</span><h3 id="physicsDetailTitle">Rơi tự do và va chạm nảy</h3></div>
+          <span class="subject-detail-mode">2.5D · Khái niệm</span>
+        </div>
+        <div class="subject-detail-grid">
+          <section class="subject-detail-section"><h4>Nguyên lý và quá trình</h4><p id="physicsDetailText"></p></section>
+          <section class="subject-detail-section"><h4>Thông số đang thử nghiệm</h4><p id="physicsDetailParams"></p><div class="subject-live-values" id="physicsDetailParamValues"></div></section>
+          <section class="subject-detail-section"><h4>Cách đọc các chỉ số</h4><p id="physicsDetailMetrics"></p><div class="subject-live-values" id="physicsDetailMetricValues"></div></section>
+          <section class="subject-detail-section"><h4>Phạm vi mô hình</h4><p id="physicsDetailScope"></p></section>
+        </div>
+        <p class="subject-detail-tip" id="physicsDetailTip"></p>
+        <section class="earth-quiz-panel" data-stem-quiz-panel="physics" hidden>
+          <div class="earth-section-head">
+            <div><span class="stem-note-kicker" data-stem-quiz-kicker>Thử thách nhanh</span><h4 data-stem-quiz-title>Câu hỏi kiểm tra kiến thức</h4></div>
+            <div class="earth-quiz-score"><span data-stem-quiz-score>0/2</span><button type="button" data-stem-quiz-reset="physics">Làm lại</button></div>
+          </div>
+          <div class="earth-quiz" data-stem-quiz-list></div>
+        </section>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="subject-screen subject-page biology-page" id="biologyScreen" data-subject-page="biology" aria-labelledby="biologyPageTitle" hidden>
+  <div class="stem-shell stem-page-header">
+    <div class="stem-topline">
+      <button class="btn ghost sm subject-back" type="button" data-subject-back>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+        Chọn bài khác
+      </button>
+      <span class="page-chip"><i></i>Phòng thí nghiệm Sinh học</span>
+    </div>
+    <div class="stem-heading">
+      <div class="preview-icon biology-page-icon" aria-hidden="true"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round"><path d="M72 34c0 54 112 54 112 94s-112 40-112 94"/><path d="M184 34c0 54-112 54-112 94s112 40 112 94"/><path d="M88 64h80M96 96h64M96 160h64M88 192h80"/></svg></div>
+      <div>
+        <span class="section-kicker">Mô phỏng khoa học tương tác</span>
+        <h2 id="biologyPageTitle">Sinh học</h2>
+        <p>Khám phá tế bào, chuyển hóa năng lượng, phân bào, DNA - RNA - protein và tiến hóa chuẩn THCS - THPT.</p>
+      </div>
+      <span class="page-index" aria-hidden="true">06</span>
+    </div>
+  </div>
+  <article class="stem-panel is-active" id="stemPanelBiology" data-panel="biology">
+    <div class="workspace-workflow" data-workspace-workflow="biology">
+      <ol class="workflow-steps" aria-label="Quy trình học tập khoa học">
+        <li data-wf-step="intro" class="is-active"><span>01</span><b>Giới thiệu</b></li>
+        <li data-wf-step="predict"><span>02</span><b>Dự đoán</b></li>
+        <li data-wf-step="experiment"><span>03</span><b>Thí nghiệm</b></li>
+        <li data-wf-step="observe"><span>04</span><b>Quan sát</b></li>
+        <li data-wf-step="explain"><span>05</span><b>Giải thích</b></li>
+        <li data-wf-step="check"><span>06</span><b>Kiểm tra</b></li>
+      </ol>
+      <div class="prediction-bar" data-prediction-bar="biology">
+        <span class="prediction-prompt">Dự đoán trước khi chạy: Khi tăng thông số chính, đại lượng kết quả sẽ thay đổi thế nào?</span>
+        <div class="prediction-choices" role="group" aria-label="Chọn dự đoán">
+          <button type="button" class="prediction-chip" data-predict-choice="up">Tăng lên</button>
+          <button type="button" class="prediction-chip" data-predict-choice="down">Giảm xuống</button>
+          <button type="button" class="prediction-chip" data-predict-choice="steady">Ổn định</button>
+        </div>
+        <span class="prediction-feedback" data-prediction-feedback hidden></span>
+      </div>
+    </div>
+    <div class="stem-workspace">
+      <div class="stem-visual-column">
+      <div class="stem-visual biology-stage subject-canvas-stage" aria-label="Mô phỏng Sinh học tương tác">
+        <div class="stem-visual-head">
+          <span class="stem-badge">Sinh học · 2.5D</span>
+          <span class="stem-live"><i></i><span id="biologyLive">Sẵn sàng</span></span>
+        </div>
+        <canvas id="biologyCanvas" class="subject-canvas" role="img" aria-label="Mô phỏng Sinh học tương tác"></canvas>
+        <div class="subject-view-tools" data-subject-tools>
+          <div class="subject-speed-switch" role="group" aria-label="Tốc độ mô phỏng">
+            <button type="button" data-subject-speed="0.25" aria-pressed="false">0.25×</button>
+            <button type="button" data-subject-speed="0.5" aria-pressed="false">0.5×</button>
+            <button type="button" data-subject-speed="1" aria-pressed="true">1×</button>
+            <button type="button" data-subject-speed="2" aria-pressed="false">2×</button>
+          </div>
+          <button class="subject-tool-btn" type="button" data-subject-action="labels" aria-pressed="true" title="Chú thích">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12h5"/></svg><span>Chú thích</span>
+          </button>
+          <button class="subject-tool-btn" type="button" data-subject-action="reset-view" title="Đặt lại góc nhìn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Góc nhìn</span>
+          </button>
+          <button class="subject-tool-btn" type="button" data-subject-action="cutaway" aria-pressed="false" title="Mặt cắt X-ray" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><span>X-ray</span>
+          </button>
+          <button class="subject-tool-btn" type="button" data-subject-action="focus" aria-pressed="false" title="Chế độ tập trung">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg><span>Tập trung</span>
+          </button>
+        </div>
+        <span class="subject-3d-status" data-subject-render-status data-state="2d">2.5D</span>
+        <svg class="subject-vector-labels" data-subject-labels viewBox="0 0 800 500" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="stem-visual-caption" id="biologyCaption">Mô hình sinh học THCS - THPT; cấu trúc vi mô và phân tử được phóng đại để dễ quan sát.</div>
+      </div>
+      <div class="subject-narration" id="biologyNarration">
+        <span class="subject-narration-kicker"><i></i><span id="biologyNarrationStage">Hướng dẫn học tập</span></span>
+        <p id="biologyNarrationText" aria-live="polite">Nhấn Bắt đầu để quan sát từng giai đoạn của mô phỏng.</p>
+        <small id="biologyNarrationHint">Hướng dẫn quan sát</small>
+        <small id="biologyNarrationMetrics">Chỉ số hiện tại</small>
+      </div>
+      </div>
+      <aside class="stem-controls subject-controls">
+        <div class="stem-control-group lesson-group">
+          <div class="lesson-heading"><h3 id="biologyLessonTitle">Cấu trúc tế bào nhân thực</h3></div>
+          <p class="stem-mode-note" id="biologyLessonSummary">Quan sát nhân tế bào, ti thể, lưới nội chất, bộ máy Golgi và màng sinh chất trong không gian 3D.</p>
+        </div>
+        <div class="stem-control-group">
+          <span class="stem-label">Thông số tương tác</span>
+          <div class="parameter-list" id="biologyParams"></div>
+        </div>
+        <div class="stem-metrics" id="biologyMetrics"></div>
+        <div class="stem-progress" aria-hidden="true"><i id="biologyProgress"></i></div>
+        <div class="stem-actions subject-actions">
+          <button class="btn primary" id="biologyStartBtn" type="button">Bắt đầu</button>
+          <button class="btn ghost" id="biologyPauseBtn" type="button" disabled>Tạm dừng</button>
+          <button class="btn ghost" id="biologyResetBtn" type="button">Làm lại</button>
+        </div>
+      </aside>
+    </div>
+    <div class="stem-notes">
+      <div class="stem-note">
+        <span class="stem-note-kicker">Giải thích khoa học</span>
+        <h3 id="biologyExplainTitle">Cấu trúc tế bào nhân thực</h3>
+        <p id="biologyExplanation"></p>
+      </div>
+      <div class="stem-note">
+        <span class="stem-note-kicker">Mô hình giáo dục</span>
+        <h3>Quan sát, điều chỉnh và so sánh</h3>
+        <p>Thay đổi điều kiện môi trường để quan sát phản ứng của tế bào, enzyme và vật chất di truyền.</p>
+      </div>
+      <div class="stem-note subject-detail" id="biologyDetail">
+        <div class="subject-detail-head">
+          <div><span class="stem-note-kicker">Giải thích khoa học đầy đủ</span><h3 id="biologyDetailTitle">Cấu trúc tế bào nhân thực</h3></div>
+          <span class="subject-detail-mode">2.5D · Khái niệm</span>
+        </div>
+        <div class="subject-detail-grid">
+          <section class="subject-detail-section"><h4>Nguyên lý và quá trình</h4><p id="biologyDetailText"></p></section>
+          <section class="subject-detail-section"><h4>Thông số đang thử nghiệm</h4><p id="biologyDetailParams"></p><div class="subject-live-values" id="biologyDetailParamValues"></div></section>
+          <section class="subject-detail-section"><h4>Cách đọc các chỉ số</h4><p id="biologyDetailMetrics"></p><div class="subject-live-values" id="biologyDetailMetricValues"></div></section>
+          <section class="subject-detail-section"><h4>Phạm vi mô hình</h4><p id="biologyDetailScope"></p></section>
+        </div>
+        <p class="subject-detail-tip" id="biologyDetailTip"></p>
+        <section class="earth-quiz-panel" data-stem-quiz-panel="biology" hidden>
+          <div class="earth-section-head">
+            <div><span class="stem-note-kicker" data-stem-quiz-kicker>Thử thách nhanh</span><h4 data-stem-quiz-title>Câu hỏi kiểm tra kiến thức</h4></div>
+            <div class="earth-quiz-score"><span data-stem-quiz-score>0/1</span><button type="button" data-stem-quiz-reset="biology">Làm lại</button></div>
+          </div>
+          <div class="earth-quiz" data-stem-quiz-list></div>
+        </section>
+      </div>
     </div>
   </article>
 </section>
@@ -1660,6 +1996,8 @@
 <script defer src="js/chemistry/data.js"></script>
 <script defer src="js/chemistry/reactions.js"></script>
 <script defer src="js/core/sound-settings.js"></script>
+<script defer src="js/stem/physics-lessons.js"></script>
+<script defer src="js/stem/biology-lessons.js"></script>
 <script defer src="js/stem/lessons-data.js"></script>
 <script defer src="js/stem/canvas-2d.js"></script>
 <script defer src="js/stem/quiz-engine.js"></script>

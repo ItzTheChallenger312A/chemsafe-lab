@@ -8,8 +8,11 @@
     els.subjectScreens = {
       astronomy: $('#astronomyScreen'),
       nuclear: $('#nuclearScreen'),
-      earth: $('#earthScreen')
+      earth: $('#earthScreen'),
+      physics: $('#physicsScreen'),
+      biology: $('#biologyScreen')
     };
+    els.simulationRoomScreen = $('#simulationRoomScreen');
     els.lessonSelectScreen = $('#lessonSelectScreen');
     els.lessonSelectSubject = $('#lessonSelectSubject');
     els.lessonSelectTitle = $('#lessonSelectTitle');
@@ -171,8 +174,20 @@
     chemistry: 'Tới phòng Hóa học',
     astronomy: 'Tới Đài thiên văn',
     nuclear: 'Tới Buồng Hạt nhân',
-    earth: 'Tới phòng Trái Đất'
+    earth: 'Tới Phòng mô phỏng'
   };
+
+  function syncHoloSwitchUI(){
+    const mode = window.OmniLabBackdrop?.getHologramMode?.() || 'earth';
+    document.querySelectorAll('[data-holo-switch]').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.holoSwitch === mode));
+    });
+    document.querySelectorAll('[data-sim-domain]').forEach(card => {
+      const active = card.dataset.simDomain === mode;
+      card.classList.toggle('is-active-holo', active);
+      card.setAttribute('aria-current', active ? 'true' : 'false');
+    });
+  }
 
   function syncObserveWaypoints(){
     const currentRoom = window.OmniLabBackdrop?.getCurrentRoom?.() || 'home';
@@ -191,6 +206,14 @@
       btn.title = text;
       btn.setAttribute('aria-label', text);
     });
+    const holoBar = document.getElementById('observeHoloBar');
+    if (holoBar) {
+      const observingSimRoom = document.body.classList.contains('home-observing')
+        && currentRoom === 'earth'
+        && !document.body.classList.contains('is-walking');
+      holoBar.hidden = !observingSimRoom;
+    }
+    syncHoloSwitchUI();
   }
 
   function leaveObserveMode(){
@@ -311,7 +334,12 @@
         else showHome();
       });
     });
-    document.querySelector('[data-lesson-picker-back]')?.addEventListener('click', showSubjectHub);
+    document.querySelector('[data-lesson-picker-back]')?.addEventListener('click', () => {
+      const subj = els.lessonSelectScreen?.dataset.subject;
+      if (['earth', 'physics', 'biology'].includes(subj)) openSimulationRoom(subj);
+      else showSubjectHub();
+    });
+    document.querySelector('[data-sim-room-back]')?.addEventListener('click', showSubjectHub);
     els.heroStartBtn.addEventListener('click', scrollToSubjects);
     document.getElementById('labBreadcrumb')?.addEventListener('click', event => {
       const btn = event.target.closest('[data-crumb-action]');
@@ -372,14 +400,63 @@
       });
     });
     window.addEventListener('omnilab:roomchange', syncObserveWaypoints);
+    window.addEventListener('omnilab:holochange', syncHoloSwitchUI);
+    document.getElementById('observeHoloBar')?.addEventListener('click', event => {
+      const sw = event.target.closest('[data-holo-switch]');
+      if (sw) {
+        window.OmniLabBackdrop?.setHologramMode?.(sw.dataset.holoSwitch);
+        syncHoloSwitchUI();
+        sound.click();
+        return;
+      }
+      if (event.target.closest('#observeOpenSimBtn')) {
+        const mode = window.OmniLabBackdrop?.getHologramMode?.() || 'earth';
+        document.body.classList.remove('home-observing');
+        syncObserveWaypoints();
+        openLessonPicker(mode);
+      }
+    });
+    els.simulationRoomScreen?.addEventListener('pointerover', event => {
+      const card = event.target.closest('[data-sim-domain]');
+      if (card) {
+        window.OmniLabBackdrop?.setHologramMode?.(card.dataset.simDomain);
+        syncHoloSwitchUI();
+      }
+    });
+    els.simulationRoomScreen?.addEventListener('focusin', event => {
+      const card = event.target.closest('[data-sim-domain]');
+      if (card) {
+        window.OmniLabBackdrop?.setHologramMode?.(card.dataset.simDomain);
+        syncHoloSwitchUI();
+      }
+    });
+    els.simulationRoomScreen?.addEventListener('click', event => {
+      const previewBtn = event.target.closest('[data-sim-preview]');
+      if (previewBtn) {
+        event.stopPropagation();
+        const domain = previewBtn.closest('[data-sim-domain]')?.dataset.simDomain;
+        if (domain) {
+          window.OmniLabBackdrop?.setHologramMode?.(domain);
+          syncHoloSwitchUI();
+          sound.click();
+        }
+        return;
+      }
+      const card = event.target.closest('[data-sim-domain]');
+      if (card) {
+        openLessonPicker(card.dataset.simDomain);
+      }
+    });
     els.brandHome.addEventListener('click', event => {
       event.preventDefault();
       showHome();
     });
     document.querySelectorAll('[data-subject]').forEach(button => {
       button.addEventListener('click', () => {
-        if (button.dataset.subject === 'chemistry') openChemistryLab();
-        else openLessonPicker(button.dataset.subject);
+        const subj = button.dataset.subject;
+        if (subj === 'chemistry') openChemistryLab();
+        else if (subj === 'simulation') openSimulationRoom();
+        else openLessonPicker(subj);
       });
     });
     els.lessonSelectGrid.addEventListener('click', event => {
@@ -557,6 +634,37 @@
     window.OmniLabProgress?.refreshUI();
   }
 
+  function openSimulationRoom(domain = null){
+    if (!els.simulationRoomScreen) return;
+    closeEmergency();
+    closeSettingsPopover();
+    stopAllSubjectSimulations();
+    stopAnimation();
+    clearScheduled();
+    applyScenario();
+    state.previewSubject = null;
+    document.body.classList.remove('in-lab');
+    document.body.classList.add('in-subject');
+    const activeDomain = ['earth', 'physics', 'biology'].includes(domain)
+      ? domain
+      : (window.OmniLabBackdrop?.getHologramMode?.() || 'earth');
+    window.OmniLabBackdrop?.setHologramMode?.(activeDomain);
+    syncHoloSwitchUI();
+    sound.click();
+    const enterSimRoom = () => {
+      revealScreen(els.simulationRoomScreen);
+      updatePageTitle();
+      window.OmniLabProgress?.refreshUI();
+      syncHoloSwitchUI();
+    };
+    window.OmniLabProgress?.refreshUI();
+    if (window.OmniLabBackdrop?.focusRoom) {
+      window.OmniLabBackdrop.focusRoom('earth', enterSimRoom);
+    } else {
+      enterSimRoom();
+    }
+  }
+
   init();
-Object.assign(window.OmniLab, { state, sound, CHEM, SUBJECT_LESSONS, selectSubject, openChemistryLab, showHome, showSubjectHub });
+Object.assign(window.OmniLab, { state, sound, CHEM, SUBJECT_LESSONS, selectSubject, openChemistryLab, openSimulationRoom, showHome, showSubjectHub });
 

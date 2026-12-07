@@ -543,6 +543,8 @@ function buildSubject3DScene(THREE, subject, lesson, sim){
   if (subject === 'nuclear' && ['u235-fission', 'dt-fusion-lawson'].includes(lesson.id)) return srBuildReactionScene(THREE, lesson);
   if (subject === 'earth' && lesson.id === 'earth-layers') return srBuildEarthLayersScene(THREE, lesson, sim);
   if (subject === 'earth') return buildEarthLesson3DScene(THREE, lesson, sim);
+  if (subject === 'physics') return buildPhysicsLesson3DScene(THREE, lesson, sim);
+  if (subject === 'biology') return buildBiologyLesson3DScene(THREE, lesson, sim);
   throw new Error('Unsupported 3D lesson');
 }
 

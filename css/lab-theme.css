@@ -815,6 +815,18 @@ body.home-exploring .subjects-section .subject-grid {
   background: linear-gradient(145deg, rgba(19, 56, 89, 0.82), rgba(14, 41, 66, 0.94));
   border-color: rgba(45, 212, 191, 0.34);
 }
+.physics-page .preview-icon {
+  --accent-hex: #60a5fa;
+  color: #60a5fa;
+  background: linear-gradient(145deg, rgba(19, 56, 89, 0.82), rgba(14, 41, 66, 0.94));
+  border-color: rgba(96, 165, 250, 0.38);
+}
+.biology-page .preview-icon {
+  --accent-hex: #34d399;
+  color: #34d399;
+  background: linear-gradient(145deg, rgba(19, 56, 89, 0.82), rgba(14, 41, 66, 0.94));
+  border-color: rgba(52, 211, 153, 0.38);
+}
 :is(body.home-exploring, body.display-focus-mode) .subjects-section .subject-copy {
   position: relative;
   z-index: 1;
@@ -1281,4 +1293,263 @@ body.reduce-motion *::before,
 body.reduce-motion *::after {
   animation-duration: 0.01ms !important;
   transition-duration: 0.01ms !important;
+}
+
+/* Simulation Room (#simulationRoomScreen) + Live Hologram Switcher */
+.sim-room-page {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  min-height: calc(100vh - 68px) !important;
+  padding: 16px clamp(16px, 3vw, 36px) 22px !important;
+  background: transparent !important;
+}
+.sim-room-page[hidden] {
+  display: none !important;
+}
+.sim-room-page::before {
+  display: none !important;
+}
+.sim-room-shell {
+  width: min(1140px, 100%);
+  margin: 0 auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+.sim-room-topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: rgba(11, 18, 28, 0.8);
+  border: 1px solid rgba(148, 197, 255, 0.18);
+  backdrop-filter: blur(8px);
+}
+.sim-room-heading {
+  flex: 1 1 320px;
+}
+.sim-room-heading h2 {
+  margin: 8px 0 4px;
+  font-size: clamp(19px, 2.2vw, 26px);
+  color: #f8fafc;
+}
+.sim-room-heading p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+.sim-room-stage-spacer {
+  flex: 1;
+  min-height: clamp(180px, 34vh, 340px);
+  pointer-events: none;
+}
+body.display-focus-mode .sim-room-stage-spacer {
+  flex: 0;
+  min-height: 8px;
+}
+.sim-room-dock {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.sim-domain-card {
+  --domain-rgb: 45, 212, 191;
+  --domain-hex: #2dd4bf;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px 18px;
+  border-radius: 12px;
+  background: rgba(11, 18, 28, 0.88);
+  border: 1px solid rgba(148, 197, 255, 0.2);
+  border-top: 3px solid var(--domain-hex);
+  box-shadow: 0 16px 34px -18px rgba(0, 0, 0, 0.82);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.sim-domain-physics {
+  --domain-rgb: 96, 165, 250;
+  --domain-hex: #60a5fa;
+}
+.sim-domain-biology {
+  --domain-rgb: 52, 211, 153;
+  --domain-hex: #34d399;
+}
+.sim-domain-card:hover,
+.sim-domain-card:focus-within,
+.sim-domain-card.is-active-holo {
+  transform: translateY(-2px);
+  background: rgba(17, 30, 48, 0.94);
+  border-color: rgba(var(--domain-rgb), 0.72);
+  box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.9), 0 0 24px -10px rgba(var(--domain-rgb), 0.35);
+}
+.sim-domain-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sim-domain-tag {
+  font: 650 10px/1.2 var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--domain-hex);
+}
+.sim-domain-card h3 {
+  margin: 0;
+  font-size: 16.5px;
+  color: #f8fafc;
+}
+.sim-domain-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.48;
+  color: #cbd5e1;
+  flex: 1;
+}
+.sim-domain-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+.sim-holo-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(var(--domain-rgb), 0.14);
+  border: 1px solid rgba(var(--domain-rgb), 0.42);
+  color: #e2e8f0;
+  font: 650 10.5px/1.2 var(--sans);
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.sim-domain-card.is-active-holo .sim-holo-btn,
+.sim-holo-btn:hover {
+  background: var(--domain-hex);
+  color: #06131e;
+}
+.sim-domain-open {
+  font: 650 11.5px/1.2 var(--sans);
+  color: var(--domain-hex);
+}
+.sim-domain-card .subject-progress-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(148, 163, 184, 0.14);
+}
+.sim-domain-card .subject-progress-bar i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--domain-hex);
+  transition: width 0.35s ease;
+}
+.sim-domain-card .subject-progress-pill {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font: 650 10px/1.2 var(--mono);
+  color: #f1f5f9;
+  background: rgba(var(--domain-rgb), 0.16);
+  border: 1px solid rgba(var(--domain-rgb), 0.38);
+}
+
+/* Observe Mode Hologram Bar (inside right-wing Simulation Room) */
+.observe-holo-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: calc(100vw - 32px);
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(11, 18, 28, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  box-shadow: 0 18px 38px -14px rgba(0, 0, 0, 0.8);
+}
+.observe-holo-bar[hidden] {
+  display: none !important;
+}
+.observe-holo-kicker {
+  font: 700 10px/1 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+  padding-left: 4px;
+}
+.observe-holo-pills {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.observe-holo-btn {
+  min-height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 197, 255, 0.22);
+  background: rgba(21, 42, 64, 0.65);
+  color: #cbd5e1;
+  font: 650 11.5px/1 var(--sans);
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.observe-holo-btn:hover {
+  color: #ffffff;
+  border-color: rgba(56, 189, 248, 0.55);
+}
+.observe-holo-btn[aria-pressed="true"] {
+  background: #20BCEB;
+  border-color: #38BDF8;
+  color: #06131E;
+}
+.observe-holo-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.48);
+  background: rgba(16, 185, 129, 0.2);
+  color: #a7f3d0;
+  font: 650 11.5px/1 var(--sans);
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.observe-holo-open:hover {
+  background: #34d399;
+  color: #052e23;
+}
+.observe-holo-open svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-width: 900px) {
+  .sim-room-dock {
+    grid-template-columns: 1fr;
+  }
+  .sim-room-stage-spacer {
+    min-height: 120px;
+  }
 }

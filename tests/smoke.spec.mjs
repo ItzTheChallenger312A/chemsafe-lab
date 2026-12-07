@@ -2,9 +2,11 @@ import { test, expect } from '@playwright/test';
 
 const LANGUAGES = ['vi', 'en', 'zh', 'ja', 'ko', 'fr'];
 const STEM_SUBJECTS = [
-  { id: 'astronomy', screenId: '#astronomyScreen' },
-  { id: 'nuclear', screenId: '#nuclearScreen' },
-  { id: 'earth', screenId: '#earthScreen' }
+  { id: 'astronomy', screenId: '#astronomyScreen', inSimRoom: false },
+  { id: 'nuclear', screenId: '#nuclearScreen', inSimRoom: false },
+  { id: 'earth', screenId: '#earthScreen', inSimRoom: true },
+  { id: 'physics', screenId: '#physicsScreen', inSimRoom: true },
+  { id: 'biology', screenId: '#biologyScreen', inSimRoom: true }
 ];
 
 function attachErrorListeners(page) {
@@ -105,7 +107,7 @@ test.describe('OmniLab STEM Smoke Suite', () => {
         return {
           astro: readBox('#subjectDirectory [data-subject="astronomy"]'),
           chem: readBox('#subjectDirectory [data-subject="chemistry"]'),
-          earth: readBox('#subjectDirectory [data-subject="earth"]'),
+          earth: readBox('#subjectDirectory [data-subject="simulation"]'),
           nuc: readBox('#subjectDirectory [data-subject="nuclear"]'),
           center: readBox('#subjectDirectory .section-heading'),
           observe: readBox('#observeModeBtn')
@@ -171,7 +173,14 @@ test.describe('OmniLab STEM Smoke Suite', () => {
 
       await page.goto('/');
       await page.locator('#heroStartBtn').click();
-      await page.locator(`#subjectDirectory [data-subject="${subject.id}"]`).click();
+      if (subject.inSimRoom) {
+        await page.locator('#subjectDirectory [data-subject="simulation"]').click();
+        await expect(page.locator('#simulationRoomScreen')).toBeVisible();
+        await page.locator(`#simulationRoomScreen [data-sim-preview="${subject.id}"]`).click();
+        await page.locator(`#simulationRoomScreen [data-sim-domain="${subject.id}"]`).click();
+      } else {
+        await page.locator(`#subjectDirectory [data-subject="${subject.id}"]`).click();
+      }
       await expect(page.locator('#lessonSelectScreen')).toBeVisible();
 
       const lessonButtons = page.locator('#lessonSelectGrid [data-lesson-choice]');
@@ -226,7 +235,7 @@ test.describe('OmniLab STEM Smoke Suite', () => {
     await expect(page.locator('#subjectDirectory')).toBeVisible();
 
     const focusGridBoxes = await page.evaluate(() => {
-      return ['#subjectDirectory [data-subject="chemistry"]', '#subjectDirectory [data-subject="astronomy"]', '#subjectDirectory [data-subject="nuclear"]', '#subjectDirectory [data-subject="earth"]']
+      return ['#subjectDirectory [data-subject="chemistry"]', '#subjectDirectory [data-subject="astronomy"]', '#subjectDirectory [data-subject="nuclear"]', '#subjectDirectory [data-subject="simulation"]']
         .map(sel => {
           const r = document.querySelector(sel).getBoundingClientRect();
           return { top: Math.round(r.top), left: Math.round(r.left) };
@@ -324,6 +333,18 @@ test.describe('OmniLab STEM Smoke Suite', () => {
     await returnBtn.click();
     await expect(page.locator('#observeWaypoints')).toHaveAttribute('data-room', 'home');
     await expect(page.locator('.observe-wp:visible')).toHaveCount(4);
+
+    // Enter Simulation Room via Observe arrow -> switch 3D Hologram across Earth, Physics, Biology
+    await page.locator('.observe-wp-earth').click();
+    await expect(page.locator('#observeWaypoints')).toHaveAttribute('data-room', 'earth');
+    await expect(page.locator('#observeHoloBar')).toBeVisible();
+    await page.locator('#observeHoloBar [data-holo-switch="physics"]').click();
+    expect(await page.evaluate(() => window.OmniLabBackdrop?.getHologramMode?.())).toBe('physics');
+    await page.locator('#observeHoloBar [data-holo-switch="biology"]').click();
+    expect(await page.evaluate(() => window.OmniLabBackdrop?.getHologramMode?.())).toBe('biology');
+    await page.locator('.observe-wp-earth.is-return').click();
+    await expect(page.locator('#observeWaypoints')).toHaveAttribute('data-room', 'home');
+
     await page.locator('#exitObserveBtn').click();
     await expect(page.locator('#observeWaypoints')).toBeHidden();
 
@@ -364,9 +385,11 @@ test.describe('OmniLab STEM Smoke Suite', () => {
     await card.locator('[data-component-overview]').click();
     await expect(card).toBeHidden();
 
-    // Switch to Earth -> earth-layers lesson and test mode/cut/layer interactions
+    // Switch to Simulation Room -> Earth -> earth-layers lesson and test mode/cut/layer interactions
     await page.locator('#labBreadcrumb [data-crumb-action="hub"]').click();
-    await page.locator('#subjectDirectory [data-subject="earth"]').click();
+    await page.locator('#subjectDirectory [data-subject="simulation"]').click();
+    await expect(page.locator('#simulationRoomScreen')).toBeVisible();
+    await page.locator('#simulationRoomScreen [data-sim-domain="earth"]').click();
     await page.locator('#lessonSelectGrid [data-lesson-choice]').first().click();
     await expect(page.locator('#earthScreen')).toBeVisible();
 

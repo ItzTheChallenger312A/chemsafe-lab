@@ -1451,7 +1451,40 @@
     "Tới Đài thiên văn": ["Tới Đài thiên văn", "Go to Observatory", "前往天文台", "天文台へ", "천문대로 이동", "Aller à l’observatoire"],
     "Tới Buồng Hạt nhân": ["Tới Buồng Hạt nhân", "Go to Nuclear Bay", "前往核反应室", "原子力実験室へ", "원자력실로 이동", "Aller au réacteur nucléaire"],
     "Tới phòng Trái Đất": ["Tới phòng Trái Đất", "Go to Earth Lab", "前往地球科学室", "地球科学室へ", "지구과학실로 이동", "Aller au labo Terre"],
-    "Về sảnh trung tâm": ["Về sảnh trung tâm", "Return to Main Hall", "返回大厅", "中央ホールへ戻る", "중앙 홀로 돌아가기", "Retour au hall central"],
+    "Tới Phòng mô phỏng": ["Tới Phòng mô phỏng", "Go to Simulation Room", "前往模拟实验室", "シミュレーション室へ", "시뮬레이션실로 이동", "Aller à la salle de simulation"],
+    "Phòng mô phỏng": ["Phòng mô phỏng", "Simulation Room", "模拟实验室", "シミュレーション室", "시뮬레이션실", "Salle de simulation"],
+    "Vào Phòng mô phỏng": ["Vào Phòng mô phỏng", "Enter Simulation Room", "进入模拟实验室", "シミュレーション室に入る", "시뮬레이션실 입장", "Entrer dans la salle de simulation"],
+    "Trái Đất, Vật lý & Sinh học — chọn chuyên đề sau khi vào phòng.": ["Trái Đất, Vật lý & Sinh học — chọn chuyên đề sau khi vào phòng.", "Earth, Physics & Biology — pick your domain inside the room.", "地球科学、物理与生物——进入实验室后选择专题。", "地球・物理・生物 — 入室後に分野を選択できます。", "지구과학·물리·생물 — 입장 후 주제를 선택하세요.", "Terre, Physique et Biologie — choisissez votre thème à l’intérieur."],
+    "45 mô phỏng": ["45 mô phỏng", "45 simulations", "45 个模拟", "45個のシミュレーション", "시뮬레이션 45개", "45 simulations"],
+    "THCS - THPT": ["THCS - THPT", "Grades 6–12", "中学 6–12 年级", "中学・高校", "중·고등 과정", "Collège – Lycée"],
+    "Chọn chuyên đề trong Phòng mô phỏng": ["Chọn chuyên đề trong Phòng mô phỏng", "Choose a domain inside the Simulation Room", "在模拟实验室中选择专题", "シミュレーション室の分野を選択", "시뮬레이션실 주제 선택", "Choisir un domaine dans la salle de simulation"],
+    "Di chuột hoặc chạm để đổi mô hình Hologram 3D trên bệ chiếu, rồi chọn lĩnh vực để bắt đầu học.": ["Di chuột hoặc chạm để đổi mô hình Hologram 3D trên bệ chiếu, rồi chọn lĩnh vực để bắt đầu học.", "Hover or tap to switch the live 3D Hologram on the pedestal, then open a subject to explore.", "悬停或点击即可切换发射台上的 3D 全息模型，随后选择学科开始学习。", "ホバーまたはタップで台座の3Dホログラムを切り替え、分野を選んで学習を始めましょう。", "마우스를 올리거나 탭해 3D 홀로그램을 바꾸고 학습할 분야를 선택하세요.", "Survolez ou touchez pour changer l’hologramme 3D sur le socle, puis ouvrez une discipline."],
+    "Các môn học trong Phòng mô phỏng": ["Các môn học trong Phòng mô phỏng", "Subjects in the Simulation Room", "模拟实验室学科", "シミュレーション室の科目", "시뮬레이션실 교과목", "Matières de la salle de simulation"],
+    "Trái Đất · Địa lý tự nhiên": ["Trái Đất · Địa lý tự nhiên", "Earth · Physical Geography", "地球 · 自然地理", "地球 · 地学", "지구 · 지구과학", "Terre · Géographie physique"],
+    "Vật lý · KHTN THCS & THPT": ["Vật lý · KHTN THCS & THPT", "Physics · Middle & High School", "物理 · 中学课程", "物理 · 中学〜高校", "물리 · 중등/고등", "Physique · Collège & Lycée"],
+    "Sinh học · SGK THCS & THPT": ["Sinh học · SGK THCS & THPT", "Biology · Middle & High School", "生物 · 中学课程", "生物 · 中学〜高校", "생물 · 중등/고등", "Biologie · Collège & Lycée"],
+    "Cấu trúc địa tầng, kiến tạo mảng, khí quyển, đại dương và từ trường hành tinh.": ["Cấu trúc địa tầng, kiến tạo mảng, khí quyển, đại dương và từ trường hành tinh.", "Earth layers, plate tectonics, atmosphere, oceans, and planetary magnetic field.", "地球圈层结构、板块构造、大气、海洋与行星磁场。", "地球の層構造、プレートテクトニクス、大気、海洋、地磁気。", "지층 구조, 판 구조론, 대기, 해양 및 지구 자기장.", "Couches terrestres, tectonique, atmosphère, océans et champ magnétique."],
+    "Cơ học, dao động sóng, quang học khúc xạ, điện từ Faraday và lượng tử ánh sáng.": ["Cơ học, dao động sóng, quang học khúc xạ, điện từ Faraday và lượng tử ánh sáng.", "Mechanics, waves, optics refraction, Faraday induction, and photoelectric physics.", "力学、振动与波、几何光学、法拉第电磁感应与光电效应。", "力学・波動・光学・ファラデーの電磁誘導・光電効果を学びます。", "역학, 파동, 광학 굴절, 패러데이 전자기 유도 및 광전 효과를 탐구합니다.", "Mécanique, ondes, optique, induction de Faraday et effet photoélectrique."],
+    "Tế bào, quang hợp, hô hấp, nguyên phân - giảm phân, DNA, RNA, Operon Lac và di truyền.": ["Tế bào, quang hợp, hô hấp, nguyên phân - giảm phân, DNA, RNA, Operon Lac và di truyền.", "Cells, photosynthesis, respiration, cell division, DNA, RNA, Lac operon, and genetics.", "细胞结构、光合与呼吸作用、细胞分裂、DNA/RNA、乳糖操纵子与遗传进化。", "細胞、光合成、呼吸、細胞分裂、DNA・RNA・ラクトースオペロンと遺伝を学びます。", "세포, 광합성, 호흡, 세포 분열, DNA·RNA·젖당 오페론 및 유전을 탐구합니다.", "Cellules, photosynthèse, respiration, mitose/méiose, ADN, ARN, opéron Lac et génétique."],
+    "Chiếu Hologram": ["Chiếu Hologram", "Project Hologram", "投射全息模型", "ホログラム投影", "홀로그램 투영", "Projeter l’hologramme"],
+    "15 bài mô phỏng →": ["15 bài mô phỏng →", "15 simulations →", "15 个模拟 →", "15個のシミュレーション →", "15개 시뮬레이션 →", "15 simulations →"],
+    "Hologram Phòng mô phỏng": ["Hologram Phòng mô phỏng", "Simulation Room Hologram", "模拟室全息投影", "シミュレーション室ホログラム", "시뮬레이션실 홀로그램", "Hologramme de la salle"],
+    "Chọn mô hình Hologram trong Phòng mô phỏng": ["Chọn mô hình Hologram trong Phòng mô phỏng", "Select Simulation Room Hologram", "选择模拟室全息模型", "シミュレーション室のホログラムを選択", "시뮬레이션실 홀로그램 선택", "Choisir l’hologramme"],
+    "Chế độ Hologram": ["Chế độ Hologram", "Hologram mode", "全息模式", "ホログラムモード", "홀로그램 모드", "Mode hologramme"],
+    "Mở bài học": ["Mở bài học", "Open lessons", "打开课程", "レッスンを開く", "수업 열기", "Ouvrir les leçons"],
+    "Vật lý": ["Vật lý", "Physics", "物理", "物理", "물리", "Physique"],
+    "Sinh học": ["Sinh học", "Biology", "生物", "生物", "생물", "Biologie"],
+    "Phòng thí nghiệm Vật lý": ["Phòng thí nghiệm Vật lý", "Physics laboratory", "物理实验室", "物理ラボ", "물리 실험실", "Laboratoire de physique"],
+    "Phòng thí nghiệm Sinh học": ["Phòng thí nghiệm Sinh học", "Biology laboratory", "生物实验室", "生物ラボ", "생물 실험실", "Laboratoire de biologie"],
+    "Mô phỏng Vật lý tương tác": ["Mô phỏng Vật lý tương tác", "Interactive Physics simulation", "交互式物理模拟", "インタラクティブ物理シミュレーション", "상호작용 물리 시뮬레이션", "Simulation interactive de physique"],
+    "Mô phỏng Sinh học tương tác": ["Mô phỏng Sinh học tương tác", "Interactive Biology simulation", "交互式生物模拟", "インタラクティブ生物シミュレーション", "상호작용 생물 시뮬레이션", "Simulation interactive de biologie"],
+    "Vật lý · 2.5D": ["Vật lý · 2.5D", "Physics · 2.5D", "物理 · 2.5D", "物理 · 2.5D", "물리 · 2.5D", "Physique · 2.5D"],
+    "Sinh học · 2.5D": ["Sinh học · 2.5D", "Biology · 2.5D", "生物 · 2.5D", "生物 · 2.5D", "생물 · 2.5D", "Biologie · 2.5D"],
+    "Thực hành cơ học, dao động sóng, quang học, điện từ và lượng tử chuẩn THCS - THPT.": ["Thực hành cơ học, dao động sóng, quang học, điện từ và lượng tử chuẩn THCS - THPT.", "Practice mechanics, waves, optics, electromagnetism, and quantum physics for grades 6–12.", "涵盖中学阶段的力学、波动、光学、电磁学与量子物理交互实验。", "中学・高校向けの力学、波動、光学、電磁気学、量子物理の実習シミュレーション。", "중·고등학교 과정의 역학, 파동, 광학, 전자기학, 양자 물리 실험을 탐구합니다.", "Pratiquez mécanique, ondes, optique, électromagnétisme et physique quantique (collège-lycée)."],
+    "Khám phá tế bào, chuyển hóa năng lượng, phân bào, DNA - RNA - protein và tiến hóa chuẩn THCS - THPT.": ["Khám phá tế bào, chuyển hóa năng lượng, phân bào, DNA - RNA - protein và tiến hóa chuẩn THCS - THPT.", "Explore cells, metabolism, cell division, DNA, RNA, proteins, and evolution for grades 6–12.", "涵盖中学阶段的细胞、代谢、细胞分裂、DNA/RNA/蛋白质及进化模拟。", "中学・高校向けの細胞、代謝、細胞分裂、DNA・RNA・タンパク質、進化を学びます。", "중·고등학교 과정의 세포, 물질대사, 세포 분열, DNA·RNA·단백질 및 진화를 탐구합니다.", "Explorez cellules, métabolisme, mitose/méiose, ADN, ARN, protéines et évolution."],
+    "Thay đổi từng thông số để kiểm chứng trực tiếp các định luật Vật lý THCS - THPT.": ["Thay đổi từng thông số để kiểm chứng trực tiếp các định luật Vật lý THCS - THPT.", "Adjust each parameter to test secondary-school physics laws directly.", "逐一调整参数，直接验证中学物理定律。", "各パラメータを調整して中学・高校の物理法則を確かめましょう。", "각 매개변수를 바꾸며 중·고등 물리 법칙을 직접 검증해 보세요.", "Ajustez chaque paramètre pour vérifier directement les lois physiques."],
+    "Thay đổi điều kiện môi trường để quan sát phản ứng của tế bào, enzyme và vật chất di truyền.": ["Thay đổi điều kiện môi trường để quan sát phản ứng của tế bào, enzyme và vật chất di truyền.", "Change environmental conditions to observe responses in cells, enzymes, and genetic material.", "改变环境条件，观察细胞、酶与遗传物质的响应变化。", "環境条件を変えて細胞・酵素・遺伝物質の反応を観察しましょう。", "환경 조건을 바꾸며 세포, 효소, 유전 물질의 반응을 관찰하세요.", "Modifiez les conditions pour observer la réponse des cellules, enzymes et gènes."],
+    "Về sảnh chính": ["Về sảnh chính", "Back to main hall", "返回主大厅", "メインホールへ戻る", "메인 홀로 돌아가기", "Retour au hall principal"],
     "Trở về sảnh chính": ["Trở về sảnh chính", "Return to Main Hall", "返回主大厅", "メインホールへ戻る", "메인 홀로 돌아가기", "Retour au hall principal"]
   });
 
@@ -1840,14 +1873,14 @@
       ]
     },
     {
-      regex: /^(\d+)\/15 bài$/,
+      regex: /^(\d+)\/(\d+) bài$/,
       values: [
-        '$1/15 bài',
-        '$1/15 lessons',
-        '$1/15 课',
-        '$1/15 レッスン',
-        '$1/15개 수업',
-        '$1/15 leçons'
+        '$1/$2 bài',
+        '$1/$2 lessons',
+        '$1/$2 课',
+        '$1/$2 レッスン',
+        '$1/$2개 수업',
+        '$1/$2 leçons'
       ]
     },
     {

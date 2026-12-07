@@ -5,8 +5,41 @@
   const SUBJECT_SCENE_URLS = {
     astronomy: 'js/scenes-3d/astronomy.js',
     nuclear: 'js/scenes-3d/nuclear.js',
-    earth: 'js/scenes-3d/earth.js'
+    earth: 'js/scenes-3d/earth.js',
+    physics: 'js/scenes-3d/physics.js',
+    biology: 'js/scenes-3d/biology.js'
   };
+  const SUBJECT_OBSERVE_KEYS = {
+    nuclear: 'nuclearObserve',
+    astronomy: 'astronomyObserve',
+    earth: 'earthObserve',
+    physics: 'physicsObserve',
+    biology: 'biologyObserve'
+  };
+  const SUBJECT_PROCESS_KEYS = {
+    nuclear: 'nuclearProcess',
+    astronomy: 'astronomyProcess',
+    earth: 'earthProcess',
+    physics: 'physicsProcess',
+    biology: 'biologyProcess'
+  };
+  const SUBJECT_CAPTION_KEYS = {
+    nuclear: 'nuclearCaption',
+    astronomy: 'astroCaption',
+    earth: 'earthCaption',
+    physics: 'physicsCaption',
+    biology: 'biologyCaption'
+  };
+  const SUBJECT_BACKDROP_GRADIENTS = {
+    nuclear: '#0b2134',
+    astronomy: '#0a1730',
+    earth: '#0b2938',
+    physics: '#0a1d38',
+    biology: '#072722'
+  };
+  function subjectRoomTarget(subject) {
+    return ['earth', 'physics', 'biology'].includes(subject) ? 'earth' : subject;
+  }
   const scriptLoadCache = new Map();
 
   function loadLocalScriptOnce(src, timeoutMs = 24000){
@@ -317,7 +350,7 @@
       if (node && node.textContent !== value) node.textContent = value;
     };
     setText(`${subject}DetailTitle`, stemTr(lesson.title));
-    setText(`${subject}DetailText`, [stemTr(lesson.explanation), detail ? stemTr(detail) : '', stemTr(STEM_UI[subject === 'nuclear' ? 'nuclearObserve' : subject === 'astronomy' ? 'astronomyObserve' : 'earthObserve'])].filter(Boolean).join(' '));
+    setText(`${subject}DetailText`, [stemTr(lesson.explanation), detail ? stemTr(detail) : '', stemTr(STEM_UI[SUBJECT_OBSERVE_KEYS[subject] || 'earthObserve'])].filter(Boolean).join(' '));
     setText(`${subject}DetailParams`, stemTr(STEM_UI.detailParams));
     setText(`${subject}DetailMetrics`, stemTr(STEM_UI.detailMetrics));
     setText(`${subject}DetailTip`, [stemTr(STEM_UI.detailTipPrefix), stemList(sim.params.map((value, index) => `${stemTr(lesson.params[index].label)} = ${subjectValue(value, lesson.params[index].digits, lesson.params[index].unit)}`)), stemList(lesson.metrics.map(metric => stemTr(metric.label)))].filter(Boolean).join(' '));
@@ -1307,7 +1340,7 @@
       if (summary) summary.textContent = stemTr(lesson.summary);
       if (explainTitle) explainTitle.textContent = stemTr(lesson.title);
       if (explanation) explanation.textContent = stemTr(lesson.explanation);
-      if (caption) caption.textContent = stemTr(subject === 'nuclear' ? STEM_UI.nuclearCaption : subject === 'astronomy' ? STEM_UI.astroCaption : STEM_UI.earthCaption);
+      if (caption) caption.textContent = stemTr(STEM_UI[SUBJECT_CAPTION_KEYS[subject] || 'earthCaption']);
       if (canvas) canvas.setAttribute('aria-label', `${stemTr(STEM_UI.canvas)}: ${stemTr(lesson.title)}`);
     }
     const liveText = stemTr(subjectStatusKey(sim.status));
@@ -1340,16 +1373,8 @@
     if (!sim || !lesson || !stage || !text || !hint || !metrics) return;
     const parameterNames = stemList(lesson.params.map(param => stemTr(param.label)));
     const metricNames = stemList(lesson.metrics.map(metric => stemTr(metric.label)));
-    const observation = subject === 'nuclear'
-      ? STEM_UI.nuclearObserve
-      : subject === 'astronomy'
-        ? STEM_UI.astronomyObserve
-        : STEM_UI.earthObserve;
-    const process = subject === 'nuclear'
-      ? STEM_UI.nuclearProcess
-      : subject === 'astronomy'
-        ? STEM_UI.astronomyProcess
-        : STEM_UI.earthProcess;
+    const observation = STEM_UI[SUBJECT_OBSERVE_KEYS[subject] || 'earthObserve'];
+    const process = STEM_UI[SUBJECT_PROCESS_KEYS[subject] || 'earthProcess'];
     const languageIndex = langIndex();
     const gap = [' ', ' ', '', '', ' ', ' '][languageIndex];
     const period = ['.', '.', '。', '。', '.', '.'][languageIndex];
@@ -1499,7 +1524,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
     const backdrop = ctx.createRadialGradient(width * .5, height * .46, 0, width * .5, height * .5, Math.max(width, height) * .72);
-    backdrop.addColorStop(0, subject === 'nuclear' ? '#0b2134' : subject === 'astronomy' ? '#0a1730' : '#0b2938');
+    backdrop.addColorStop(0, SUBJECT_BACKDROP_GRADIENTS[subject] || '#0b2938');
     backdrop.addColorStop(1, '#02060d');
     ctx.fillStyle = backdrop;
     ctx.fillRect(0, 0, width, height);
@@ -1507,6 +1532,8 @@
     try {
       if (subject === 'nuclear') drawNuclearScene(ctx, lesson, sim, width, height, visualTime, stemTr);
       else if (subject === 'astronomy') drawAstronomyScene(ctx, lesson, sim, width, height, visualTime, stemTr);
+      else if (subject === 'physics') drawPhysicsScene(ctx, lesson, sim, width, height, visualTime, stemTr);
+      else if (subject === 'biology') drawBiologyScene(ctx, lesson, sim, width, height, visualTime, stemTr);
       else drawEarthScene(ctx, lesson, sim, width, height, visualTime, stemTr);
     } catch (e) {
       const gradient = ctx.createLinearGradient(0, 0, width, height);
@@ -1790,6 +1817,10 @@
       document.title = tx('OmniLab STEM — Mô phỏng phản ứng mạnh & cảnh báo an toàn hóa học');
       return;
     }
+    if (els.simulationRoomScreen && !els.simulationRoomScreen.hidden){
+      document.title = `OmniLab STEM — ${tx('Phòng mô phỏng')}`;
+      return;
+    }
     if (els.lessonSelectScreen && !els.lessonSelectScreen.hidden){
       document.title = `OmniLab STEM — ${tx('Chọn bài mô phỏng')}`;
       return;
@@ -1817,7 +1848,7 @@
 
   function revealScreen(target){
     if (!target) return;
-    [els.homeScreen, els.lessonSelectScreen, ...Object.values(els.subjectScreens || {}), els.labApp].filter(Boolean).forEach(screen => {
+    [els.homeScreen, els.simulationRoomScreen, els.lessonSelectScreen, ...Object.values(els.subjectScreens || {}), els.labApp].filter(Boolean).forEach(screen => {
       screen.hidden = screen !== target;
       screen.classList.remove('screen-enter');
     });
@@ -1859,8 +1890,9 @@
     if (els.lessonSelectTitle) els.lessonSelectTitle.textContent = subjectTitle;
     if (els.lessonSelectSummary) {
       const stats = window.OmniLabProgress?.getSubjectStats?.(subject);
+      const total = stats?.total || lessons.length || 15;
       els.lessonSelectSummary.textContent = stats
-        ? tx(`Đã khám phá ${stats.done}/15 bài — chọn một bài để mở mô phỏng tương tác.`)
+        ? tx(`Đã khám phá ${stats.done}/${total} bài — chọn một bài để mở mô phỏng tương tác.`)
         : tx('Chọn một trong 15 bài để mở trang mô phỏng tương tác.');
     }
     const searchInput = document.getElementById('lessonSearchInput');
@@ -1920,8 +1952,11 @@
       window.OmniLabProgress?.refreshUI();
     };
     window.OmniLabProgress?.refreshUI();
+    if (['earth', 'physics', 'biology'].includes(subject)) {
+      window.OmniLabBackdrop?.setHologramMode?.(subject);
+    }
     if (window.OmniLabBackdrop?.focusRoom) {
-      window.OmniLabBackdrop.focusRoom(subject, enterPicker);
+      window.OmniLabBackdrop.focusRoom(subjectRoomTarget(subject), enterPicker);
     } else {
       enterPicker();
     }
@@ -1942,7 +1977,10 @@
     if (Number.isInteger(lessonIndex)) selectSubjectLesson(subject, lessonIndex, true);
     const activeIdx = Number.isInteger(lessonIndex) ? lessonIndex : (subjectSimulations[subject]?.lessonIndex || 0);
     window.OmniLabProgress?.recordStemVisit(subject, activeIdx);
-    window.OmniLabBackdrop?.focusRoom(subject);
+    if (['earth', 'physics', 'biology'].includes(subject)) {
+      window.OmniLabBackdrop?.setHologramMode?.(subject);
+    }
+    window.OmniLabBackdrop?.focusRoom(subjectRoomTarget(subject));
     updatePageTitle();
     window.OmniLabProgress?.refreshUI();
     sound.click();

@@ -2803,3 +2803,276 @@ function srEarthMagnetic(ctx, w, h, p, t, a, b, tr) {
   ctx.restore();
 }
 
+
+function drawPhysicsScene(ctx, lesson, sim, w, h, time, tr) {
+  var W = Math.max(1, srNum(w, 1)), H = Math.max(1, srNum(h, 1));
+  var p = srProgress(sim), t = srClock(sim, time);
+  var a = srVisualParam(sim, lesson, 0, 0.5), b = srVisualParam(sim, lesson, 1, 0.5);
+  var kind = lesson && lesson.kind || "";
+  ctx.save();
+  ctx.globalAlpha = 1;
+  ctx.shadowBlur = 0;
+  srBack(ctx, W, H, "#030b1a", "#0c2240");
+  srGrid(ctx, W, H, 42, "rgba(56,189,248,0.08)");
+  switch (kind) {
+    case "free-fall": {
+      var groundY = H * 0.84, topY = H * (0.52 - a * 0.34), cyc = srFract(t * 0.24), e = 0.2 + b * 0.75;
+      var yNorm = cyc < 0.45 ? 1 - Math.pow(cyc / 0.45, 2) : cyc < 0.78 ? e * e * (1 - Math.pow(2 * (cyc - 0.45) / 0.33 - 1, 2)) : Math.pow(e, 4) * (1 - Math.pow(2 * (cyc - 0.78) / 0.22 - 1, 2));
+      var by = groundY - 14 - yNorm * (groundY - topY);
+      ctx.strokeStyle = "rgba(148,163,184,0.45)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(W * 0.15, groundY); ctx.lineTo(W * 0.85, groundY); ctx.stroke();
+      ctx.strokeStyle = "rgba(56,189,248,0.3)"; ctx.beginPath(); ctx.moveTo(W * 0.35, H * 0.16); ctx.lineTo(W * 0.35, groundY); ctx.stroke();
+      srHalo(ctx, W * 0.5, by, 34, "#38bdf8", 0.3);
+      srDisk(ctx, W * 0.5, by, 14, "#bae6fd", "#38bdf8", "#0284c7");
+      srArrow(ctx, W * 0.58, by, W * 0.58, Math.min(groundY, by + 48), "#fbbf24", 2, 7);
+      break;
+    }
+    case "projectile": {
+      var sx = W * 0.16, sy = H * 0.8, ang = (15 + b * 60) * Math.PI / 180, v = 0.45 + a * 0.55;
+      var rng = W * 0.68 * v * Math.sin(2 * ang), peak = H * 0.52 * v * Math.pow(Math.sin(ang), 2);
+      ctx.strokeStyle = "rgba(56,189,248,0.5)"; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      for (var i = 0; i <= 30; i++) {
+        var u = i / 30, px = sx + rng * u, py = sy - 4 * peak * u * (1 - u);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+      var ut = srFract(t * 0.35), bx = sx + rng * ut, byp = sy - 4 * peak * ut * (1 - ut);
+      srHalo(ctx, bx, byp, 28, "#fbbf24", 0.35);
+      srDisk(ctx, bx, byp, 11, "#fef08a", "#fbbf24", "#d97706");
+      srArrow(ctx, bx, byp, bx + 42 * Math.cos(ang), byp, "#34d399", 1.8, 6);
+      break;
+    }
+    case "incline": {
+      var rad = (10 + a * 50) * Math.PI / 180, x0 = W * 0.24, y0 = H * 0.78, len = Math.min(W, H) * 0.58;
+      var x1 = x0 + Math.cos(rad) * len, y1 = y0 - Math.sin(rad) * len;
+      srPolygon(ctx, [[x0, y0], [x1, y0], [x1, y1]], "rgba(51,65,85,0.55)", "#38bdf8", 1.5);
+      var slide = srFract(t * (0.2 + Math.max(0, Math.sin(rad) - b * 0.6 * Math.cos(rad)) * 0.5));
+      var cx = x1 - Math.cos(rad) * len * (0.18 + 0.65 * slide), cy = y1 + Math.sin(rad) * len * (0.18 + 0.65 * slide) - 16;
+      srDisk(ctx, cx, cy, 15, "#fde68a", "#f59e0b", "#b45309");
+      srArrow(ctx, cx, cy, cx, cy + 44, "#f43f5e", 2, 7);
+      break;
+    }
+    case "circular": {
+      var ccx = W * 0.5, ccy = H * 0.52, cr = Math.min(W, H) * (0.16 + a * 0.16), angC = t * (0.8 + b * 2.2);
+      srEllipse(ctx, ccx, ccy, cr, cr, 0, "rgba(56,189,248,0.45)", 2);
+      var mx = ccx + Math.cos(angC) * cr, my = ccy + Math.sin(angC) * cr;
+      ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(ccx, ccy); ctx.lineTo(mx, my); ctx.stroke();
+      srDisk(ctx, mx, my, 12, "#fef08a", "#fbbf24", "#d97706");
+      srArrow(ctx, mx, my, mx - Math.sin(angC) * 44, my + Math.cos(angC) * 44, "#34d399", 2, 7);
+      srArrow(ctx, mx, my, mx - Math.cos(angC) * 38, my - Math.sin(angC) * 38, "#f43f5e", 2, 7);
+      break;
+    }
+    case "collision": {
+      var uC = srFract(t * 0.3), xL = uC < 0.45 ? W * (0.2 + (uC / 0.45) * 0.25) : W * (0.45 + ((a - b) * 0.18) * ((uC - 0.45) / 0.55));
+      var xR = uC < 0.45 ? W * 0.53 : W * (0.53 + (0.22 + b * 0.18) * ((uC - 0.45) / 0.55));
+      ctx.strokeStyle = "rgba(148,163,184,0.4)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(W * 0.12, H * 0.64); ctx.lineTo(W * 0.88, H * 0.64); ctx.stroke();
+      srPanel(ctx, xL - 26, H * 0.52, 52, 34, "rgba(56,189,248,0.8)", "#bae6fd", 6);
+      srPanel(ctx, xR - 24, H * 0.52, 48, 34, "rgba(251,191,36,0.85)", "#fef08a", 6);
+      break;
+    }
+    case "hydrostatic": {
+      srPanel(ctx, W * 0.26, H * 0.22, W * 0.13, H * 0.58, "rgba(14,165,233,0.42)", "#7dd3fc", 8);
+      srPanel(ctx, W * 0.62, H * 0.22, W * 0.09, H * 0.58, "rgba(14,165,233,0.42)", "#7dd3fc", 8);
+      srPanel(ctx, W * 0.26, H * 0.72, W * 0.45, H * 0.09, "rgba(14,165,233,0.5)", "#7dd3fc", 6);
+      srDisk(ctx, W * 0.325, H * (0.3 + a * 0.38), 9, "#fef08a", "#fbbf24", "#d97706");
+      break;
+    }
+    case "spring": {
+      var syS = H * 0.18, amp = H * 0.12 * Math.cos(t * (1.2 + a * 2.2)), myS = H * (0.48 + b * 0.1) + amp;
+      ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(W * 0.5, syS);
+      for (var j = 1; j <= 14; j++) ctx.lineTo(W * 0.5 + (j % 2 ? 18 : -18), syS + ((myS - syS) * j) / 14);
+      ctx.stroke();
+      srPanel(ctx, W * 0.43, myS, W * 0.14, 42, "rgba(245,158,11,0.88)", "#fef08a", 8);
+      break;
+    }
+    case "pendulum": {
+      var pxP = W * 0.5, pyP = H * 0.16, plen = H * (0.34 + a * 0.26), theta = (0.1 + b * 0.35) * Math.cos(t * (2.6 - a * 1.1));
+      var bxP = pxP + Math.sin(theta) * plen, byP = pyP + Math.cos(theta) * plen;
+      ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(pxP, pyP); ctx.lineTo(bxP, byP); ctx.stroke();
+      srDisk(ctx, bxP, byP, 16, "#ddd6fe", "#a78bfa", "#6d28d9");
+      break;
+    }
+    case "interference": {
+      var sep = W * (0.1 + b * 0.18), cxI = W * 0.5, cyI = H * 0.52;
+      for (var k = 0; k < 6; k++) {
+        var rW = srFract(t * (0.2 + a * 0.3) + k / 6) * W * 0.36;
+        srEllipse(ctx, cxI - sep, cyI, rW, rW, 0, "rgba(56,189,248," + ((1 - rW / (W * 0.36)) * 0.65) + ")", 1.6);
+        srEllipse(ctx, cxI + sep, cyI, rW, rW, 0, "rgba(52,211,153," + ((1 - rW / (W * 0.36)) * 0.65) + ")", 1.6);
+      }
+      srDisk(ctx, cxI - sep, cyI, 6, "#fef08a", "#fbbf24", "#d97706");
+      srDisk(ctx, cxI + sep, cyI, 6, "#fef08a", "#fbbf24", "#d97706");
+      break;
+    }
+    case "sound-wave": {
+      var sxW = W * 0.5 + Math.sin(t * (0.5 + b)) * W * (0.05 + b * 0.16);
+      for (var m = 0; m < 7; m++) {
+        var age = srFract(t * (0.25 + a * 0.4) + m / 7), rr = 14 + age * Math.min(W, H) * 0.38;
+        srEllipse(ctx, sxW - age * b * 46, H * 0.5, rr, rr, 0, "rgba(56,189,248," + ((1 - age) * 0.7) + ")", 1.8);
+      }
+      srDisk(ctx, sxW, H * 0.5, 11, "#fef08a", "#fbbf24", "#d97706");
+      break;
+    }
+    case "ideal-gas": {
+      var boxW = W * 0.48, boxH = H * (0.34 + b * 0.26), bx0 = W * 0.26, by0 = H * 0.76 - boxH;
+      srPanel(ctx, bx0, by0, boxW, boxH, "rgba(15,23,42,0.55)", "#38bdf8", 8);
+      for (var g = 0; g < 24; g++) {
+        var gx = bx0 + 12 + srFract(srRnd(g, 11) + t * (0.18 + a * 0.45) * (g % 2 ? 1 : -1)) * (boxW - 24);
+        var gy = by0 + 12 + srFract(srRnd(g, 12) + t * (0.22 + a * 0.45) * (g % 3 ? 1 : -1)) * (boxH - 24);
+        srDisk(ctx, gx, gy, 5, "#fff", a > 0.5 ? "#f97316" : "#38bdf8", "#0284c7");
+      }
+      break;
+    }
+    case "refraction": {
+      srPanel(ctx, W * 0.2, H * 0.5, W * 0.6, H * 0.3, "rgba(14,165,233,0.3)", "#7dd3fc", 6);
+      var iRad = (5 + a * 75) * Math.PI / 180, n1 = 1.05 + b * 0.95;
+      ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(W * 0.5 - Math.sin(iRad) * 140, H * 0.5 + Math.cos(iRad) * 140); ctx.lineTo(W * 0.5, H * 0.5); ctx.stroke();
+      var sinR = n1 * Math.sin(iRad);
+      if (sinR < 1) {
+        var rRad = Math.asin(sinR);
+        ctx.strokeStyle = "#34d399"; ctx.beginPath(); ctx.moveTo(W * 0.5, H * 0.5); ctx.lineTo(W * 0.5 + Math.sin(rRad) * 140, H * 0.5 - Math.cos(rRad) * 140); ctx.stroke();
+      } else {
+        ctx.strokeStyle = "#f43f5e"; ctx.beginPath(); ctx.moveTo(W * 0.5, H * 0.5); ctx.lineTo(W * 0.5 + Math.sin(iRad) * 140, H * 0.5 + Math.cos(iRad) * 140); ctx.stroke();
+      }
+      break;
+    }
+    case "coulomb": {
+      var sepC = W * (0.12 + b * 0.2);
+      for (var f = -2; f <= 2; f++) {
+        ctx.strokeStyle = "rgba(125,211,252,0.48)"; ctx.lineWidth = 1.5; ctx.beginPath();
+        ctx.moveTo(W * 0.5 - sepC, H * 0.5); ctx.quadraticCurveTo(W * 0.5, H * (0.5 + f * 0.14), W * 0.5 + sepC, H * 0.5); ctx.stroke();
+      }
+      srDisk(ctx, W * 0.5 - sepC, H * 0.5, 16 + a * 6, "#fecdd3", "#f43f5e", "#be123c");
+      srDisk(ctx, W * 0.5 + sepC, H * 0.5, 15, "#bae6fd", "#38bdf8", "#0369a1");
+      break;
+    }
+    case "faraday": {
+      srPanel(ctx, W * 0.18, H * 0.4, 52, 48, "rgba(239,68,68,0.85)", "#fca5a5", 6);
+      srPanel(ctx, W * 0.42, H * 0.34, 88, 74, "rgba(245,158,11,0.35)", "#fbbf24", 10);
+      var glow = 0.25 + (0.3 + a * 0.5) * (0.4 + b * 0.6) * Math.abs(Math.sin(t * (1.2 + a * 3)));
+      srHalo(ctx, W * 0.74, H * 0.48, 46, "#fbbf24", glow);
+      srDisk(ctx, W * 0.74, H * 0.48, 20, "#fef9c3", "#fbbf24", "#d97706");
+      break;
+    }
+    default: {
+      srPanel(ctx, W * 0.3, H * 0.24, 18, H * 0.52, "rgba(100,116,139,0.85)", "#94a3b8", 4);
+      srPanel(ctx, W * 0.72, H * 0.28, 14, H * 0.44, "rgba(148,163,184,0.85)", "#cbd5e1", 4);
+      var lam = 180 + a * 520, work = 1.8 + b * 3.2;
+      for (var ph = 0; ph < 6; ph++) {
+        var uPh = srFract(t * 0.6 + ph / 6);
+        srDisk(ctx, W * (0.1 + uPh * 0.2), H * (0.2 + uPh * (0.2 + ph * 0.06)), 5, "#fff", "#a78bfa", "#6d28d9");
+        if (1240 / lam >= work) {
+          srDisk(ctx, W * (0.33 + uPh * 0.38), H * (0.35 + (ph % 4) * 0.08), 5, "#e0f2fe", "#38bdf8", "#0284c7");
+        }
+      }
+      break;
+    }
+  }
+  ctx.restore();
+}
+
+function drawBiologyScene(ctx, lesson, sim, w, h, time, tr) {
+  var W = Math.max(1, srNum(w, 1)), H = Math.max(1, srNum(h, 1));
+  var p = srProgress(sim), t = srClock(sim, time);
+  var a = srVisualParam(sim, lesson, 0, 0.5), b = srVisualParam(sim, lesson, 1, 0.5);
+  var kind = lesson && lesson.kind || "";
+  ctx.save();
+  ctx.globalAlpha = 1;
+  ctx.shadowBlur = 0;
+  srBack(ctx, W, H, "#031214", "#082924");
+  srGrid(ctx, W, H, 42, "rgba(52,211,153,0.08)");
+  switch (kind) {
+    case "cell-structure": {
+      srEllipse(ctx, W * 0.5, H * 0.5, Math.min(W, H) * 0.36, Math.min(W, H) * 0.3, 0, "#34d399", 2.5);
+      srDisk(ctx, W * 0.46, H * 0.48, Math.min(W, H) * 0.13, "#c7d2fe", "#818cf8", "#4f46e5");
+      srEllipse(ctx, W * 0.66, H * 0.58, 24, 12, 0.5, "#fb923c", 2.5);
+      srEllipse(ctx, W * 0.32, H * 0.62, 22, 11, -0.4, "#fb923c", 2.5);
+      break;
+    }
+    case "osmosis": {
+      srPanel(ctx, W * 0.2, H * 0.42, W * 0.24, H * 0.16, "rgba(52,211,153,0.4)", "#34d399", 8);
+      srPanel(ctx, W * 0.56, H * 0.42, W * 0.24, H * 0.16, "rgba(52,211,153,0.4)", "#34d399", 8);
+      srPanel(ctx, W * 0.45, H * 0.38, W * 0.1, H * 0.24, "rgba(129,140,248,0.65)", "#818cf8", 6);
+      for (var wIdx = 0; wIdx < 10; wIdx++) {
+        var uW = srFract(t * 0.35 + wIdx / 10);
+        srDisk(ctx, W * 0.5 + Math.sin(wIdx * 2) * 14, H * (0.2 + uW * 0.6), 5, "#e0f2fe", "#38bdf8", "#0284c7");
+      }
+      break;
+    }
+    case "enzyme": {
+      srDisk(ctx, W * 0.38, H * 0.52, 46, "#a7f3d0", "#10b981", "#047857");
+      srDisk(ctx, W * 0.64 - Math.sin(t * 1.4) * 24, H * 0.52, 20, "#fef08a", "#fbbf24", "#d97706");
+      break;
+    }
+    case "photosynthesis": {
+      srEllipse(ctx, W * 0.5, H * 0.54, W * 0.3, H * 0.24, 0, "#34d399", 2.5);
+      for (var gr = 0; gr < 4; gr++) srPanel(ctx, W * 0.34, H * (0.4 + gr * 0.065), 64, 14, "rgba(16,185,129,0.7)", "#6ee7b7", 5);
+      for (var bIdx = 0; bIdx < 8; bIdx++) srDisk(ctx, W * (0.45 + bIdx * 0.03), H * (0.5 - srFract(t * 0.45 + bIdx / 8) * 0.34), 6, "#e0f2fe", "#38bdf8", "#0284c7");
+      break;
+    }
+    case "respiration": {
+      srEllipse(ctx, W * 0.5, H * 0.52, W * 0.3, H * 0.2, 0, "#fb923c", 2.5);
+      for (var ap = 0; ap < 8; ap++) srDisk(ctx, W * (0.35 + ap * 0.045), H * (0.52 + Math.sin(t * 2 + ap) * 0.14), 7, "#fef9c3", "#fbbf24", "#d97706");
+      break;
+    }
+    case "mitosis":
+    case "meiosis": {
+      var sep = a * 48;
+      srEllipse(ctx, W * 0.5 - sep, H * 0.5, 72, 68, 0, "#34d399", 2);
+      srEllipse(ctx, W * 0.5 + sep, H * 0.5, 72, 68, 0, "#34d399", 2);
+      for (var ch = 0; ch < 4; ch++) {
+        srPanel(ctx, W * 0.5 - sep - 18, H * (0.36 + ch * 0.08), 18, 8, "#a78bfa", "#ddd6fe", 3);
+        srPanel(ctx, W * 0.5 + sep, H * (0.36 + ch * 0.08), 18, 8, "#38bdf8", "#bae6fd", 3);
+      }
+      break;
+    }
+    case "dna-replication":
+    case "transcription":
+    case "translation":
+    case "operon-lac": {
+      for (var dn = 0; dn < 18; dn++) {
+        var uD = dn / 17, dx = W * (0.18 + uD * 0.64), dyOff = Math.sin(uD * Math.PI * 3 + t * 1.4) * 32;
+        ctx.strokeStyle = dn % 2 ? "#fbbf24" : "#34d399"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(dx, H * 0.5 - dyOff); ctx.lineTo(dx, H * 0.5 + dyOff); ctx.stroke();
+        srDisk(ctx, dx, H * 0.5 - dyOff, 6, "#a7f3d0", "#2dd4bf", "#0f766e");
+        srDisk(ctx, dx, H * 0.5 + dyOff, 6, "#bae6fd", "#38bdf8", "#0369a1");
+      }
+      break;
+    }
+    case "circulation": {
+      var beat = 1 + Math.pow(Math.max(0, Math.sin(t * 2.5)), 4) * 0.14;
+      srEllipse(ctx, W * 0.5, H * 0.34, W * 0.22, H * 0.14, 0, "#38bdf8", 2.2);
+      srEllipse(ctx, W * 0.5, H * 0.68, W * 0.26, H * 0.16, 0, "#f43f5e", 2.2);
+      srDisk(ctx, W * 0.48, H * 0.5, 22 * beat, "#fecdd3", "#f43f5e", "#be123c");
+      srDisk(ctx, W * 0.52, H * 0.5, 20 * beat, "#bfdbfe", "#3b82f6", "#1d4ed8");
+      break;
+    }
+    case "respiratory-lung": {
+      var inf = 1 + (0.5 + 0.5 * Math.sin(t * 1.8)) * (0.08 + b * 0.14);
+      srEllipse(ctx, W * 0.4, H * 0.48, 36 * inf, 58 * inf, 0, "#f472b6", 2.5);
+      srEllipse(ctx, W * 0.6, H * 0.48, 36 * inf, 58 * inf, 0, "#f472b6", 2.5);
+      ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(W * 0.28, H * 0.74); ctx.quadraticCurveTo(W * 0.5, H * (0.68 + inf * 0.05), W * 0.72, H * 0.74); ctx.stroke();
+      break;
+    }
+    case "reflex-arc": {
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(W * 0.18, H * 0.7); ctx.quadraticCurveTo(W * 0.35, H * 0.32, W * 0.5, H * 0.3); ctx.stroke();
+      ctx.strokeStyle = "#34d399"; ctx.beginPath(); ctx.moveTo(W * 0.5, H * 0.3); ctx.quadraticCurveTo(W * 0.65, H * 0.32, W * 0.82, H * 0.7); ctx.stroke();
+      var uR = srFract(t * 0.55);
+      var rx = uR < 0.5 ? mix(W * 0.18, W * 0.5, uR * 2) : mix(W * 0.5, W * 0.82, (uR - 0.5) * 2);
+      var ry = uR < 0.5 ? mix(H * 0.7, H * 0.3, uR * 2) : mix(H * 0.3, H * 0.7, (uR - 0.5) * 2);
+      srDisk(ctx, rx, ry, 8, "#fef08a", "#fbbf24", "#d97706");
+      break;
+    }
+    default: {
+      for (var row = 0; row < 4; row++) {
+        for (var col = 0; col < 5; col++) {
+          var idx = row * 5 + col;
+          var p0 = 0.1 + a * 0.8, s = b * 0.8, q0 = 1 - p0, p1 = (p0 * p0 + p0 * q0) / (1 - s * q0 * q0);
+          var nAA = Math.round(p1 * p1 * 20), nAa = Math.round(2 * p1 * (1 - p1) * 20);
+          var clr = idx < nAA ? "#34d399" : idx < nAA + nAa ? "#38bdf8" : "#fbbf24";
+          srDisk(ctx, W * (0.28 + col * 0.11), H * (0.28 + row * 0.14), 11, "#fff", clr, "#0f172a");
+        }
+      }
+      break;
+    }
+  }
+  ctx.restore();
+}

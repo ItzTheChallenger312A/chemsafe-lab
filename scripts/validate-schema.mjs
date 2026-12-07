@@ -6,7 +6,7 @@ const ROOT = process.cwd();
 const errors = [];
 
 const LANG_COUNT = 6;
-const EXPECTED_SUBJECTS = ['astronomy', 'nuclear', 'earth'];
+const EXPECTED_SUBJECTS = ['astronomy', 'nuclear', 'earth', 'physics', 'biology'];
 const EXPECTED_LESSONS_PER_SUBJECT = 15;
 
 function assertLangArray(val, label, minLangs = LANG_COUNT) {
@@ -41,7 +41,9 @@ function validateQuizItems(items, labelPrefix, minLangs = LANG_COUNT) {
   });
 }
 
-// 1. Validate STEM lessons-data.js
+// 1. Validate STEM lessons-data.js (+ physics-lessons.js, biology-lessons.js)
+const physicsLessonsSource = fs.readFileSync(path.join(ROOT, 'js', 'stem', 'physics-lessons.js'), 'utf8');
+const biologyLessonsSource = fs.readFileSync(path.join(ROOT, 'js', 'stem', 'biology-lessons.js'), 'utf8');
 const lessonsPath = path.join(ROOT, 'js', 'stem', 'lessons-data.js');
 const lessonsSource = fs.readFileSync(lessonsPath, 'utf8');
 const lessonsCtx = vm.createContext({
@@ -68,7 +70,9 @@ const lessonsCtx = vm.createContext({
   }
 });
 vm.runInContext(
-  `${lessonsSource}
+  `${physicsLessonsSource}
+${biologyLessonsSource}
+${lessonsSource}
 ;globalThis.__LESSONS_EXPORT__ = { SUBJECT_PREVIEWS, SUBJECT_LESSONS, EARTH_QUIZ, EARTH_PROFILE_NODES };`,
   lessonsCtx,
   { filename: 'js/stem/lessons-data.js' }

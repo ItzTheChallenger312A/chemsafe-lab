@@ -19,7 +19,7 @@
       ]
     },
     earth: {
-      label: 'Phòng Trái Đất (Bên phải)',
+      label: 'Phòng mô phỏng (Bên phải)',
       waypoints: [
         { x: 0, y: 1.75, z: -1.0, yaw: -Math.PI / 2, pitch: -0.02 },
         { x: 4.85, y: 1.74, z: -1.0, yaw: -Math.PI / 2 - 0.06, pitch: -0.02 }
@@ -90,11 +90,24 @@
     bhPhotonHalo: null,
     globe: null,
     earthHoloGroup: null,
+    earthHoloSub: null,
+    physicsHoloSub: null,
+    biologyHoloSub: null,
+    holoMode: 'earth',
+    holoTransition: 1,
     earthHoloGlobe: null,
     earthWireCage: null,
     earthMagGroup: null,
     earthBaseDisc: null,
+    earthBeamCone: null,
     earthSeismicRings: [],
+    physicsWaveBeadsE: [],
+    physicsWaveBeadsB: [],
+    physicsHoloRings: [],
+    physicsGyroGroup: null,
+    biologyDnaGroup: null,
+    biologyNucleotides: [],
+    biologyBioRings: [],
     tokamak: null,
     nucTurbine: null,
     nucControlRods: null,
@@ -315,27 +328,82 @@
       }
     }
 
-    // Earth Science 3D Hologram Cutaway Globe, Magnetosphere & Seismic Ripples (culled outside Earth wing)
+    // Simulation Room 3D Hologram Suite (Earth / Physics / Biology, culled outside right wing)
     const inEarthRoom = camState.x > 2.2 || camState.currentRoom === 'earth';
     if (animRefs.earthHoloGroup) {
       animRefs.earthHoloGroup.visible = inEarthRoom;
     }
     if (inEarthRoom) {
-      if (animRefs.earthHoloGlobe) {
-        // Gentle oscillation keeps the glowing 90-deg cutaway geological layers facing viewer cleanly
-        animRefs.earthHoloGlobe.rotation.y = Math.sin(timeSec * 0.36) * 0.52;
-      }
-      if (animRefs.earthWireCage) animRefs.earthWireCage.rotation.y = timeSec * 0.22;
-      if (animRefs.earthMagGroup) animRefs.earthMagGroup.rotation.y = -timeSec * 0.18;
+      const mode = animRefs.holoMode || 'earth';
+      animRefs.holoTransition = Math.min(1, (animRefs.holoTransition || 0) + dt * 3.8);
+      const easeScale = 0.72 + 0.28 * (1 - Math.pow(1 - animRefs.holoTransition, 3));
+
       if (animRefs.earthBaseDisc) animRefs.earthBaseDisc.rotation.z = timeSec * 0.25;
-      if (animRefs.earthSeismicRings.length) {
-        for (let i = 0; i < animRefs.earthSeismicRings.length; i++) {
-          const rObj = animRefs.earthSeismicRings[i];
-          const phase = (timeSec * 0.42 + i * 0.5) % 1;
-          const sc = 0.25 + phase * 1.15;
-          rObj.scale.setScalar(sc);
-          rObj.material.opacity = (1 - phase) * 0.72;
+
+      if (animRefs.earthHoloSub) {
+        animRefs.earthHoloSub.visible = mode === 'earth';
+        if (mode === 'earth') animRefs.earthHoloSub.scale.setScalar(easeScale);
+      }
+      if (animRefs.physicsHoloSub) {
+        animRefs.physicsHoloSub.visible = mode === 'physics';
+        if (mode === 'physics') animRefs.physicsHoloSub.scale.setScalar(easeScale);
+      }
+      if (animRefs.biologyHoloSub) {
+        animRefs.biologyHoloSub.visible = mode === 'biology';
+        if (mode === 'biology') animRefs.biologyHoloSub.scale.setScalar(easeScale);
+      }
+
+      if (mode === 'earth') {
+        if (animRefs.earthHoloGlobe) {
+          animRefs.earthHoloGlobe.rotation.y = Math.sin(timeSec * 0.36) * 0.52;
         }
+        if (animRefs.earthWireCage) animRefs.earthWireCage.rotation.y = timeSec * 0.22;
+        if (animRefs.earthMagGroup) animRefs.earthMagGroup.rotation.y = -timeSec * 0.18;
+        if (animRefs.earthSeismicRings.length) {
+          for (let i = 0; i < animRefs.earthSeismicRings.length; i++) {
+            const rObj = animRefs.earthSeismicRings[i];
+            const phase = (timeSec * 0.42 + i * 0.5) % 1;
+            const sc = 0.25 + phase * 1.15;
+            rObj.scale.setScalar(sc);
+            rObj.material.opacity = (1 - phase) * 0.72;
+          }
+        }
+      } else if (mode === 'physics') {
+        if (animRefs.physicsGyroGroup) {
+          animRefs.physicsGyroGroup.rotation.y = timeSec * 0.42;
+        }
+        animRefs.physicsHoloRings.forEach((ring, idx) => {
+          ring.rotation.x += dt * (0.55 + idx * 0.22);
+          ring.rotation.y += dt * (0.38 - idx * 0.16);
+        });
+        const count = animRefs.physicsWaveBeadsE.length;
+        for (let i = 0; i < count; i++) {
+          const u = count > 1 ? i / (count - 1) : 0.5;
+          const phase = u * Math.PI * 3.0 - timeSec * 3.6;
+          const amp = Math.sin(u * Math.PI) * 0.42 + 0.06;
+          const eBead = animRefs.physicsWaveBeadsE[i];
+          const bBead = animRefs.physicsWaveBeadsB[i];
+          if (eBead) eBead.position.y = Math.sin(phase) * amp;
+          if (bBead) bBead.position.x = Math.sin(phase) * amp;
+        }
+      } else if (mode === 'biology') {
+        if (animRefs.biologyDnaGroup) {
+          animRefs.biologyDnaGroup.rotation.y = timeSec * 0.48;
+        }
+        animRefs.biologyNucleotides.forEach((nuc, idx) => {
+          const ang = timeSec * 0.55 + idx * ((Math.PI * 2) / 3);
+          const rad = 0.92;
+          nuc.position.set(
+            Math.cos(ang) * rad,
+            Math.sin(timeSec * 0.9 + idx * 2.1) * 0.24,
+            Math.sin(ang) * rad
+          );
+          nuc.rotation.y = -ang + timeSec * 0.7;
+          nuc.rotation.z = Math.sin(timeSec * 0.6 + idx) * 0.25;
+        });
+        animRefs.biologyBioRings.forEach((ring, idx) => {
+          ring.rotation.z = timeSec * (idx % 2 === 0 ? 0.32 : -0.26);
+        });
       }
     }
 
@@ -968,9 +1036,10 @@
         ctx.stroke();
       }
     });
+    const baseMat = new THREE.MeshBasicMaterial({ map: gridTex, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
     const baseDisc = new THREE.Mesh(
       new THREE.CircleGeometry(1.64, 48),
-      new THREE.MeshBasicMaterial({ map: gridTex, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })
+      baseMat
     );
     baseDisc.position.set(wellPos.x, wellPos.y + 0.02, wellPos.z);
     baseDisc.rotation.x = -Math.PI / 2;
@@ -985,19 +1054,25 @@
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
     });
+    const beamMat = new THREE.MeshBasicMaterial({ map: beamTex, transparent: true, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
     const beamCone = new THREE.Mesh(
       new THREE.CylinderGeometry(1.36, 1.62, 1.32, 36, 1, true),
-      new THREE.MeshBasicMaterial({ map: beamTex, transparent: true, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })
+      beamMat
     );
     beamCone.position.set(wellPos.x, wellPos.y + 0.66, wellPos.z);
     holoGroup.add(beamCone);
+    animRefs.earthBeamCone = beamCone;
+
+    const earthSub = new THREE.Group();
+    earthSub.position.set(wellPos.x, wellPos.y + 1.24, wellPos.z);
+    holoGroup.add(earthSub);
+    animRefs.earthHoloSub = earthSub;
 
     // 2. Floating 90-Degree Cutaway 3D Hologram Earth Globe (4 Interior Layers + Continents)
     const GLOBE_Y = wellPos.y + 1.24;
     const GLOBE_R = 0.84;
     const globeGroup = new THREE.Group();
-    globeGroup.position.set(wellPos.x, GLOBE_Y, wellPos.z);
-    holoGroup.add(globeGroup);
+    earthSub.add(globeGroup);
     animRefs.earthHoloGlobe = globeGroup;
 
     const surfTex = makeCanvasTex(THREE, 512, 256, (ctx, w, h) => {
@@ -1088,14 +1163,12 @@
         fog: false
       })
     );
-    wireCage.position.set(wellPos.x, GLOBE_Y, wellPos.z);
-    holoGroup.add(wireCage);
+    earthSub.add(wireCage);
     animRefs.earthWireCage = wireCage;
 
     const magGroup = new THREE.Group();
-    magGroup.position.set(wellPos.x, GLOBE_Y, wellPos.z);
     magGroup.rotation.set(0.32, 0.25, 0.18);
-    holoGroup.add(magGroup);
+    earthSub.add(magGroup);
     animRefs.earthMagGroup = magGroup;
 
     [
@@ -1126,11 +1199,175 @@
           fog: false
         })
       );
-      sRing.position.set(tecPos.x, tecPos.y + 0.03, tecPos.z);
+      sRing.position.set(tecPos.x - wellPos.x, tecPos.y + 0.03 - GLOBE_Y, tecPos.z - wellPos.z);
       sRing.rotation.x = -Math.PI / 2;
-      holoGroup.add(sRing);
+      earthSub.add(sRing);
       animRefs.earthSeismicRings.push(sRing);
     }
+
+    // 5. Physics Hologram Suite (Electromagnetic Orthogonal Waves + Gyroscope Atom Rings + Optics Prism)
+    const physicsSub = new THREE.Group();
+    physicsSub.position.set(wellPos.x, GLOBE_Y, wellPos.z);
+    physicsSub.visible = false;
+    holoGroup.add(physicsSub);
+    animRefs.physicsHoloSub = physicsSub;
+
+    const gyroGroup = new THREE.Group();
+    physicsSub.add(gyroGroup);
+    animRefs.physicsGyroGroup = gyroGroup;
+
+    const physCore = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.22, 1),
+      new THREE.MeshBasicMaterial({ color: 0x60a5fa, wireframe: true, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, fog: false })
+    );
+    const physInner = new THREE.Mesh(
+      new THREE.SphereGeometry(0.11, 16, 12),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.95, fog: false })
+    );
+    gyroGroup.add(physCore, physInner);
+
+    animRefs.physicsHoloRings = [];
+    [
+      { r: 0.64, col: 0x38bdf8, rx: 0.45, rz: 0.25 },
+      { r: 0.86, col: 0x818cf8, rx: -0.62, rz: 0.42 },
+      { r: 1.08, col: 0xfbbf24, rx: 0.18, rz: -0.78 }
+    ].forEach((cfg) => {
+      const rMesh = new THREE.Mesh(
+        new THREE.TorusGeometry(cfg.r, 0.011, 8, 64),
+        new THREE.MeshBasicMaterial({ color: cfg.col, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, fog: false })
+      );
+      rMesh.rotation.set(cfg.rx, 0, cfg.rz);
+      gyroGroup.add(rMesh);
+      animRefs.physicsHoloRings.push(rMesh);
+    });
+
+    // Orthogonal Electromagnetic Wave (along Z axis so viewer at -X sees full wave profile)
+    const waveAxis = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.008, 0.008, 2.1, 8),
+      new THREE.MeshBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, fog: false })
+    );
+    waveAxis.rotation.x = Math.PI / 2;
+    physicsSub.add(waveAxis);
+
+    animRefs.physicsWaveBeadsE = [];
+    animRefs.physicsWaveBeadsB = [];
+    const beadGeo = new THREE.SphereGeometry(0.032, 10, 8);
+    const eMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, fog: false });
+    const bMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, fog: false });
+    for (let i = 0; i < 22; i++) {
+      const z = -1.0 + (i / 21) * 2.0;
+      const eBead = new THREE.Mesh(beadGeo, eMat);
+      eBead.position.set(0, 0, z);
+      const bBead = new THREE.Mesh(beadGeo, bMat);
+      bBead.position.set(0, 0, z);
+      physicsSub.add(eBead, bBead);
+      animRefs.physicsWaveBeadsE.push(eBead);
+      animRefs.physicsWaveBeadsB.push(bBead);
+    }
+
+    // 6. Biology Hologram Suite (3D Double Helix DNA + Complementary Base Pairs + Nucleic Acid Nucleotides)
+    const biologySub = new THREE.Group();
+    biologySub.position.set(wellPos.x, GLOBE_Y, wellPos.z);
+    biologySub.visible = false;
+    holoGroup.add(biologySub);
+    animRefs.biologyHoloSub = biologySub;
+
+    const dnaGroup = new THREE.Group();
+    dnaGroup.rotation.z = 0.24;
+    biologySub.add(dnaGroup);
+    animRefs.biologyDnaGroup = dnaGroup;
+
+    const strandPtsA = [];
+    const strandPtsB = [];
+    const rungCount = 14;
+    const dnaHeight = 1.65;
+    const dnaRadius = 0.34;
+    const turns = 1.65;
+    const nodeGeo = new THREE.SphereGeometry(0.036, 10, 8);
+    const bondGeo = new THREE.SphereGeometry(0.022, 8, 6);
+    const atMatA = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, fog: false });
+    const atMatT = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, fog: false });
+    const gcMatG = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, fog: false });
+    const gcMatC = new THREE.MeshBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, fog: false });
+
+    for (let i = 0; i <= 28; i++) {
+      const u = i / 28;
+      const y = (u - 0.5) * dnaHeight;
+      const a = u * Math.PI * 2 * turns;
+      strandPtsA.push(new THREE.Vector3(Math.cos(a) * dnaRadius, y, Math.sin(a) * dnaRadius));
+      strandPtsB.push(new THREE.Vector3(Math.cos(a + Math.PI) * dnaRadius, y, Math.sin(a + Math.PI) * dnaRadius));
+    }
+    const backboneMatA = new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, fog: false });
+    const backboneMatB = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, fog: false });
+    dnaGroup.add(
+      new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(strandPtsA), 48, 0.022, 6, false), backboneMatA),
+      new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(strandPtsB), 48, 0.022, 6, false), backboneMatB)
+    );
+
+    for (let i = 0; i < rungCount; i++) {
+      const u = (i + 0.5) / rungCount;
+      const y = (u - 0.5) * dnaHeight;
+      const a = u * Math.PI * 2 * turns;
+      const pA = new THREE.Vector3(Math.cos(a) * dnaRadius, y, Math.sin(a) * dnaRadius);
+      const pB = new THREE.Vector3(Math.cos(a + Math.PI) * dnaRadius, y, Math.sin(a + Math.PI) * dnaRadius);
+      const mid = pA.clone().lerp(pB, 0.5);
+      const isGC = i % 2 === 0;
+      const halfGeo = new THREE.CylinderGeometry(0.015, 0.015, dnaRadius * 0.92, 6);
+
+      const segA = new THREE.Mesh(halfGeo, isGC ? gcMatG : atMatA);
+      segA.position.copy(pA).lerp(mid, 0.5);
+      segA.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), mid.clone().sub(pA).normalize());
+
+      const segB = new THREE.Mesh(halfGeo, isGC ? gcMatC : atMatT);
+      segB.position.copy(pB).lerp(mid, 0.5);
+      segB.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), mid.clone().sub(pB).normalize());
+
+      const phosA = new THREE.Mesh(nodeGeo, backboneMatA);
+      phosA.position.copy(pA);
+      const phosB = new THREE.Mesh(nodeGeo, backboneMatB);
+      phosB.position.copy(pB);
+      const hBond = new THREE.Mesh(bondGeo, new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, fog: false }));
+      hBond.position.copy(mid);
+
+      dnaGroup.add(segA, segB, phosA, phosB, hBond);
+    }
+
+    // Orbiting Nucleic Acid / Nucleotide Units (Phosphate + Pentose + Base)
+    animRefs.biologyNucleotides = [];
+    const nucColors = [0x34d399, 0x38bdf8, 0xf472b6];
+    for (let i = 0; i < 3; i++) {
+      const nuc = new THREE.Group();
+      const pentose = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.11, 0.035, 5),
+        new THREE.MeshBasicMaterial({ color: 0x5eead4, wireframe: true, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, fog: false })
+      );
+      pentose.rotation.x = Math.PI / 2;
+      const phosphate = new THREE.Mesh(
+        new THREE.SphereGeometry(0.055, 10, 8),
+        new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, fog: false })
+      );
+      phosphate.position.set(-0.16, 0.08, 0);
+      const basePlate = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.085, 0.085, 0.025, 6),
+        new THREE.MeshBasicMaterial({ color: nucColors[i], transparent: true, opacity: 0.82, blending: THREE.AdditiveBlending, fog: false })
+      );
+      basePlate.position.set(0.16, -0.04, 0);
+      basePlate.rotation.x = Math.PI / 2;
+      nuc.add(pentose, phosphate, basePlate);
+      biologySub.add(nuc);
+      animRefs.biologyNucleotides.push(nuc);
+    }
+
+    animRefs.biologyBioRings = [];
+    [0.98, 1.24].forEach((rad, idx) => {
+      const bioRing = new THREE.Mesh(
+        new THREE.TorusGeometry(rad, 0.008, 6, 64),
+        new THREE.MeshBasicMaterial({ color: idx ? 0x38bdf8 : 0x34d399, transparent: true, opacity: 0.36, blending: THREE.AdditiveBlending, fog: false })
+      );
+      bioRing.rotation.set(Math.PI / 2 - 0.22 + idx * 0.44, 0.18, 0);
+      biologySub.add(bioRing);
+      animRefs.biologyBioRings.push(bioRing);
+    });
   }
 
   function createBubbleSystem(THREE, root) {
@@ -1318,9 +1555,10 @@
       }
 
       const t = (now - start) * 0.001;
+      const hasActiveSubjectPage = !!document.querySelector('[data-subject-page]:not([hidden])');
       const inLessonStage = document.body.classList.contains('in-subject')
         && !document.body.classList.contains('is-walking')
-        && document.getElementById('lessonSelectScreen')?.hidden;
+        && hasActiveSubjectPage;
       const inFocusMode = document.body.classList.contains('display-focus-mode');
       // Pause rendering background 3D lab while inside a 3D lesson canvas or Focus mode
       if (!inLessonStage && !inFocusMode) {
@@ -1333,7 +1571,8 @@
   }
 
   function focusRoom(roomId, onArrived) {
-    const key = ROOM_PATHS[roomId] ? roomId : 'home';
+    const normalizedRoom = roomId === 'simulation' ? 'earth' : roomId;
+    const key = ROOM_PATHS[normalizedRoom] ? normalizedRoom : 'home';
     camState.onArrived = typeof onArrived === 'function' ? onArrived : null;
 
     // Instant fallback in headless/automated test environments, Focus/reduced-motion modes, or if WebGL isn't ready
@@ -1443,11 +1682,25 @@
     } catch (_) {}
   }
 
+  function setHologramMode(mode) {
+    const next = ['earth', 'physics', 'biology'].includes(mode) ? mode : 'earth';
+    if (animRefs.holoMode !== next) {
+      animRefs.holoMode = next;
+      animRefs.holoTransition = 0.05;
+      const colors = { earth: 0x2dd4bf, physics: 0x60a5fa, biology: 0x34d399 };
+      if (animRefs.earthBaseDisc?.material) animRefs.earthBaseDisc.material.color.setHex(colors[next]);
+      if (animRefs.earthBeamCone?.material) animRefs.earthBeamCone.material.color.setHex(colors[next]);
+      global.dispatchEvent(new CustomEvent('omnilab:holochange', { detail: { mode: next } }));
+    }
+  }
+
   global.OmniLabBackdrop = {
     init,
     focusRoom,
     skipWalk,
     setChemistryLiquidColor,
+    setHologramMode,
+    getHologramMode: () => animRefs.holoMode || 'earth',
     getCurrentRoom: () => camState.currentRoom
   };
 })(window);
