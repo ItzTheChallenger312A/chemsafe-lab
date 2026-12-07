@@ -276,7 +276,8 @@ function srEarthSceneKit(THREE, lesson, sim, options = {}){
   function finishFrame(time, state, delta, controls, layout = {}){
     const t = srNum(state.visualTime, time * .001);
     updateLanguage(state);
-    updateHud(state);
+    const hideHud = Boolean(layout.hideHud);
+    hud.sprite.visible = !hideHud;
     const aspect = camera.aspect || 1;
     const narrow = aspect < 1;
     const compact = aspect < 1.32;
@@ -289,11 +290,14 @@ function srEarthSceneKit(THREE, lesson, sim, options = {}){
     const py = basePosition?.[1] ?? (narrow ? -1.25 : compact ? -.35 : 0);
     const pz = basePosition?.[2] ?? 0;
     root.position.set(px, py + (reducedMotion ? 0 : Math.sin(t * .22) * .012), pz);
-    const panelScale = narrow ? srNum(layout.narrowHudScale, 1.12) : compact ? srNum(layout.compactHudScale, .6) : srNum(layout.hudScale, .67);
-    hud.sprite.scale.set(3.95 * panelScale, 2.625 * panelScale, 1);
-    const hudPosition = narrow ? layout.narrowHudPosition : compact ? layout.compactHudPosition : layout.hudPosition;
-    hud.sprite.position.set(hudPosition?.[0] ?? (narrow ? 0 : compact ? 0 : 3.45), hudPosition?.[1] ?? (narrow ? 1.05 : compact ? 2.5 : .03), hudPosition?.[2] ?? -8.4);
-    hud.sprite.material.opacity = .98 * (1 - focusBlend * .42);
+    if (!hideHud){
+      updateHud(state);
+      const panelScale = narrow ? srNum(layout.narrowHudScale, 1.12) : compact ? srNum(layout.compactHudScale, .6) : srNum(layout.hudScale, .67);
+      hud.sprite.scale.set(3.95 * panelScale, 2.625 * panelScale, 1);
+      const hudPosition = narrow ? layout.narrowHudPosition : compact ? layout.compactHudPosition : layout.hudPosition;
+      hud.sprite.position.set(hudPosition?.[0] ?? (narrow ? 0 : compact ? 0 : 3.45), hudPosition?.[1] ?? (narrow ? 1.05 : compact ? 2.5 : .03), hudPosition?.[2] ?? -8.4);
+      hud.sprite.material.opacity = .98 * (1 - focusBlend * .42);
+    }
     const distance = (narrow ? srNum(layout.narrowDistance, 13.7) : compact ? srNum(layout.compactDistance, 13.2) : srNum(layout.distance, 14.2)) * controls.zoom * (state.componentFocus ? .93 : 1);
     srSubjectCamera(THREE, camera, controls, distance);
     camera.updateMatrixWorld(true);

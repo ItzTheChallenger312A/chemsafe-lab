@@ -423,19 +423,23 @@
     tools.querySelectorAll('[data-subject-speed]').forEach(button => {
       button.setAttribute('aria-pressed', String(Math.abs(Number(button.dataset.subjectSpeed) - sim.speed) < .001));
     });
-    const labels = { labels: STEM_UI.labels, 'reset-view': STEM_UI.resetView, cutaway: STEM_UI.cutaway, focus: sim.focus ? STEM_UI.exitFocus : STEM_UI.focus };
+    const labels = { labels: STEM_UI.labels, 'reset-view': STEM_UI.resetView, cutaway: STEM_UI.cutaway, render2d: STEM_UI.view2d, focus: sim.focus ? STEM_UI.exitFocus : STEM_UI.focus };
     tools.querySelectorAll('[data-subject-action]').forEach(button => {
       const action = button.dataset.subjectAction;
       const text = labels[action];
       const span = button.querySelector('span');
       if (span) span.textContent = stemTr(text);
-      button.title = stemTr(text);
+      button.title = action === 'render2d' ? stemTr(STEM_UI.view2dTitle) : stemTr(text);
       if (action === 'labels') button.setAttribute('aria-pressed', String(sim.labels));
       if (action === 'focus') button.setAttribute('aria-pressed', String(sim.focus));
       if (action === 'reset-view') button.hidden = subjectHybrid?.active?.subject !== subject;
+      if (action === 'render2d'){
+        button.setAttribute('aria-pressed', String(Boolean(sim.prefer2d)));
+        button.hidden = !SUBJECT_3D_LESSONS[subject].has(subjectLesson(subject)?.id);
+      }
       if (action === 'cutaway'){
         button.setAttribute('aria-pressed', String(sim.cutaway));
-        button.hidden = subject === 'earth' || !SUBJECT_3D_LESSONS[subject].has(subjectLesson(subject)?.id);
+        button.hidden = Boolean(sim.prefer2d) || subject === 'earth' || !SUBJECT_3D_LESSONS[subject].has(subjectLesson(subject)?.id);
       }
     });
     const hasComponents = subjectComponentList(subject).length > 0;
@@ -610,8 +614,10 @@
     disposeSubjectHybrid(subject);
     const sim = subjectSimulations[subject];
     const lesson = subjectLesson(subject);
-    if (!sim || !lesson || !SUBJECT_3D_LESSONS[subject].has(lesson.id)){
+    if (!sim || !lesson || sim.prefer2d || !SUBJECT_3D_LESSONS[subject].has(lesson.id)){
       setSubjectRenderStatus(subject, '2d');
+      subjectPresentationRefresh(subject);
+      drawSubjectCanvas(subject);
       return;
     }
     setSubjectRenderStatus(subject, 'loading');
@@ -624,7 +630,7 @@
     loadSubject3DBundle(subject).then(THREE => {
       const current = subjectSimulations[subject];
       const screen = els.subjectScreens?.[subject];
-      if (current?._hybridToken !== token || current.lessonIndex !== SUBJECT_LESSONS[subject].indexOf(lesson) || screen?.hidden) return;
+      if (current?._hybridToken !== token || current?.prefer2d || current.lessonIndex !== SUBJECT_LESSONS[subject].indexOf(lesson) || screen?.hidden) return;
       const canvas = document.querySelector(`#${subject}Canvas`);
       const stage = canvas?.closest('.subject-canvas-stage');
       if (!canvas || !stage || typeof buildSubject3DScene !== 'function') throw new Error('3D scene builder unavailable');
@@ -1076,6 +1082,10 @@
       } else if (action.dataset.subjectAction === 'cutaway'){
         sim.cutaway = !sim.cutaway;
         sim.paramPulse = 1;
+      } else if (action.dataset.subjectAction === 'render2d'){
+        sim.prefer2d = !sim.prefer2d;
+        overviewSubjectComponent(subject);
+        openSubjectHybrid(subject);
       }
       subjectPresentationRefresh(subject);
       requestSubjectDraw(subject);
@@ -1180,6 +1190,7 @@
     pulse: 0,
     labels: true,
     cutaway: false,
+    prefer2d: false,
     focus: false,
     selectedComponent: '',
     componentFocus: false,

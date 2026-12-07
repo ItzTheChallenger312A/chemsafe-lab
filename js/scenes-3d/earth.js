@@ -41,21 +41,16 @@
 
   function sceneLayout(){
     return {
-      scale: .82,
-      position: [-1.85, 0, 0],
-      distance: 15.2,
-      compactScale: .64,
-      compactPosition: [-.2, -.65, 0],
-      compactDistance: 14.8,
-      narrowScale: .45,
-      narrowPosition: [0, 1.2, 0],
-      narrowDistance: 16.8,
-      hudScale: .53,
-      hudPosition: [2.25, .02, -8.4],
-      compactHudScale: .5,
-      compactHudPosition: [0, 1.55, -8.4],
-      narrowHudScale: .76,
-      narrowHudPosition: [0, -1.45, -8.4]
+      hideHud: true,
+      scale: 1.0,
+      position: [0, -.04, 0],
+      distance: 12.2,
+      compactScale: .88,
+      compactPosition: [0, -.05, 0],
+      compactDistance: 12.4,
+      narrowScale: .72,
+      narrowPosition: [0, .06, 0],
+      narrowDistance: 13.2
     };
   }
 
@@ -850,21 +845,16 @@
 
   const { TAU, clamp01, fract, hash } = window.OmniLab.math;
   const EARTH_LAYOUT = {
-    scale: .86,
-    position: [-1.55, 0, 0],
-    distance: 14.2,
-    compactScale: .74,
-    compactPosition: [-.35, -.22, 0],
-    compactDistance: 13.4,
-    narrowScale: .56,
-    narrowPosition: [0, -1.38, 0],
-    narrowDistance: 13.8,
-    hudScale: .64,
-    hudPosition: [3.5, .03, -8.4],
-    compactHudScale: .55,
-    compactHudPosition: [0, 2.42, -8.4],
-    narrowHudScale: .84,
-    narrowHudPosition: [0, 1.55, -8.4]
+    hideHud: true,
+    scale: 1.02,
+    position: [0, -.04, 0],
+    distance: 11.8,
+    compactScale: .88,
+    compactPosition: [0, -.04, 0],
+    compactDistance: 12.0,
+    narrowScale: .74,
+    narrowPosition: [0, .05, 0],
+    narrowDistance: 12.6
   };
 
   function normalized(values, index, lesson, fallback) {
@@ -2014,21 +2004,16 @@
 
   function responsiveLayout(){
     return {
-      scale: .9,
-      position: [-1.75, 0, 0],
-      distance: 14.4,
-      hudScale: .66,
-      hudPosition: [3.55, .02, -8.4],
-      compactScale: .72,
-      compactPosition: [-.55, -.15, 0],
-      compactDistance: 13.8,
-      compactHudScale: .55,
-      compactHudPosition: [0, 2.45, -8.4],
-      narrowScale: .46,
-      narrowPosition: [0, 1.55, 0],
-      narrowDistance: 14.6,
-      narrowHudScale: .9,
-      narrowHudPosition: [0, -1.35, -8.4]
+      hideHud: true,
+      scale: 1.02,
+      position: [0, -.04, 0],
+      distance: 12.0,
+      compactScale: .86,
+      compactPosition: [0, -.04, 0],
+      compactDistance: 12.2,
+      narrowScale: .72,
+      narrowPosition: [0, .05, 0],
+      narrowDistance: 12.8
     };
   }
 

@@ -1,11 +1,11 @@
-.subject-view-tools{position:absolute;z-index:6;right:16px;bottom:44px;display:flex;align-items:center;justify-content:flex-end;gap:7px;max-width:calc(100% - 32px);flex-wrap:wrap;pointer-events:none}
-.subject-speed-switch{display:flex;align-items:center;gap:2px;padding:4px;border:1px solid rgba(196,237,214,.16);border-radius:11px;background:rgba(3,12,22,.72);backdrop-filter:blur(12px);pointer-events:auto;box-shadow:0 12px 30px -20px #000}
-.subject-speed-switch button,.subject-tool-btn{min-height:29px;border:1px solid transparent;border-radius:8px;color:#bcd8ca;background:transparent;font:650 9px/1 var(--mono);cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;pointer-events:auto}
-.subject-speed-switch button{padding:0 8px}
+.subject-view-tools{position:absolute;z-index:6;right:16px;bottom:44px;display:flex;align-items:center;justify-content:flex-end;gap:5px;max-width:calc(100% - 32px);flex-wrap:wrap;pointer-events:none}
+.subject-speed-switch{display:flex;align-items:center;gap:2px;padding:3px;border:1px solid rgba(196,237,214,.16);border-radius:11px;background:rgba(3,12,22,.72);backdrop-filter:blur(12px);pointer-events:auto;box-shadow:0 12px 30px -20px #000}
+.subject-speed-switch button,.subject-tool-btn{min-height:28px;border:1px solid transparent;border-radius:8px;color:#bcd8ca;background:transparent;font:650 8.8px/1 var(--mono);cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;pointer-events:auto}
+.subject-speed-switch button{padding:0 7px}
 .subject-speed-switch button:hover,.subject-tool-btn:hover{color:#fff;background:rgba(125,211,252,.1)}
 .subject-speed-switch button[aria-pressed="true"]{color:#052e23;background:#a7f3d0;border-color:#d1fae5;box-shadow:0 5px 14px -9px #34d399}
-.subject-tool-btn{display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-color:rgba(196,237,214,.14);background:rgba(3,12,22,.72);backdrop-filter:blur(12px)}
-.subject-tool-btn svg{width:13px;height:13px;flex:none}
+.subject-tool-btn{display:inline-flex;align-items:center;gap:5px;padding:0 8px;border-color:rgba(196,237,214,.14);background:rgba(3,12,22,.72);backdrop-filter:blur(12px)}
+.subject-tool-btn svg{width:12px;height:12px;flex:none}
 .subject-tool-btn[aria-pressed="true"]{color:#ecfeff;border-color:rgba(103,232,249,.42);background:rgba(8,145,178,.2)}
 .subject-tool-btn[hidden]{display:none}
 .subject-3d-status{display:none!important}

@@ -1348,7 +1348,7 @@ body.reduce-motion *::after {
 }
 .sim-room-stage-spacer {
   flex: 1;
-  min-height: clamp(180px, 34vh, 340px);
+  min-height: clamp(220px, 40vh, 380px);
   pointer-events: none;
 }
 body.display-focus-mode .sim-room-stage-spacer {

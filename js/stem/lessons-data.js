@@ -1980,8 +1980,8 @@ const SUBJECT_LESSONS = {
     if (sim.labels){
       const labelWidth = width < 620 ? 132 : 180;
       const labelHeight = width < 620 ? 30 : 32;
-      const top = 16;
-      const bottom = Math.max(top + labelHeight, height - (width < 620 ? 78 : 16));
+      const top = width < 620 ? 16 : 56;
+      const bottom = Math.max(top + labelHeight, height - 86);
       const columns = [[], []];
       entries.forEach(entry => {
         const point = points.get(entry.component.key);
@@ -2037,6 +2037,8 @@ const SUBJECT_LESSONS = {
     componentClose: ['Đóng thẻ thông tin', 'Close information card', '关闭信息卡', '情報カードを閉じる', '정보 카드 닫기', 'Fermer la fiche'],
     resetView: ['Đặt lại góc nhìn', 'Reset view', '重置视角', '視点をリセット', '시점 초기화', 'Réinitialiser la vue'],
     cutaway: ['Mặt cắt X-ray', 'X-ray cutaway', 'X 光剖面', 'X 線断面', 'X-ray 단면', 'Coupe radiographique'],
+    view2d: ['2D', '2D', '2D', '2D', '2D', '2D'],
+    view2dTitle: ['Chuyển chế độ 2D / 3D', 'Switch 2D / 3D view', '切换 2D / 3D 视图', '2D / 3D 表示を切替', '2D / 3D 보기 전환', 'Basculer vue 2D / 3D'],
     focus: ['Chế độ tập trung', 'Focus mode', '专注模式', '集中モード', '집중 모드', 'Mode concentration'],
     exitFocus: ['Thoát tập trung', 'Exit focus', '退出专注', '集中モードを終了', '집중 모드 종료', 'Quitter la concentration'],
     tokamakAssembly: ['Lắp ghép Tokamak', 'Tokamak assembly', '托卡马克装配', 'トカマク組み立て', '토카막 조립', 'Assemblage du tokamak'],
