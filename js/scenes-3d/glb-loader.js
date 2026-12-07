@@ -38,70 +38,148 @@
     };
   }
 
-  function buildTextures(gltf, binBuffer, THREE) {
-    if (!gltf.textures || !gltf.images) return [];
-    return gltf.textures.map((texDef) => {
-      const imgDef = gltf.images[texDef.source];
+  function buildTextureGetter(gltf, binBuffer, THREE, maxAnisotropy) {
+    if (!gltf.textures || !gltf.images) return () => null;
+    const cache = new Map();
+    const aniso = Math.min(8, Math.max(1, maxAnisotropy || 4));
+    return function getTex(texInfo, isSRGB) {
+      if (!texInfo || texInfo.index === undefined) return null;
+      const texDef = gltf.textures[texInfo.index];
+      if (!texDef) return null;
+      const srcIdx = texDef.source;
+      const key = `${srcIdx}:${isSRGB ? 'srgb' : 'lin'}`;
+      if (cache.has(key)) return cache.get(key);
+
+      const imgDef = gltf.images[srcIdx];
       if (!imgDef || imgDef.bufferView === undefined) return null;
       const bv = gltf.bufferViews[imgDef.bufferView];
       const bytes = new Uint8Array(binBuffer, bv.byteOffset || 0, bv.byteLength);
       const blob = new Blob([bytes], { type: imgDef.mimeType || 'image/png' });
       const url = URL.createObjectURL(blob);
       const tex = new THREE.Texture();
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.anisotropy = aniso;
+      tex.generateMipmaps = true;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      if (isSRGB && THREE.SRGBColorSpace) {
+        tex.colorSpace = THREE.SRGBColorSpace;
+      } else if (!isSRGB && THREE.NoColorSpace) {
+        tex.colorSpace = THREE.NoColorSpace;
+      }
       const img = new Image();
       img.onload = () => {
         tex.image = img;
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.RepeatWrapping;
-        if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
         tex.needsUpdate = true;
+        URL.revokeObjectURL(url);
       };
       img.src = url;
+      cache.set(key, tex);
       return tex;
-    });
+    };
   }
 
-  function buildMaterials(gltf, textures, THREE) {
+  function buildMaterials(gltf, getTex, THREE) {
     if (!gltf.materials || !gltf.materials.length) {
       return [new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5 })];
     }
+    const PhysMat = THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial;
     return gltf.materials.map((m) => {
       const pbr = m.pbrMetallicRoughness || {};
       const base = pbr.baseColorFactor || [1, 1, 1, 1];
       const emissive = m.emissiveFactor || [0, 0, 0];
       const alpha = base[3] !== undefined ? base[3] : 1;
       const isTransparent = m.alphaMode === 'BLEND' || alpha < 0.99;
-      const baseTex = pbr.baseColorTexture && textures[pbr.baseColorTexture.index]
-        ? textures[pbr.baseColorTexture.index]
-        : null;
+      const baseTex = getTex(pbr.baseColorTexture, true);
+      const mrTex = getTex(pbr.metallicRoughnessTexture, false);
+      const normTex = getTex(m.normalTexture, false);
+      const occTex = getTex(m.occlusionTexture, false);
+      const emissiveTex = getTex(m.emissiveTexture, true);
 
       const matName = (m.name || '').toLowerCase();
       const isGlass = isTransparent && matName.includes('glass');
       const isDomeGlass = isTransparent && matName.includes('domeglass');
-      const emissiveTex = m.emissiveTexture && textures[m.emissiveTexture.index]
-        ? textures[m.emissiveTexture.index]
-        : null;
+      const isHallFloor = matName.includes('hall_epoxyfloor');
+      const isObsidianFloor = matName.includes('obsidianfloor');
+      const isEpoxyFloor = isHallFloor || isObsidianFloor || matName.includes('epoxyfloor');
+      const isTealPaint = matName.includes('tealframe') || matName.includes('tealpipe');
+      const isBenchResin = matName.includes('benchresin');
+      const isWeatheredSteel = matName.includes('weatheredsteel');
 
-      return new THREE.MeshStandardMaterial({
+      const defaultMetal = mrTex ? 1.0 : 0.0;
+      const defaultRough = mrTex ? 1.0 : 0.6;
+      const metalVal = isDomeGlass ? 0.02 : (isGlass ? 0.04 : (pbr.metallicFactor !== undefined ? pbr.metallicFactor : defaultMetal));
+      const roughVal = isDomeGlass ? 0.22 : (isGlass ? 0.04 : (pbr.roughnessFactor !== undefined ? pbr.roughnessFactor : defaultRough));
+
+      const params = {
         name: m.name || '',
         color: new THREE.Color(base[0], base[1], base[2]),
         map: baseTex,
-        metalness: isDomeGlass ? 0.02 : (isGlass ? 0.08 : (pbr.metallicFactor !== undefined ? pbr.metallicFactor : 0.0)),
-        roughness: isDomeGlass ? 0.22 : (isGlass ? 0.05 : (pbr.roughnessFactor !== undefined ? pbr.roughnessFactor : 0.6)),
-        envMapIntensity: isDomeGlass ? 0.08 : (isGlass ? 1.55 : ((m.name === 'Lab_BenchResin' || (pbr.metallicFactor || 0) > 0.5) ? 1.35 : 0.85)),
+        metalness: metalVal,
+        roughness: roughVal,
+        roughnessMap: mrTex,
+        metalnessMap: mrTex,
+        normalMap: normTex,
+        aoMap: occTex,
+        envMapIntensity: isDomeGlass
+          ? 0.08
+          : isGlass
+            ? 1.75
+            : isHallFloor
+              ? 1.25
+              : isObsidianFloor
+                ? 1.20
+                : isEpoxyFloor
+                  ? 1.05
+                  : isWeatheredSteel
+                    ? 1.05
+                    : isTealPaint
+                      ? 0.92
+                      : isBenchResin
+                        ? 0.88
+                        : (metalVal > 0.5 ? 1.15 : 0.78),
         emissive: new THREE.Color(emissive[0], emissive[1], emissive[2]),
         emissiveMap: emissiveTex,
         emissiveIntensity: (m.extensions && m.extensions.KHR_materials_emissive_strength)
           ? m.extensions.KHR_materials_emissive_strength.emissiveStrength
           : 1.0,
         transparent: isTransparent,
-        opacity: isDomeGlass ? 0.06 : (isGlass ? Math.max(0.22, alpha) : alpha),
+        opacity: isDomeGlass ? 0.06 : (isGlass ? Math.max(0.14, alpha) : alpha),
         depthWrite: !isTransparent
-      });
+      };
+
+      if (normTex && m.normalTexture && m.normalTexture.scale !== undefined) {
+        params.normalScale = new THREE.Vector2(m.normalTexture.scale, m.normalTexture.scale);
+      }
+
+      if (PhysMat === THREE.MeshPhysicalMaterial && ((isGlass && !isDomeGlass) || isEpoxyFloor || isTealPaint || isBenchResin)) {
+        if (isGlass && !isDomeGlass) {
+          params.clearcoat = 1.0;
+          params.clearcoatRoughness = 0.04;
+          params.reflectivity = 0.92;
+        } else if (isHallFloor || isObsidianFloor) {
+          params.clearcoat = 0.70;
+          params.clearcoatRoughness = 0.16;
+          params.reflectivity = 0.65;
+        } else if (isEpoxyFloor) {
+          params.clearcoat = 0.52;
+          params.clearcoatRoughness = 0.22;
+        } else if (isTealPaint) {
+          params.clearcoat = 0.28;
+          params.clearcoatRoughness = 0.26;
+        } else if (isBenchResin) {
+          params.clearcoat = 0.24;
+          params.clearcoatRoughness = 0.30;
+        }
+        return new PhysMat(params);
+      }
+
+      return new THREE.MeshStandardMaterial(params);
     });
   }
 
-  function parseGLB(arrayBuffer, THREE) {
+  function parseGLB(arrayBuffer, THREE, maxAnisotropy) {
     const view = new DataView(arrayBuffer);
     const magic = view.getUint32(0, true);
     if (magic !== 0x46546c67) {
@@ -130,8 +208,8 @@
       throw new Error('Missing GLTF JSON or BIN chunk');
     }
 
-    const textures = buildTextures(gltf, binBuffer, THREE);
-    const materials = buildMaterials(gltf, textures, THREE);
+    const getTex = buildTextureGetter(gltf, binBuffer, THREE, maxAnisotropy);
+    const materials = buildMaterials(gltf, getTex, THREE);
     const root = new THREE.Group();
     root.name = 'GLBRoot';
 
@@ -195,10 +273,11 @@
   }
 
   global.OmniLabGLB = {
-    loadFromEmbeddedOrUrl: async function (url, THREE) {
-      if (global.__OMNILAB_CROSS_GLB_B64__) {
-        const buf = base64ToArrayBuffer(global.__OMNILAB_CROSS_GLB_B64__);
-        return parseGLB(buf, THREE);
+    loadFromEmbeddedOrUrl: async function (url, THREE, maxAnisotropy) {
+      const embedded = global.__OMNILAB_CROSS_GLB_B64__ || global.__LAB_CROSS_GLB_BASE64__;
+      if (embedded) {
+        const buf = base64ToArrayBuffer(embedded);
+        return parseGLB(buf, THREE, maxAnisotropy);
       }
       // Load embedded base64 script lazily only when opened offline via file:// (avoids blocking HTTP startup)
       if (global.location && global.location.protocol === 'file:') {
@@ -209,13 +288,14 @@
           s.onerror = () => reject(new Error('Embedded GLB script load failed'));
           document.head.appendChild(s);
         });
-        if (global.__OMNILAB_CROSS_GLB_B64__) {
-          return parseGLB(base64ToArrayBuffer(global.__OMNILAB_CROSS_GLB_B64__), THREE);
+        const lateEmbedded = global.__OMNILAB_CROSS_GLB_B64__ || global.__LAB_CROSS_GLB_BASE64__;
+        if (lateEmbedded) {
+          return parseGLB(base64ToArrayBuffer(lateEmbedded), THREE, maxAnisotropy);
         }
       }
       const res = await fetch(url);
       const buf = await res.arrayBuffer();
-      return parseGLB(buf, THREE);
+      return parseGLB(buf, THREE, maxAnisotropy);
     }
   };
 })(window);

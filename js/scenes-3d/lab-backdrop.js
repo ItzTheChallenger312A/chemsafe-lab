@@ -8,7 +8,7 @@
     home: {
       label: 'Hallway trung tâm',
       waypoints: [
-        { x: 0, y: 1.75, z: 4.2, yaw: 0, pitch: -0.02 }
+        { x: 0, y: 1.66, z: 4.45, yaw: 0, pitch: 0.005 }
       ]
     },
     chemistry: {
@@ -65,12 +65,12 @@
 
   const camState = {
     x: 0,
-    y: 1.75,
-    z: 4.2,
+    y: 1.66,
+    z: 4.45,
     yaw: 0,
     yawVel: 0,
     lockedTravelYaw: null,
-    pitch: -0.02,
+    pitch: 0.005,
     roll: 0,
     stepDist: 0,
     queue: [],
@@ -149,15 +149,27 @@
     pmrem.compileEquirectangularShader();
     const envScene = new THREE.Scene();
 
-    // Smooth spherical environment dome guarantees glossy reflections with zero rectangular card edges
-    const envSkyTex = makeCanvasTex(THREE, 256, 128, (ctx, w, h) => {
+    // Overhead crisp white rectangular light panels (cast clean rectangular reflections on floor, glass, and steel)
+    const envSkyTex = makeCanvasTex(THREE, 512, 256, (ctx, w, h) => {
       const g = ctx.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, '#dbeafe');
-      g.addColorStop(0.28, '#38bdf8');
-      g.addColorStop(0.55, '#0f1c2e');
-      g.addColorStop(1, '#08101c');
+      g.addColorStop(0, '#1c2229');
+      g.addColorStop(0.24, '#2a333d');
+      g.addColorStop(0.45, '#7e8c99');
+      g.addColorStop(0.52, '#5c6b78');
+      g.addColorStop(0.72, '#163d52');
+      g.addColorStop(1, '#0d2636');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
+
+      // Elongated soft rectangular ceiling troffers (no circular point glare on floor)
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(w * 0.22, h * 0.08, w * 0.16, h * 0.12);
+      ctx.fillRect(w * 0.62, h * 0.08, w * 0.16, h * 0.12);
+      ctx.fillStyle = 'rgba(241, 248, 255, 0.92)';
+      ctx.fillRect(w * 0.41, h * 0.04, w * 0.18, h * 0.16);
+      ctx.fillStyle = 'rgba(218, 232, 244, 0.45)';
+      ctx.fillRect(w * 0.04, h * 0.36, w * 0.14, h * 0.16);
+      ctx.fillRect(w * 0.82, h * 0.36, w * 0.14, h * 0.16);
     });
     const envSphere = new THREE.Mesh(
       new THREE.SphereGeometry(14, 16, 12),
@@ -165,45 +177,65 @@
     );
     envScene.add(envSphere);
 
-    const rt = pmrem.fromScene(envScene, 0.06);
+    const rt = pmrem.fromScene(envScene, 0.04);
     pmrem.dispose();
     return rt.texture;
   }
 
   function setupLights(THREE, targetScene) {
-    const hemi = new THREE.HemisphereLight(0xf0f8ff, 0x1e293b, 0.95);
+    const hemi = new THREE.HemisphereLight(0xf4f8fc, 0x1e3848, 1.32);
     targetScene.add(hemi);
 
-    // Lightweight directional key light (no expensive 2048px real-time shadow pass on low-end GPUs)
-    const chemKey = new THREE.DirectionalLight(0xf4faff, 1.45);
+    // Subtle directional architectural fill so cinderblock normal maps & door bevels read crisply without floor point hotspots
+    const hallDir = new THREE.DirectionalLight(0xf8fbff, 0.82);
+    hallDir.position.set(1.2, 8.0, 4.5);
+    hallDir.target.position.set(0.0, 0.5, -4.0);
+    targetScene.add(hallDir);
+    targetScene.add(hallDir.target);
+
+    const hallFill = new THREE.DirectionalLight(0xeef5fc, 0.44);
+    hallFill.position.set(-1.5, 6.0, 3.0);
+    hallFill.target.position.set(0.0, 1.2, -5.0);
+    targetScene.add(hallFill);
+    targetScene.add(hallFill.target);
+
+    // Chemistry workbench directional key light
+    const chemKey = new THREE.DirectionalLight(0xf6faff, 1.25);
     chemKey.position.set(-7.5, 4.3, 1.2);
     chemKey.target.position.set(-9.2, 0.9, -1.0);
     targetScene.add(chemKey);
     targetScene.add(chemKey.target);
 
-    // Local luminous glow from Main Reaction Beaker onto polished slate benchtop
-    const beakerGlow = new THREE.PointLight(0x22d3ee, 4.0, 4.8, 1.5);
+    // Local luminous glow from Main Reaction Beaker onto speckled granite benchtop
+    const beakerGlow = new THREE.PointLight(0x22d3ee, 2.6, 4.2, 1.6);
     beakerGlow.position.set(-7.67, 1.32, -0.42);
     targetScene.add(beakerGlow);
     animRefs.chemGlowLight = beakerGlow;
 
     // Local luminous Cherenkov blue glow inside cutaway Reactor Core
-    const nucCoreLight = new THREE.PointLight(0x0ea5e9, 10.5, 11.0, 1.4);
-    nucCoreLight.position.set(0.35, -2.35, -30.2);
+    const nucCoreLight = new THREE.PointLight(0x0ea5e9, 5.8, 10.5, 1.5);
+    nucCoreLight.position.set(0.35, -1.95, -30.2);
     targetScene.add(nucCoreLight);
     animRefs.nucCoreLight = nucCoreLight;
 
     const lights = [
-      { pos: [0, 4.1, 1.0], color: 0xf8fafc, intensity: 6.5, dist: 18 },
-      { pos: [-11.0, 4.1, 0.5], color: 0xccfbf1, intensity: 8.5, dist: 20 },
-      { pos: [10.6, 3.6, 0.0], color: 0xa5f3fc, intensity: 6.4, dist: 19 },
-      { pos: [0.45, 6.2, -24.0], color: 0xffc46b, intensity: 9.5, dist: 15 },
-      { pos: [0, -0.6, -19.0], color: 0xf8fafc, intensity: 7.0, dist: 16 },
-      { pos: [0.35, 1.15, -28.8], color: 0xe2e8f0, intensity: 9.8, dist: 26 }
+      // Stairwell upper bright landing & warm-white basement stairwell visibility
+      { pos: [-1.85, 7.6, -15.0], color: 0xffffff, intensity: 7.5, dist: 15, decay: 1.2 },
+      { pos: [1.85, -1.1, -14.2], color: 0xfff5e4, intensity: 5.5, dist: 13, decay: 1.3 },
+      // Chemistry lab interior neutral crisp white lighting
+      { pos: [-9.8, 4.25, -1.8], color: 0xf5f9fd, intensity: 5.8, dist: 18, decay: 1.4 },
+      { pos: [-13.2, 4.25, 1.2], color: 0xf1f6fb, intensity: 5.4, dist: 18, decay: 1.4 },
+      // Earth / Simulation lab interior: crisp neutral light near desk/chair + cyan accent over hologram well
+      { pos: [8.0, 4.1, -4.6], color: 0xf4f8fc, intensity: 5.6, dist: 16, decay: 1.3 },
+      { pos: [10.6, 3.6, 0.2], color: 0xbef0fc, intensity: 5.4, dist: 18, decay: 1.3 },
+      // Observatory & Nuclear bay lights (high ceiling placement for crisp industrial highlights)
+      { pos: [0.45, 6.2, -24.0], color: 0xffc46b, intensity: 9.5, dist: 15, decay: 1.3 },
+      { pos: [0, -0.5, -19.0], color: 0xf8fafc, intensity: 4.8, dist: 16, decay: 1.4 },
+      { pos: [0.35, 1.85, -29.2], color: 0xedf4fa, intensity: 8.8, dist: 28, decay: 1.3 }
     ];
 
     lights.forEach((cfg) => {
-      const pt = new THREE.PointLight(cfg.color, cfg.intensity, cfg.dist, 1.3);
+      const pt = new THREE.PointLight(cfg.color, cfg.intensity, cfg.dist, cfg.decay ?? 1.3);
       pt.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
       targetScene.add(pt);
     });
@@ -465,7 +497,7 @@
         animRefs.nucControlRods.position.y = animRefs.nucControlRodBaseY + Math.sin(timeSec * 0.55) * 0.14;
       }
       if (animRefs.nucCoreLight) {
-        animRefs.nucCoreLight.intensity = 10.0 + Math.sin(timeSec * 2.4) * 1.4;
+        animRefs.nucCoreLight.intensity = 5.8 + Math.sin(timeSec * 2.4) * 0.8;
       }
       if (animRefs.tokamak) animRefs.tokamak.rotation.y = timeSec * 0.75;
     }
@@ -1581,23 +1613,24 @@
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     if (renderer.toneMapping !== undefined) {
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.18;
+      renderer.toneMappingExposure = 1.12;
     }
 
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x070d16);
-    scene.fog = new THREE.FogExp2(0x070d16, 0.014);
+    scene.background = new THREE.Color(0x09131d);
+    scene.fog = new THREE.FogExp2(0x09131d, 0.0075);
     const envTex = buildLabEnvironment(THREE, renderer);
     if (envTex) {
       scene.environment = envTex;
-      scene.environmentIntensity = 0.95;
+      scene.environmentIntensity = 0.85;
     }
 
     camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 95);
     setupLights(THREE, scene);
     createAstroCelestialSuite(THREE, scene);
 
-    global.OmniLabGLB.loadFromEmbeddedOrUrl('assets/models/lab-cross.glb', THREE)
+    const maxAniso = renderer.capabilities?.getMaxAnisotropy?.() || 4;
+    global.OmniLabGLB.loadFromEmbeddedOrUrl('assets/models/lab-cross.glb', THREE, maxAniso)
       .then((root) => {
         scene.add(root);
         createEarthHoloSuite(THREE, scene, root);
@@ -1831,8 +1864,8 @@
         queue.push({ ...HUB_POINT, autoFace: true });
       }
       // Walk forward to origin, then turn around to face the hallway
-      queue.push({ x: 0, y: 1.75, z: 4.2, yaw: Math.PI, pitch: -0.02, autoFace: true });
-      queue.push({ x: 0, y: 1.75, z: 4.2, yaw: 0, pitch: -0.02, autoFace: false });
+      queue.push({ x: 0, y: 1.66, z: 4.45, yaw: Math.PI, pitch: 0.005, autoFace: true });
+      queue.push({ x: 0, y: 1.66, z: 4.45, yaw: 0, pitch: 0.005, autoFace: false });
     } else if (isSideRoom(key)) {
       const wps = ROOM_PATHS[key].waypoints;
       // Walk forward down the main hall before turning into side wings when starting from home
