@@ -160,8 +160,9 @@
       const homeScreen = document.getElementById('homeScreen');
       if (homeScreen && !homeScreen.hidden) {
         document.body.classList.add('home-exploring');
-        document.body.classList.remove('home-observing');
       }
+      document.body.classList.remove('home-observing');
+      window.OmniLabBackdrop?.skipWalk?.();
     }
     if (persist) safeSetStorage(DISPLAY_MODE_KEY, normalized);
     syncDisplayModeUI();
@@ -175,6 +176,9 @@
   function setReducedMotion(enabled, persist = true) {
     currentReducedMotion = !!enabled;
     document.body.classList.toggle('reduce-motion', currentReducedMotion);
+    if (currentReducedMotion) {
+      window.OmniLabBackdrop?.skipWalk?.();
+    }
     const toggle = document.getElementById('reducedMotionToggle');
     if (toggle) toggle.checked = currentReducedMotion;
     if (persist) safeSetStorage(REDUCED_MOTION_KEY, currentReducedMotion ? 'on' : 'off');

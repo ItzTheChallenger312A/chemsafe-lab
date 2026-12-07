@@ -224,10 +224,18 @@
     }
   }
 
-  function stepCamera(timeSec, dt) {
-    let isMoving = false;
+  function stepWalkQueue(stepDt) {
+    if (camState.queue.length === 0) {
+      camState.yawVel = 0;
+      camState.roll += (0 - camState.roll) * (1 - Math.exp(-8 * stepDt));
+      return false;
+    }
 
-    if (camState.queue.length > 0) {
+    let isMoving = false;
+    let remaining = Math.min(0.28, Math.max(0.001, stepDt));
+    while (remaining > 0.0001 && camState.queue.length > 0) {
+      const slice = Math.min(0.035, remaining);
+      remaining -= slice;
       isMoving = true;
       const target = camState.queue[0];
       const dx = target.x - camState.x;
@@ -235,7 +243,6 @@
       const dz = target.z - camState.z;
       const dist = Math.hypot(dx, dy, dz);
 
-      // Compute travel yaw smoothly without snapping near waypoints
       let desiredYaw = target.yaw;
       if (target.autoFace) {
         if (dist > 0.55) {
@@ -251,19 +258,16 @@
       const yawDiff = shortestAngleDiff(camState.yaw, desiredYaw);
       const pitchDiff = target.pitch - camState.pitch;
 
-      // Damped spring rotation for silky ease-in and ease-out turning
       const yawAccel = yawDiff * SPRING_STIFFNESS - camState.yawVel * SPRING_DAMPING;
-      camState.yawVel += yawAccel * dt;
-      camState.yaw += camState.yawVel * dt;
+      camState.yawVel += yawAccel * slice;
+      camState.yaw += camState.yawVel * slice;
 
-      // Subtle head tilt proportional to angular velocity
       const targetRoll = Math.max(-0.024, Math.min(0.024, camState.yawVel * 0.012));
-      camState.roll += (targetRoll - camState.roll) * (1 - Math.exp(-8 * dt));
+      camState.roll += (targetRoll - camState.roll) * (1 - Math.exp(-8 * slice));
 
-      // Slow down walking slightly while making a sharp turn so it feels natural
       const turnBrake = Math.max(0.25, Math.cos(Math.min(Math.PI * 0.48, Math.abs(yawDiff) * 0.75)));
       const glideSpeed = document.body.classList.contains('home-observing') ? WALK_SPEED : WALK_SPEED * 4;
-      const maxMove = glideSpeed * turnBrake * dt;
+      const maxMove = glideSpeed * turnBrake * slice;
       if (dist > 0.001) {
         const moveRatio = Math.min(1, maxMove / dist);
         camState.x += dx * moveRatio;
@@ -272,7 +276,7 @@
         camState.stepDist += dist * moveRatio;
       }
 
-      camState.pitch += pitchDiff * (1 - Math.exp(-5.0 * dt));
+      camState.pitch += pitchDiff * (1 - Math.exp(-5.0 * slice));
 
       const isFinalStop = camState.queue.length === 1 && !target.autoFace;
       const distThreshold = isFinalStop ? 0.08 : 0.45;
@@ -292,16 +296,20 @@
         if (camState.queue.length === 0) {
           camState.yawVel = 0;
           finishArrival();
+          break;
         }
       }
-    } else {
-      camState.yawVel = 0;
-      camState.roll += (0 - camState.roll) * (1 - Math.exp(-8 * dt));
     }
+    return isMoving;
+  }
+
+  function stepCamera(timeSec, dt, walkDt = dt) {
+    const isMoving = stepWalkQueue(walkDt);
 
     if (camera) {
-      // Natural human footstep bobbing while walking vs subtle idle breathing
-      const walkBobY = isMoving ? Math.sin(camState.stepDist * 3.8) * 0.038 : Math.sin(timeSec * 1.2) * 0.008;
+      // Natural human footstep bobbing while walking vs subtle idle breathing (zero bob in reduced motion)
+      const reduceMotion = document.body.classList.contains('reduce-motion');
+      const walkBobY = isMoving ? Math.sin(camState.stepDist * 3.8) * 0.038 : (reduceMotion ? 0 : Math.sin(timeSec * 1.2) * 0.008);
       const walkSwayX = isMoving ? Math.cos(camState.stepDist * 1.9) * 0.012 : 0;
 
       camera.position.set(camState.x + walkSwayX, camState.y + walkBobY, camState.z);
@@ -344,8 +352,9 @@
     }
     if (inEarthRoom) {
       const mode = animRefs.holoMode || 'earth';
-      animRefs.holoTransition = Math.min(1, (animRefs.holoTransition || 0) + dt * 3.8);
-      const easeScale = 0.72 + 0.28 * (1 - Math.pow(1 - animRefs.holoTransition, 3));
+      const reduceMotion = document.body.classList.contains('reduce-motion');
+      animRefs.holoTransition = reduceMotion ? 1 : Math.min(1, (animRefs.holoTransition || 0) + dt * 3.8);
+      const easeScale = reduceMotion ? 1 : (0.72 + 0.28 * (1 - Math.pow(1 - animRefs.holoTransition, 3)));
 
       if (animRefs.earthBaseDisc) animRefs.earthBaseDisc.rotation.z = timeSec * 0.25;
 
@@ -1627,6 +1636,8 @@
           };
         }).filter((d) => d.leafA || d.leafB);
         createBubbleSystem(THREE, root);
+        applyHologramTheme(animRefs.holoMode || 'earth');
+        syncCameraAndDoorsImmediate();
       })
       .catch(() => {});
 
@@ -1681,7 +1692,7 @@
       let renderMs = 0;
       if (shouldRender) {
         const renderStart = performance.now();
-        stepCamera(t, dt);
+        stepCamera(t, dt, rawDt);
         renderer.render(scene, camera);
         renderMs = performance.now() - renderStart;
         backdropDirty = false;
@@ -1708,23 +1719,56 @@
     requestAnimationFrame(loop);
   }
 
+  function syncCameraAndDoorsImmediate() {
+    backdropDirty = true;
+    if (camera) {
+      camera.position.set(camState.x, camState.y, camState.z);
+      camera.rotation.order = 'YXZ';
+      camera.rotation.y = camState.yaw;
+      camera.rotation.x = camState.pitch;
+      camera.rotation.z = 0;
+    }
+    if (animRefs.doors && animRefs.doors.length) {
+      for (let i = 0; i < animRefs.doors.length; i++) {
+        const d = animRefs.doors[i];
+        const dx = camState.x - d.tx;
+        const dy = camState.y - d.ty;
+        const dz = camState.z - d.tz;
+        const distSq = dx * dx + dy * dy + dz * dz;
+        const shouldOpen = distSq < 22.5 || (camState.currentRoom === d.room && distSq < 42.25);
+        d.open = shouldOpen ? 1 : 0;
+        if (d.axis === 'z') {
+          if (d.leafA) d.leafA.position.z = d.baseA + d.open * d.travelA;
+          if (d.leafB) d.leafB.position.z = d.baseB + d.open * d.travelB;
+        } else {
+          if (d.leafA) d.leafA.position.x = d.baseA + d.open * d.travelA;
+          if (d.leafB) d.leafB.position.x = d.baseB + d.open * d.travelB;
+        }
+      }
+    }
+    if (animRefs.earthHoloGroup) {
+      animRefs.earthHoloGroup.visible = camState.x > 2.2 || camState.currentRoom === 'earth';
+    }
+    if (animRefs.astroGroup) {
+      animRefs.astroGroup.visible = camState.y > 3.2 || camState.currentRoom === 'astronomy';
+    }
+  }
+
   function focusRoom(roomId, onArrived) {
     const normalizedRoom = roomId === 'simulation' ? 'earth' : roomId;
     const key = ROOM_PATHS[normalizedRoom] ? normalizedRoom : 'home';
     camState.onArrived = typeof onArrived === 'function' ? onArrived : null;
     backdropDirty = true;
 
-    const inStaticWorkspace = !document.getElementById('labApp')?.hidden
-      || !document.getElementById('lessonSelectScreen')?.hidden;
-    const isInstantReturnHome = key === 'home' && !document.body.classList.contains('home-observing');
+    const inObserveMode = document.body.classList.contains('home-observing');
 
-    // Instant fallback in headless/automated test environments, Focus/reduced-motion modes, static overlays, or direct hub return
+    // Walking transitions run only inside Observe mode; all direct workspace openings and reduced-motion states snap cleanly
     if (
       !webglReady
       || navigator.webdriver
+      || !inObserveMode
       || document.body.classList.contains('display-focus-mode')
       || document.body.classList.contains('reduce-motion')
-      || ((inStaticWorkspace || isInstantReturnHome) && !document.body.classList.contains('home-observing'))
     ) {
       camState.currentRoom = key;
       const wps = ROOM_PATHS[key].waypoints;
@@ -1733,8 +1777,12 @@
       camState.y = last.y;
       camState.z = last.z;
       camState.yaw = last.yaw;
+      camState.yawVel = 0;
       camState.pitch = last.pitch;
+      camState.roll = 0;
+      camState.lockedTravelYaw = null;
       camState.queue = [];
+      syncCameraAndDoorsImmediate();
       finishArrival();
       return;
     }
@@ -1787,13 +1835,15 @@
       queue.push({ x: 0, y: 1.75, z: 4.2, yaw: 0, pitch: -0.02, autoFace: false });
     } else if (isSideRoom(key)) {
       const wps = ROOM_PATHS[key].waypoints;
-      // Skip duplicate HUB_POINT when coming directly from another room
-      const startIdx = prevRoom !== 'home' ? 1 : 0;
+      // Walk forward down the main hall before turning into side wings when starting from home
+      if (prevRoom === 'home') {
+        queue.push({ ...HUB_POINT, autoFace: true });
+      }
       if (isStairRoom(prevRoom)) {
         queue.push({ x: key === 'chemistry' ? -1.4 : 1.4, y: 1.75, z: -1.35, yaw: 0, pitch: 0, autoFace: true });
       }
-      for (let i = startIdx; i < wps.length; i++) {
-        queue.push({ ...wps[i] });
+      for (let i = 1; i < wps.length; i++) {
+        queue.push({ ...wps[i], autoFace: i < wps.length - 1 });
       }
     } else {
       ROOM_PATHS[key].waypoints.forEach((wp) => queue.push({ ...wp }));
@@ -1809,15 +1859,33 @@
   }
 
   function skipWalk() {
-    if (!camState.queue.length) return;
-    const last = camState.queue[camState.queue.length - 1];
-    camState.x = last.x;
-    camState.y = last.y;
-    camState.z = last.z;
-    camState.yaw = last.yaw;
-    camState.pitch = last.pitch;
+    if (!camState.queue.length && !document.body.classList.contains('is-walking')) return;
+    const wps = ROOM_PATHS[camState.currentRoom]?.waypoints;
+    const fallback = wps?.[wps.length - 1];
+    const last = camState.queue[camState.queue.length - 1] || fallback;
+    if (last) {
+      camState.x = last.x;
+      camState.y = last.y;
+      camState.z = last.z;
+      camState.yaw = last.yaw;
+      camState.pitch = last.pitch;
+    }
+    camState.yawVel = 0;
+    camState.roll = 0;
+    camState.lockedTravelYaw = null;
     camState.queue = [];
+    syncCameraAndDoorsImmediate();
     finishArrival();
+  }
+
+  function applyHologramTheme(mode) {
+    const colors = { earth: 0x2dd4bf, physics: 0x60a5fa, biology: 0x34d399 };
+    const hex = colors[mode] || colors.earth;
+    if (animRefs.earthBaseDisc?.material) animRefs.earthBaseDisc.material.color.setHex(hex);
+    if (animRefs.earthBeamCone?.material) animRefs.earthBeamCone.material.color.setHex(hex);
+    if (animRefs.earthHoloSub) animRefs.earthHoloSub.visible = mode === 'earth';
+    if (animRefs.physicsHoloSub) animRefs.physicsHoloSub.visible = mode === 'physics';
+    if (animRefs.biologyHoloSub) animRefs.biologyHoloSub.visible = mode === 'biology';
   }
 
   function setChemistryLiquidColor(hex) {
@@ -1831,12 +1899,11 @@
 
   function setHologramMode(mode) {
     const next = ['earth', 'physics', 'biology'].includes(mode) ? mode : 'earth';
+    backdropDirty = true;
     if (animRefs.holoMode !== next) {
       animRefs.holoMode = next;
-      animRefs.holoTransition = 0.05;
-      const colors = { earth: 0x2dd4bf, physics: 0x60a5fa, biology: 0x34d399 };
-      if (animRefs.earthBaseDisc?.material) animRefs.earthBaseDisc.material.color.setHex(colors[next]);
-      if (animRefs.earthBeamCone?.material) animRefs.earthBeamCone.material.color.setHex(colors[next]);
+      animRefs.holoTransition = document.body.classList.contains('reduce-motion') ? 1 : 0.05;
+      applyHologramTheme(next);
       global.dispatchEvent(new CustomEvent('omnilab:holochange', { detail: { mode: next } }));
     }
   }

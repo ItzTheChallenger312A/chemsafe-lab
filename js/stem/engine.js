@@ -1541,6 +1541,7 @@
     const canvas = document.querySelector(`#${subject}Canvas`);
     const lesson = subjectLesson(subject);
     const visualTime = Number.isFinite(sim.visualTime) ? sim.visualTime * 1000 : time;
+    sim.reduced = !!(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('reduce-motion'));
     if (subjectHybrid && renderSubjectHybrid(subject, visualTime, delta)) return;
     const sizedCanvas = resizeSubjectCanvas(subject);
     if (!sizedCanvas) return;
@@ -1705,7 +1706,7 @@
     sim.pulse = 1;
     sim.paramPulse = Math.max(sim.paramPulse, .35);
     sim._wfExplainTriggered = false;
-    sim.reduced = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    sim.reduced = !!(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('reduce-motion'));
     renderSubjectSimulation(subject);
     drawSubjectCanvas(subject, sim.visualTime * 1000);
     revealSubjectStage(subject);

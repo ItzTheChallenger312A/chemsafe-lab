@@ -1,6 +1,43 @@
 'use strict';
 
+  var srRenderState = { prefer2d: false, reduced: false, fastParticles: false };
+  var srBackCache = new Map();
+
+  function srSyncRenderState(sim) {
+    srRenderState.prefer2d = !!(sim && sim.prefer2d);
+    srRenderState.reduced = !!(sim && sim.reduced);
+    srRenderState.fastParticles = srRenderState.prefer2d || srRenderState.reduced;
+  }
+
   function srBack(ctx, w, h, a, b) {
+    var rw = Math.max(1, Math.round(w));
+    var rh = Math.max(1, Math.round(h));
+    var key = rw + "|" + rh + "|" + (a || "") + "|" + (b || "");
+    if (typeof document !== "undefined") {
+      var cached = srBackCache.get(key);
+      if (!cached) {
+        cached = document.createElement("canvas");
+        cached.width = rw;
+        cached.height = rh;
+        var bctx = cached.getContext("2d");
+        if (bctx) {
+          srDrawBackGradient(bctx, rw, rh, a, b);
+          if (srBackCache.size >= 8) {
+            var oldest = srBackCache.keys().next().value;
+            srBackCache.delete(oldest);
+          }
+          srBackCache.set(key, cached);
+        }
+      }
+      if (cached && cached.width === rw && cached.height === rh) {
+        ctx.drawImage(cached, 0, 0, w, h);
+        return;
+      }
+    }
+    srDrawBackGradient(ctx, w, h, a, b);
+  }
+
+  function srDrawBackGradient(ctx, w, h, a, b) {
     var g = ctx.createLinearGradient(0, 0, w * 0.25, h);
     g.addColorStop(0, a || "#030711");
     g.addColorStop(1, b || "#09182a");
@@ -41,19 +78,22 @@ function srRoundRect(ctx, x, y, w, h, r) {
 }
 // SUBJECT_EXTENSION_srPanel:START
   function srPanel(ctx, x, y, w, h, fill, stroke, r) {
-    srRoundRect(ctx, x, y, w, h, r === undefined ? 12 : r);
+    var radius = r === undefined ? 12 : r;
+    srRoundRect(ctx, x, y, w, h, radius);
     ctx.fillStyle = fill || "rgba(8,20,36,0.72)";
     ctx.fill();
-    ctx.save();
-    srRoundRect(ctx, x, y, w, h, r === undefined ? 12 : r);
-    ctx.clip();
-    var sheen = ctx.createLinearGradient(x, y, x + w * .7, y + h);
-    sheen.addColorStop(0, "rgba(255,255,255,0.075)");
-    sheen.addColorStop(.42, "rgba(255,255,255,0.018)");
-    sheen.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = sheen;
-    ctx.fillRect(x, y, w, h);
-    ctx.restore();
+    if (!srRenderState.fastParticles && w > 24 && h > 16) {
+      ctx.save();
+      srRoundRect(ctx, x, y, w, h, radius);
+      ctx.clip();
+      var sheen = ctx.createLinearGradient(x, y, x + w * .7, y + h);
+      sheen.addColorStop(0, "rgba(255,255,255,0.075)");
+      sheen.addColorStop(.42, "rgba(255,255,255,0.018)");
+      sheen.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = sheen;
+      ctx.fillRect(x, y, w, h);
+      ctx.restore();
+    }
     if (stroke) {
       ctx.strokeStyle = stroke;
       ctx.lineWidth = 1;
@@ -137,9 +177,10 @@ function srGrid(ctx, w, h, step, color, ox, oy) {
 }
 // SUBJECT_EXTENSION_srStars:START
   function srStars(ctx, w, h, t, count, alpha) {
+    var total = srRenderState.fastParticles ? Math.max(8, Math.round(count * 0.55)) : count;
     ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    for (var i = 0; i < count; i++) {
+    if (!srRenderState.fastParticles) ctx.globalCompositeOperation = "lighter";
+    for (var i = 0; i < total; i++) {
       var depth = 0.25 + srRnd(i, 2) * 0.75;
       var x = srFract(srRnd(i, 1) + t * 0.002 * depth) * w;
       var y = srRnd(i, 3) * h;
@@ -150,7 +191,7 @@ function srGrid(ctx, w, h, step, color, ox, oy) {
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
-      if (i % 11 === 0) {
+      if (!srRenderState.fastParticles && i % 11 === 0) {
         var flare = r * (4.5 + depth * 2);
         ctx.globalAlpha *= .42;
         ctx.strokeStyle = i % 7 === 0 ? "#93c5fd" : "#ffffff";
@@ -172,6 +213,14 @@ function srGrid(ctx, w, h, step, color, ox, oy) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     var strength = alpha || 0.5;
+    if (srRenderState.fastParticles && r <= 24) {
+      ctx.fillStyle = srRGBA(color, strength * 0.42);
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.65, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
     var g = ctx.createRadialGradient(x, y, 0, x, y, r);
     g.addColorStop(0, srRGBA(color, strength * 0.9));
     g.addColorStop(0.14, srRGBA(color, strength * 0.58));
@@ -187,6 +236,27 @@ function srGrid(ctx, w, h, step, color, ox, oy) {
 // SUBJECT_EXTENSION_srDisk:START
   function srDisk(ctx, x, y, r, inner, outer, edge) {
     if (r <= 0) return;
+    // Fast shaded particle dot path (eliminates per-particle radial gradients in 2D)
+    if (typeof outer !== "object" && (r <= 7.5 || (srRenderState.fastParticles && r <= 12))) {
+      ctx.fillStyle = outer || "#f59e0b";
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      if (r >= 2.8) {
+        ctx.fillStyle = inner || "#fff3c4";
+        ctx.beginPath();
+        ctx.arc(x - r * 0.28, y - r * 0.3, Math.max(1, r * 0.42), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (r >= 5 && edge) {
+        ctx.strokeStyle = srRGBA(edge, 0.45);
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      return;
+    }
     ctx.save();
     var g = ctx.createRadialGradient(x - r * 0.32, y - r * 0.38, r * 0.05, x, y, r);
     g.addColorStop(0, inner || "#fff3c4");
@@ -310,6 +380,13 @@ function srTorusPoint(cx, cy, scale, R, r, u, v) {
 
 
 
+const GRAPH_2D_KINDS = new Set([
+  'decay', 'dating', 'binding', 'gamma', 'radiation', 'spectrum', 'hr', 'doppler', 'transit',
+  'layers', 'seismic', 'free-fall', 'projectile', 'incline', 'circular', 'collision', 'hydrostatic',
+  'spring', 'pendulum', 'interference', 'sound-wave', 'refraction', 'coulomb', 'faraday',
+  'enzyme', 'circulation', 'natural-selection', 'genetics-selection'
+]);
+
 function subjectMotionProfile(subject, lesson, sim){
   const kind = lesson?.kind || '';
   const hot = ['overheat', 'passive', 'volcano', 'convection', 'greenhouse', 'red-dwarf', 'sun-life', 'supergiant'].includes(kind);
@@ -319,7 +396,11 @@ function subjectMotionProfile(subject, lesson, sim){
     ? (hot ? ['251,191,36', '110,231,183'] : ['110,231,183', '34,211,238'])
     : subject === 'astronomy'
       ? (hot ? ['251,146,60', '196,181,253'] : ['196,181,253', '103,232,249'])
-      : (hot ? ['251,191,36', '248,113,113'] : ['103,232,249', '253,230,138']);
+      : subject === 'physics'
+        ? ['96,165,250', '52,211,153']
+        : subject === 'biology'
+          ? ['52,211,153', '56,189,248']
+          : (hot ? ['251,191,36', '248,113,113'] : ['103,232,249', '253,230,138']);
   return {
     accent: palette[0],
     secondary: palette[1],
@@ -328,17 +409,21 @@ function subjectMotionProfile(subject, lesson, sim){
       : ['spectrum', 'hr'].includes(kind) ? 'spectral'
         : subject === 'earth' ? 'current' : 'orbit',
     waves,
+    diagram: GRAPH_2D_KINDS.has(kind),
     energy: srClamp(.58 + srParam(sim, 1, .5) * .34 + srNum(sim.paramPulse, 0) * .22, .35, 1)
   };
 }
 
 function drawSubjectMotionOverlay(ctx, subject, lesson, sim, w, h, time){
   if (!ctx || w < 2 || h < 2) return;
-  const t = Math.max(0, time) * .001;
   const pulse = Math.max(0, srNum(sim.paramPulse, 0));
+  const profile = subjectMotionProfile(subject, lesson, sim);
+  if (profile.diagram && pulse <= 0) return;
+
+  const t = Math.max(0, time) * .001;
   const running = sim.running ? 1 : .48;
   const reduced = !!sim.reduced;
-  const profile = subjectMotionProfile(subject, lesson, sim);
+  const prefer2d = !!sim.prefer2d;
   const cx = w * .5;
   const cy = h * .48;
   const radius = Math.min(w, h) * .31;
@@ -348,87 +433,90 @@ function drawSubjectMotionOverlay(ctx, subject, lesson, sim, w, h, time){
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  for (let i = 0; i < 2; i++){
-    const lx = w * (.28 + i * .42) + Math.sin(spin * .19 + i * 2.1) * w * .09;
-    const ly = h * (.3 + i * .28) + Math.cos(spin * .16 + i) * h * .08;
-    const light = ctx.createRadialGradient(lx, ly, 0, lx, ly, Math.max(w, h) * .44);
-    light.addColorStop(0, `rgba(${i ? profile.secondary : profile.accent},${(reduced ? .025 : .052) * running * profile.energy})`);
-    light.addColorStop(.5, `rgba(${profile.accent},${(reduced ? .008 : .018) * running})`);
-    light.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = light;
-    ctx.fillRect(0, 0, w, h);
-  }
-
-  ctx.save();
-  ctx.strokeStyle = `rgba(${profile.accent},${(reduced ? .055 : .085) * running})`;
-  ctx.lineWidth = .8;
-  ctx.setLineDash([2, 11]);
-  ctx.lineDashOffset = -spin * 13;
-  const flowCount = reduced ? 3 : profile.flow === 'current' ? 7 : 5;
-  for (let i = 0; i < flowCount; i++){
-    const f = i / Math.max(1, flowCount - 1);
-    ctx.beginPath();
-    if (profile.flow === 'field'){
-      ctx.ellipse(cx, cy, radius * (.72 + f * .5), radius * (.28 + f * .34), -.22 + Math.sin(spin * .08) * .04, 0, Math.PI * 2);
-    } else if (profile.flow === 'current'){
-      const y = h * (.16 + f * .68);
-      ctx.moveTo(-w * .04, y);
-      ctx.bezierCurveTo(w * .22, y - Math.sin(spin * .22 + i) * h * .07, w * .48, y + Math.cos(spin * .19 + i) * h * .08, w * .7, y - Math.sin(spin * .16 + i) * h * .035);
-      ctx.bezierCurveTo(w * .84, y - h * .02, w * .94, y + h * .04, w * 1.04, y);
-    } else if (profile.flow === 'spectral'){
-      const x = w * (.12 + f * .76);
-      ctx.moveTo(x, h * .16);
-      ctx.bezierCurveTo(x + Math.sin(spin * .35 + i) * w * .035, h * .38, x - Math.cos(spin * .28 + i) * w * .025, h * .66, x, h * .84);
-    } else {
-      ctx.ellipse(cx, cy, radius * (.7 + f * .52), radius * (.28 + f * .42), -.18 + f * .36, 0, Math.PI * 2);
+  if (!profile.diagram) {
+    if (!reduced && !prefer2d) {
+      for (let i = 0; i < 2; i++){
+        const lx = w * (.28 + i * .42) + Math.sin(spin * .19 + i * 2.1) * w * .09;
+        const ly = h * (.3 + i * .28) + Math.cos(spin * .16 + i) * h * .08;
+        const light = ctx.createRadialGradient(lx, ly, 0, lx, ly, Math.max(w, h) * .44);
+        light.addColorStop(0, `rgba(${i ? profile.secondary : profile.accent},${.052 * running * profile.energy})`);
+        light.addColorStop(.5, `rgba(${profile.accent},${.018 * running})`);
+        light.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = light;
+        ctx.fillRect(0, 0, w, h);
+      }
     }
-    ctx.stroke();
-  }
-  ctx.restore();
 
-  const particleCount = reduced ? 14 : 30;
-  for (let i = 0; i < particleCount; i++){
-    const phase = srFract(spin * (.06 + (i % 6) * .006) + i / particleCount);
-    const angle = phase * Math.PI * 2 + subject.length * .21 + (i % 3) * .035;
-    const r = radius * (.62 + srRnd(i, 302) * .72);
-    const flatten = profile.flow === 'current' ? .96 : .63;
-    const x = cx + Math.cos(angle) * r * (profile.flow === 'current' ? 1.42 : 1.12);
-    const y = cy + Math.sin(angle) * r * flatten;
-    const tangent = angle + Math.PI / 2;
-    const tail = radius * (.035 + (i % 5) * .009) * profile.speed;
-    const tailX = x - Math.cos(tangent) * tail;
-    const tailY = y - Math.sin(tangent) * tail * flatten;
-    const gradient = ctx.createLinearGradient(x, y, tailX, tailY);
-    gradient.addColorStop(0, `rgba(${i % 3 ? profile.accent : profile.secondary},${(.2 + profile.energy * .24) * running})`);
-    gradient.addColorStop(.35, `rgba(${profile.secondary},${.1 * running})`);
-    gradient.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.strokeStyle = gradient;
-    ctx.lineWidth = i % 7 === 0 ? 1.8 : .85;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.quadraticCurveTo((x + tailX) * .5 + Math.sin(angle) * 3, (y + tailY) * .5 + Math.cos(angle) * 2, tailX, tailY);
-    ctx.stroke();
-    const shimmer = .7 + .3 * Math.sin(spin * 1.8 + i * 1.7);
-    ctx.fillStyle = `rgba(${i % 3 ? profile.accent : profile.secondary},${(.16 + profile.energy * .17) * running * shimmer})`;
-    ctx.beginPath(); ctx.arc(x, y, i % 7 === 0 ? 3.1 : 1.7, 0, Math.PI * 2); ctx.fill();
-    if (!reduced && i % 7 === 0){
-      ctx.fillStyle = `rgba(255,255,255,${.5 * running})`;
-      ctx.beginPath(); ctx.arc(x, y, .85, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-
-  if (profile.waves && !reduced){
     ctx.save();
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 3; i++){
-      const wave = srFract(spin * .13 + i / 3);
-      const ease = 1 - Math.pow(1 - wave, 3);
-      ctx.strokeStyle = `rgba(${i % 2 ? profile.secondary : profile.accent},${Math.sin(wave * Math.PI) * .15 * running * profile.energy})`;
+    ctx.strokeStyle = `rgba(${profile.accent},${(reduced ? .045 : prefer2d ? .06 : .085) * running})`;
+    ctx.lineWidth = .8;
+    ctx.setLineDash([2, 11]);
+    ctx.lineDashOffset = -spin * 13;
+    const flowCount = reduced ? 2 : prefer2d ? 3 : profile.flow === 'current' ? 6 : 4;
+    for (let i = 0; i < flowCount; i++){
+      const f = i / Math.max(1, flowCount - 1);
       ctx.beginPath();
-      ctx.ellipse(cx, cy, radius * (.35 + ease * .95), radius * (.2 + ease * .66), 0, 0, Math.PI * 2);
+      if (profile.flow === 'field'){
+        ctx.ellipse(cx, cy, radius * (.72 + f * .5), radius * (.28 + f * .34), -.22 + Math.sin(spin * .08) * .04, 0, Math.PI * 2);
+      } else if (profile.flow === 'current'){
+        const y = h * (.16 + f * .68);
+        ctx.moveTo(-w * .04, y);
+        ctx.bezierCurveTo(w * .22, y - Math.sin(spin * .22 + i) * h * .07, w * .48, y + Math.cos(spin * .19 + i) * h * .08, w * .7, y - Math.sin(spin * .16 + i) * h * .035);
+        ctx.bezierCurveTo(w * .84, y - h * .02, w * .94, y + h * .04, w * 1.04, y);
+      } else if (profile.flow === 'spectral'){
+        const x = w * (.12 + f * .76);
+        ctx.moveTo(x, h * .16);
+        ctx.bezierCurveTo(x + Math.sin(spin * .35 + i) * w * .035, h * .38, x - Math.cos(spin * .28 + i) * w * .025, h * .66, x, h * .84);
+      } else {
+        ctx.ellipse(cx, cy, radius * (.7 + f * .52), radius * (.28 + f * .42), -.18 + f * .36, 0, Math.PI * 2);
+      }
       ctx.stroke();
     }
     ctx.restore();
+
+    const particleCount = reduced ? 6 : prefer2d ? 10 : 18;
+    const flatten = profile.flow === 'current' ? .96 : .63;
+    const xMult = profile.flow === 'current' ? 1.42 : 1.12;
+    const tailScale = radius * .04 * profile.speed;
+    const baseAlpha = (.18 + profile.energy * .22) * running;
+    for (let i = 0; i < particleCount; i++){
+      const phase = srFract(spin * (.06 + (i % 6) * .006) + i / particleCount);
+      const angle = phase * Math.PI * 2 + subject.length * .21 + (i % 3) * .035;
+      const r = radius * (.62 + srRnd(i, 302) * .72);
+      const cosA = Math.cos(angle);
+      const sinA = Math.sin(angle);
+      const x = cx + cosA * r * xMult;
+      const y = cy + sinA * r * flatten;
+      const tail = tailScale * (0.75 + (i % 5) * .18);
+      const tailX = x + sinA * tail;
+      const tailY = y - cosA * tail * flatten;
+      const colRgb = i % 3 ? profile.accent : profile.secondary;
+      const shimmer = .7 + .3 * Math.sin(spin * 1.8 + i * 1.7);
+      ctx.strokeStyle = `rgba(${colRgb},${(baseAlpha * .52).toFixed(3)})`;
+      ctx.lineWidth = i % 5 === 0 ? 1.6 : .85;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(tailX, tailY);
+      ctx.stroke();
+      ctx.fillStyle = `rgba(${colRgb},${(baseAlpha * shimmer).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(x, y, i % 5 === 0 ? 2.8 : 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (profile.waves && !reduced && !prefer2d){
+      ctx.save();
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 3; i++){
+        const wave = srFract(spin * .13 + i / 3);
+        const ease = 1 - Math.pow(1 - wave, 3);
+        ctx.strokeStyle = `rgba(${i % 2 ? profile.secondary : profile.accent},${Math.sin(wave * Math.PI) * .15 * running * profile.energy})`;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, radius * (.35 + ease * .95), radius * (.2 + ease * .66), 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
   }
 
   if (pulse > 0){
@@ -442,8 +530,9 @@ function drawSubjectMotionOverlay(ctx, subject, lesson, sim, w, h, time){
       ctx.ellipse(cx, cy, rr, rr * .7, -.08, -Math.PI * .15, Math.PI * 1.35);
       ctx.stroke();
     }
-    for (let i = 0; i < 14; i++){
-      const angle = i / 14 * Math.PI * 2 + ease * .2;
+    const burstRays = prefer2d || reduced ? 8 : 14;
+    for (let i = 0; i < burstRays; i++){
+      const angle = i / burstRays * Math.PI * 2 + ease * .2;
       const r0 = radius * (.42 + ease * .35);
       const r1 = r0 + pulse * (6 + i % 3 * 3);
       ctx.strokeStyle = `rgba(255,255,255,${pulse * .3})`;
@@ -458,6 +547,7 @@ function drawSubjectMotionOverlay(ctx, subject, lesson, sim, w, h, time){
 }
 
 function drawNuclearScene(ctx, lesson, sim, w, h, time, tr) {
+  srSyncRenderState(sim);
   var W = Math.max(1, srNum(w, 1)), H = Math.max(1, srNum(h, 1));
   var p = srProgress(sim), t = srClock(sim, time);
   var a = srVisualParam(sim, lesson, 0, 0.5), b = srVisualParam(sim, lesson, 1, 0.5);
@@ -529,11 +619,16 @@ function srNuclearChain(ctx, w, h, p, t, a, b, tr) {
       var trailU = Math.max(0, u - .22);
       var trailX = pts[j][0] + (pts[next][0] - pts[j][0]) * trailU;
       var trailY = pts[j][1] + (pts[next][1] - pts[j][1]) * trailU;
-      var neutronTrail = ctx.createLinearGradient(trailX, trailY, x, y);
-      neutronTrail.addColorStop(0, "rgba(103,232,249,0)");
-      neutronTrail.addColorStop(.55, "rgba(34,211,238,.48)");
-      neutronTrail.addColorStop(1, "rgba(236,254,255,.95)");
-      ctx.strokeStyle = neutronTrail; ctx.lineWidth = 2.4; ctx.shadowColor = "#22d3ee"; ctx.shadowBlur = 8;
+      if (srRenderState.fastParticles) {
+        ctx.strokeStyle = "rgba(34,211,238,0.68)";
+        ctx.lineWidth = 2.2;
+      } else {
+        var neutronTrail = ctx.createLinearGradient(trailX, trailY, x, y);
+        neutronTrail.addColorStop(0, "rgba(103,232,249,0)");
+        neutronTrail.addColorStop(.55, "rgba(34,211,238,.48)");
+        neutronTrail.addColorStop(1, "rgba(236,254,255,.95)");
+        ctx.strokeStyle = neutronTrail; ctx.lineWidth = 2.4; ctx.shadowColor = "#22d3ee"; ctx.shadowBlur = 8;
+      }
       ctx.beginPath(); ctx.moveTo(trailX, trailY); ctx.lineTo(x, y); ctx.stroke(); ctx.shadowBlur = 0;
       ctx.fillStyle = "#ecfeff";
       ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
@@ -554,6 +649,8 @@ function srNuclearChain(ctx, w, h, p, t, a, b, tr) {
     var burstQ = srClamp((p - 0.5) / 0.5, 0, 1);
     var blast = Math.sin(Math.PI * srClamp(burstQ * 1.12, 0, 1));
     var bx = w * 0.45, by = h * 0.5, maxBurst = Math.hypot(w, h) * 0.58;
+    var sparkCount = srRenderState.fastParticles ? 68 : 140;
+    var debrisCount = srRenderState.fastParticles ? 16 : 32;
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     var core = ctx.createRadialGradient(bx, by, 0, bx, by, Math.min(w, h) * (0.07 + burstQ * 0.3));
@@ -563,13 +660,13 @@ function srNuclearChain(ctx, w, h, p, t, a, b, tr) {
     core.addColorStop(1, "rgba(249,115,22,0)");
     ctx.fillStyle = core;
     ctx.fillRect(0, 0, w, h);
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < (srRenderState.fastParticles ? 6 : 10); i++) {
       var ringR = Math.max(0, burstQ - i * 0.018) * maxBurst * (0.46 + i * 0.062);
       if (ringR <= 0) continue;
       ctx.globalAlpha = blast * (0.82 - i * 0.055);
       srEllipse(ctx, bx, by, ringR, ringR * (0.34 + i * 0.026), -0.1, i % 2 ? "#fbbf24" : "#fb923c", 2.5 + (9 - i) * 0.42);
     }
-    for (i = 0; i < 180; i++) {
+    for (i = 0; i < sparkCount; i++) {
       ang = srRnd(i, 141) * Math.PI * 2;
       speed = 0.18 + srRnd(i, 142) * 0.95;
       d = burstQ * maxBurst * speed;
@@ -597,7 +694,7 @@ function srNuclearChain(ctx, w, h, p, t, a, b, tr) {
       ctx.beginPath(); ctx.arc(ghostX, ghostY, 5 + i * 2.5, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalCompositeOperation = "source-over";
-    for (i = 0; i < 42; i++) {
+    for (i = 0; i < debrisCount; i++) {
       ang = srRnd(i, 145) * Math.PI * 2;
       d = burstQ * maxBurst * (0.22 + srRnd(i, 146) * 0.74);
       x = bx + Math.cos(ang) * d;
@@ -840,31 +937,27 @@ function srNuclearGamma(ctx, w, h, p, t, a, b, tr) {
   }
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
-  for (i = 0; i < 22; i++) {
-    var rayY = cy - bh * 0.45 + bh * 0.9 * i / 21;
+  var gammaPhotons = srRenderState.fastParticles ? 12 : 22;
+  for (i = 0; i < gammaPhotons; i++) {
+    var rayY = cy - bh * 0.45 + bh * 0.9 * i / Math.max(1, gammaPhotons - 1);
     var rayBend = (srRnd(i, 57) - 0.5) * bh * 0.06;
     var photon = srFract(t * (0.34 + a * 0.48) + srRnd(i, 58));
     var stopX = bx + thick * (0.18 + srRnd(i, 59) * 0.72);
     var photonX = sx + 26 + (stopX - sx - 26) * photon;
     var photonY = rayY + rayBend * photon * 0.25;
-    var photonGlow = ctx.createLinearGradient(photonX - 22, photonY, photonX + 3, photonY);
-    photonGlow.addColorStop(0, "rgba(232,121,249,0)");
-    photonGlow.addColorStop(0.72, "rgba(240,171,252,0.34)");
-    photonGlow.addColorStop(1, "rgba(255,255,255,0.92)");
-    ctx.strokeStyle = photonGlow; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(photonX - 22, photonY); ctx.lineTo(photonX, photonY); ctx.stroke();
+    ctx.strokeStyle = "rgba(240,171,252,0.45)"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(photonX - 20, photonY); ctx.lineTo(photonX, photonY); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    ctx.beginPath(); ctx.arc(photonX, photonY, 1.8, 0, Math.PI * 2); ctx.fill();
     if (photon > 0.86) {
       var impact = (photon - 0.86) / 0.14;
-      ctx.strokeStyle = "rgba(253,224,71," + (1 - impact) * 0.48 + ")";
+      ctx.strokeStyle = "rgba(253,224,71," + ((1 - impact) * 0.48).toFixed(3) + ")";
       ctx.beginPath(); ctx.arc(stopX, photonY, 2 + impact * 7, 0, Math.PI * 2); ctx.stroke();
     }
   }
   var shieldSweep = cy - bh * 0.48 + bh * 0.96 * srFract(t * 0.19);
-  var shieldGlow = ctx.createLinearGradient(0, shieldSweep - 22, 0, shieldSweep + 22);
-  shieldGlow.addColorStop(0, "rgba(148,163,184,0)");
-  shieldGlow.addColorStop(0.5, "rgba(226,232,240,0.14)");
-  shieldGlow.addColorStop(1, "rgba(148,163,184,0)");
-  ctx.fillStyle = shieldGlow; ctx.fillRect(bx - 2, shieldSweep - 22, thick + 8, 44);
+  ctx.fillStyle = "rgba(226,232,240,0.08)";
+  ctx.fillRect(bx - 2, shieldSweep - 10, thick + 8, 20);
   ctx.restore();
   for (i = 0; i < 5; i++) {
     var ox = i * 5, oy = -i * 4;
@@ -891,32 +984,34 @@ function srNuclearDecay(ctx, w, h, p, t, a, b, tr) {
   for (var j = 0; j < 4; j++) for (var i = 0; i < 7; i++) {
     var id = j * 7 + i, x = cx + (i - 3) * rr * 0.24, y = cy + (j - 1.5) * rr * 0.21;
     if (Math.hypot(x - cx, y - cy) > rr * 0.85) continue;
-    if (srRnd(id, 61) > ratio) {
+    var threshold = srRnd(id, 61);
+    var alive = threshold <= ratio;
+    if (alive) {
       ctx.fillStyle = "#5eead4"; ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#ccfbf1"; ctx.beginPath(); ctx.arc(x - 1.5, y - 1.5, 2, 0, Math.PI * 2); ctx.fill();
     } else {
       ctx.fillStyle = "rgba(100,116,139,0.45)"; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1; ctx.stroke();
+      if (ratio - threshold > -0.05 && ratio - threshold < 0) {
+        ctx.strokeStyle = "rgba(94,234,212,0.75)";
+        ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.stroke();
+      }
     }
   }
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
   ctx.strokeStyle = "rgba(94,234,212,0.24)"; ctx.lineWidth = 1; ctx.setLineDash([3, 8]);
   ctx.lineDashOffset = -t * 8; ctx.beginPath(); ctx.arc(cx, cy, rr * 1.04, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-  for (i = 0; i < 18; i++) {
+  var emissionCount = srRenderState.fastParticles ? 8 : 16;
+  for (i = 0; i < emissionCount; i++) {
     var emission = srFract(t * (0.12 + srRnd(i, 62) * 0.12) + srRnd(i, 63));
     var emissionAngle = srRnd(i, 64) * Math.PI * 2 + emission * 0.32;
     var emissionRadius = rr * (0.22 + emission * 0.94);
     var ex = cx + Math.cos(emissionAngle) * emissionRadius;
     var ey = cy + Math.sin(emissionAngle) * emissionRadius * 0.92;
     var emissionAlpha = Math.sin(emission * Math.PI) * (0.12 + ratio * 0.42);
-    ctx.fillStyle = "rgba(153,246,228," + emissionAlpha + ")";
+    ctx.fillStyle = "rgba(153,246,228," + emissionAlpha.toFixed(3) + ")";
     ctx.beginPath(); ctx.arc(ex, ey, 1.2 + (1 - emission) * 1.8, 0, Math.PI * 2); ctx.fill();
-  }
-  for (i = 0; i < 3; i++) {
-    var decayWave = srFract(t * 0.11 + i / 3);
-    ctx.strokeStyle = "rgba(45,212,191," + Math.sin(decayWave * Math.PI) * 0.1 + ")";
-    ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, rr * (0.72 + decayWave * 0.48), 0, Math.PI * 2); ctx.stroke();
   }
   ctx.restore();
   var gx = w * 0.55, gy = h * 0.18, gw = w * 0.34, gh = h * 0.62;
@@ -926,17 +1021,42 @@ function srNuclearDecay(ctx, w, h, p, t, a, b, tr) {
   for (i = 0; i <= 4; i++) {
     var xx = gx + 36 + i / 4 * (gw - 54), yy = gy + gh - 32 - Math.pow(0.5, i) * (gh - 50);
     ctx.strokeStyle = "rgba(94,234,212,0.18)"; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx, gy + gh - 32); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(94,234,212,0.45)"; ctx.beginPath(); ctx.arc(xx, yy, 2.2, 0, Math.PI * 2); ctx.fill();
     srValue(ctx, i, xx, gy + gh - 17, 10, "#94a3b8", "center", 0);
   }
-  ctx.save(); ctx.strokeStyle = "#2dd4bf"; ctx.lineWidth = 2.5; ctx.beginPath();
+  ctx.save(); ctx.strokeStyle = "rgba(45,212,191,0.34)"; ctx.lineWidth = 2; ctx.beginPath();
   for (i = 0; i <= 80; i++) {
     var u = i / 80, yv = Math.pow(0.5, u * 4);
     xx = gx + 36 + u * (gw - 54); yy = gy + gh - 32 - yv * (gh - 50);
     if (!i) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
   }
   ctx.stroke(); ctx.restore();
-  var px = gx + 36 + cycles / 4 * (gw - 54), py = gy + gh - 32 - ratio * (gh - 50);
-  srHalo(ctx, px, py, 18, "#2dd4bf", 0.25); ctx.fillStyle = "#99f6e4"; ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
+  var uNow = srClamp(cycles / 4, 0, 1);
+  if (uNow > 0.005) {
+    ctx.save();
+    ctx.fillStyle = "rgba(45,212,191,0.14)";
+    ctx.beginPath();
+    ctx.moveTo(gx + 36, gy + gh - 32);
+    for (i = 0; i <= 48; i++) {
+      var ut = uNow * (i / 48), yvt = Math.pow(0.5, ut * 4);
+      ctx.lineTo(gx + 36 + ut * (gw - 54), gy + gh - 32 - yvt * (gh - 50));
+    }
+    ctx.lineTo(gx + 36 + uNow * (gw - 54), gy + gh - 32);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#5eead4"; ctx.lineWidth = 2.6; ctx.beginPath();
+    for (i = 0; i <= 48; i++) {
+      var ut2 = uNow * (i / 48), yvt2 = Math.pow(0.5, ut2 * 4);
+      var cx2 = gx + 36 + ut2 * (gw - 54), cy2 = gy + gh - 32 - yvt2 * (gh - 50);
+      if (!i) ctx.moveTo(cx2, cy2); else ctx.lineTo(cx2, cy2);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+  var px = gx + 36 + uNow * (gw - 54), py = gy + gh - 32 - ratio * (gh - 50);
+  ctx.save(); ctx.strokeStyle = "rgba(153,246,228,0.45)"; ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(gx + 36, py); ctx.lineTo(px, py); ctx.lineTo(px, gy + gh - 32); ctx.stroke(); ctx.restore();
+  srHalo(ctx, px, py, 16, "#2dd4bf", 0.3); ctx.fillStyle = "#ccfbf1"; ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
   srLabel(ctx, tr, ["N/N₀", "N/N₀", "N/N₀", "N/N₀", "N/N₀", "N/N₀"], gx + 12, gy + 12, 12, "#99f6e4");
   srLabel(ctx, tr, ["t/T½", "t/T½", "t/T½", "t/T½", "t/T½", "t/T½"], gx + gw - 12, gy + gh - 5, 11, "#94a3b8", "right");
   srValue(ctx, ratio, w * 0.27, h * 0.82, 23, "#5eead4", "center", 3);
@@ -1002,18 +1122,23 @@ function srNuclearBinding(ctx, w, h, p, t, a, b, tr) {
   function srLocalBinding(x) { return x < 56 ? 8.65 * (1 - Math.exp(-x / 18)) : 8.65 - (x - 56) * 0.023; }
   var be = srLocalBinding(A), energy = be * A * bound;
   var cx = w * 0.27, cy = h * 0.49, r = Math.min(w * 0.2, h * 0.23) * (1.12 - bound * 0.12);
-  srHalo(ctx, cx, cy, r * 2.5, "#a78bfa", bound * 0.24);
-  for (var i = 0; i < 26; i++) {
-    var ang = i * 2.399963 + t * 0.04, rad = Math.sqrt(i / 26) * r;
+  srHalo(ctx, cx, cy, r * 2.4, "#a78bfa", bound * 0.24);
+  var nDots = Math.max(8, Math.min(34, Math.round(6 + a * 28)));
+  for (var i = 0; i < nDots; i++) {
+    var ang = i * 2.399963 + t * 0.04, rad = Math.sqrt((i + 0.5) / nDots) * r;
     var x = cx + Math.cos(ang) * rad, y = cy + Math.sin(ang) * rad * 0.82;
     ctx.fillStyle = i % 2 ? "#c4b5fd" : "#67e8f9";
-    ctx.beginPath(); ctx.arc(x, y, Math.max(4, r * 0.13), 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, Math.max(3.5, r * 0.12), 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = "rgba(3,12,24,0.5)"; ctx.lineWidth = 1; ctx.stroke();
   }
   var gx = w * 0.53, gy = h * 0.16, gw = w * 0.36, gh = h * 0.65;
   srPanel(ctx, gx, gy, gw, gh, "rgba(5,18,31,0.82)", "rgba(167,139,250,0.25)");
   ctx.save(); ctx.translate(gx, gy); ctx.strokeStyle = "rgba(203,213,225,0.45)";
   ctx.beginPath(); ctx.moveTo(36, gh - 32); ctx.lineTo(gw - 18, gh - 32); ctx.moveTo(36, 18); ctx.lineTo(36, gh - 32); ctx.stroke(); ctx.restore();
+  var uFe = (56 - 8) / 232, feX = gx + 36 + uFe * (gw - 54), feY = gy + gh - 32 - 8.65 / 9.5 * (gh - 50);
+  ctx.save(); ctx.setLineDash([2, 4]); ctx.strokeStyle = "rgba(52,211,153,0.42)";
+  ctx.beginPath(); ctx.moveTo(feX, feY); ctx.lineTo(feX, gy + gh - 32); ctx.stroke(); ctx.restore();
+  srLabel(ctx, tr, ["⁵⁶Fe", "⁵⁶Fe", "⁵⁶Fe", "⁵⁶Fe", "⁵⁶Fe", "⁵⁶Fe"], feX, feY - 10, 10, "#6ee7b7", "center");
   ctx.save(); ctx.strokeStyle = "#a78bfa"; ctx.lineWidth = 2.5; ctx.beginPath();
   for (i = 0; i <= 100; i++) {
     var u = i / 100, mass = 8 + u * 232, val = srLocalBinding(mass);
@@ -1022,7 +1147,10 @@ function srNuclearBinding(ctx, w, h, p, t, a, b, tr) {
   }
   ctx.stroke(); ctx.restore();
   var px = gx + 36 + (A - 8) / 232 * (gw - 54), py = gy + gh - 32 - be / 9.5 * (gh - 50);
-  ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = "#f0abfc"; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, gy + gh - 32); ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = "#f0abfc"; ctx.beginPath();
+  ctx.moveTo(gx + 36, py); ctx.lineTo(px, py); ctx.lineTo(px, gy + gh - 32); ctx.stroke(); ctx.restore();
+  var bindPulse = 0.5 + 0.5 * Math.sin(t * 2.2);
+  srHalo(ctx, px, py, 14 + bindPulse * 4, "#f0abfc", 0.25 + bindPulse * 0.15);
   ctx.fillStyle = "#f5d0fe"; ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
   srLabel(ctx, tr, ["BE/A", "BE/A", "BE/A", "BE/A", "BE/A", "BE/A"], gx + 12, gy + 12, 12, "#ddd6fe");
   srLabel(ctx, tr, ["A", "A", "A", "A", "A", "A"], gx + gw - 12, gy + gh - 8, 12, "#94a3b8", "right");
@@ -1057,7 +1185,8 @@ function srNuclearFission(ctx, w, h, p, t, a, b, tr) {
     srEllipse(ctx, cx, cy, rr, rr * (0.38 + i * 0.025), -0.12, i % 2 ? "#fbbf24" : "#fb923c", 3 + (7 - i) * 0.45);
     ctx.restore();
   }
-  for (i = 0; i < 92; i++) {
+  var sparkN = srRenderState.fastParticles ? 42 : 92;
+  for (i = 0; i < sparkN; i++) {
     var ang = srRnd(i, 81) * Math.PI * 2, speed = 0.2 + srRnd(i, 82) * 0.95;
     var d = q * maxR * speed, x = cx + Math.cos(ang) * d, y = cy + Math.sin(ang) * d * 0.68;
     ctx.globalAlpha = burst * (0.35 + srRnd(i, 83) * 0.65);
@@ -1065,7 +1194,8 @@ function srNuclearFission(ctx, w, h, p, t, a, b, tr) {
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.cos(ang) * (5 + q * 16), y - Math.sin(ang) * (5 + q * 16)); ctx.stroke();
   }
   ctx.globalAlpha = 1;
-  for (i = 0; i < 34; i++) {
+  var debrisN = srRenderState.fastParticles ? 16 : 34;
+  for (i = 0; i < debrisN; i++) {
     ang = srRnd(i, 85) * Math.PI * 2; d = q * maxR * (0.25 + srRnd(i, 86) * 0.72);
     x = cx + Math.cos(ang) * d; y = cy + Math.sin(ang) * d * 0.65;
     ctx.save(); ctx.translate(x, y); ctx.rotate(ang + t * (0.4 + srRnd(i, 87)));
@@ -1449,22 +1579,33 @@ function srNuclearModerator(ctx, w, h, p, t, a, b, tr) {
   var rodX = x0 + ww * 0.57, rodBottom = y0 + hh * (0.08 + a * 0.72);
   ctx.fillStyle = "#475569"; srRoundRect(ctx, rodX - 8, y0 - 6, 16, rodBottom - y0 + 12, 4); ctx.fill();
   ctx.fillStyle = "#cbd5e1"; ctx.fillRect(rodX - 12, y0 - 12, 24, 7);
-  var count = 22 + Math.round(b * 55);
+  var count = Math.round((22 + b * 55) * (srRenderState.fastParticles ? 0.55 : 1));
   for (i = 0; i < count; i++) {
     var u = srFract(srRnd(i, 131) + t * (0.035 + p * 0.08));
     var xx = x0 + ww * (0.05 + u * 0.9), yy = y0 + hh * (0.1 + srRnd(i, 132) * 0.8) + Math.sin(u * 38 + i) * 5;
     var absorbed = Math.abs(xx - rodX) < 13 && yy < rodBottom;
     var speed = 1 - u;
+    var col = speed > 0.5 ? "#fb923c" : "#67e8f9";
     ctx.globalAlpha = absorbed ? 0.08 : 0.45 + speed * 0.45;
-    ctx.fillStyle = srMix("#67e8f9", "#fb923c", speed);
+    ctx.fillStyle = col;
     ctx.beginPath(); ctx.arc(xx, yy, 2 + speed, 0, Math.PI * 2); ctx.fill();
-    if (!absorbed) { ctx.strokeStyle = srRGBA(ctx.fillStyle, 0.35); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx + 4 + speed * 7, yy); ctx.stroke(); }
+    if (!absorbed) { ctx.strokeStyle = col; ctx.globalAlpha *= 0.55; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx + 4 + speed * 7, yy); ctx.stroke(); }
   }
   ctx.globalAlpha = 1;
   var gx = w * 0.79, gy = h * 0.2, gw = w * 0.16, gh = h * 0.58;
   srPanel(ctx, gx, gy, gw, gh, "rgba(5,18,31,0.82)", "rgba(125,211,252,0.22)");
   ctx.save(); ctx.translate(gx, gy); ctx.strokeStyle = "rgba(203,213,225,0.4)"; ctx.beginPath(); ctx.moveTo(20, gh - 25); ctx.lineTo(gw - 12, gh - 25); ctx.moveTo(20, 15); ctx.lineTo(20, gh - 25); ctx.stroke(); ctx.restore();
-  ctx.save(); ctx.strokeStyle = "#67e8f9"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(gx + 20, gy + 20); ctx.bezierCurveTo(gx + gw * 0.35, gy + gh * 0.25, gx + gw * 0.52, gy + gh * 0.72, gx + gw - 12, gy + gh - 25); ctx.stroke(); ctx.restore();
+  var xi = 1.6 + (1 - b) * 3.8;
+  ctx.save(); ctx.strokeStyle = "#67e8f9"; ctx.lineWidth = 2.4; ctx.beginPath();
+  for (i = 0; i <= 32; i++) {
+    var uc = i / 32, vx = Math.exp(-xi * uc);
+    var cxm = gx + 20 + uc * (gw - 32), cym = gy + gh - 25 - vx * (gh - 42);
+    if (!i) ctx.moveTo(cxm, cym); else ctx.lineTo(cxm, cym);
+  }
+  ctx.stroke(); ctx.restore();
+  var uSlide = srFract(t * 0.22);
+  var mxSlide = gx + 20 + uSlide * (gw - 32), mySlide = gy + gh - 25 - Math.exp(-xi * uSlide) * (gh - 42);
+  ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(mxSlide, mySlide, 4, 0, Math.PI * 2); ctx.fill();
   srLabel(ctx, tr, ["v", "v", "v", "v", "v", "v"], gx + 10, gy + 12, 12, "#a5f3fc");
   srLabel(ctx, tr, ["x", "x", "x", "x", "x", "x"], gx + gw - 8, gy + gh - 9, 12, "#94a3b8", "right");
   srGauge(ctx, w * 0.12, h * 0.88, w * 0.28, 9, b, "#f97316", "#67e8f9");
@@ -1473,6 +1614,7 @@ function srNuclearModerator(ctx, w, h, p, t, a, b, tr) {
 }
 
 function drawAstronomyScene(ctx, lesson, sim, w, h, time, tr) {
+  srSyncRenderState(sim);
   var W = Math.max(1, srNum(w, 1)), H = Math.max(1, srNum(h, 1));
   var p = srProgress(sim), t = srClock(sim, time);
   var a = srVisualParam(sim, lesson, 0, 0.5), b = srVisualParam(sim, lesson, 1, 0.5);
@@ -2047,16 +2189,24 @@ function srAstroHR(ctx, w, h, p, t, a, b, tr) {
     ctx.fillStyle = "#bae6fd"; ctx.beginPath(); ctx.arc(q[0], q[1], 3 + srRnd(i, 219) * 3, 0, Math.PI * 2); ctx.fill();
   }
   var selTemp = 28000 * Math.pow(2500 / 28000, a), selLum = Math.pow(10, -1.8 + a * 4.6 + b * 0.6);
+  var selCol = selTemp < 3800 ? "#ef4444" : selTemp < 5200 ? "#fb923c" : selTemp < 6200 ? "#fde68a" : selTemp < 9000 ? "#f8fafc" : selTemp < 15000 ? "#93c5fd" : "#60a5fa";
   q = srHRPoint(selTemp, selLum);
   var selectionPulse = 0.5 + 0.5 * Math.sin(t * 2.1);
-  srHalo(ctx, q[0], q[1], 22 + selectionPulse * 5, "#67e8f9", 0.2 + selectionPulse * 0.12);
-  ctx.save(); ctx.strokeStyle = "rgba(103,232,249," + (0.12 + selectionPulse * 0.16) + ")"; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.arc(q[0], q[1], 12 + selectionPulse * 4, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-  ctx.fillStyle = "#ecfeff"; ctx.beginPath(); ctx.arc(q[0], q[1], 5, 0, Math.PI * 2); ctx.fill();
+  ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = srRGBA(selCol, 0.42);
+  ctx.beginPath(); ctx.moveTo(gx + 48, q[1]); ctx.lineTo(q[0], q[1]); ctx.lineTo(q[0], gy + gh - 40); ctx.stroke(); ctx.restore();
+  srHalo(ctx, q[0], q[1], 18 + selectionPulse * 6, selCol, 0.24 + selectionPulse * 0.14);
+  ctx.save(); ctx.strokeStyle = srRGBA(selCol, 0.3 + selectionPulse * 0.25); ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(q[0], q[1], 10 + selectionPulse * 4, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+  ctx.fillStyle = selCol; ctx.beginPath(); ctx.arc(q[0], q[1], 5, 0, Math.PI * 2); ctx.fill();
   srLabel(ctx, tr, ["L", "L", "L", "L", "L", "L"], gx + 18, gy + 12, 14, "#fde68a");
   srLabel(ctx, tr, ["T →", "T →", "T →", "T →", "T →", "T →"], gx + gw - 18, gy + gh - 18, 12, "#cbd5e1", "right");
-  srValue(ctx, selTemp, q[0] + 10, q[1] - 12, 11, "#a5f3fc");
-  srValue(ctx, selLum, q[0] + 10, q[1] + 3, 11, "#fde68a", "left", 1);
+  srLabel(ctx, tr, ["30k K", "30k K", "30k K", "30k K", "30k K", "30k K"], gx + 54, gy + gh - 25, 10, "#93c5fd");
+  srLabel(ctx, tr, ["3k K", "3k K", "3k K", "3k K", "3k K", "3k K"], gx + gw - 52, gy + gh - 25, 10, "#fb923c", "right");
+  var hrBx = q[0] > gx + gw - 102 ? q[0] - 86 : q[0] + 10;
+  var hrBy = srClamp(q[1] - 18, gy + 10, gy + gh - 78);
+  srPanel(ctx, hrBx, hrBy, 76, 34, "rgba(5,18,31,0.88)", srRGBA(selCol, 0.55), 6);
+  srValue(ctx, selTemp, hrBx + 6, hrBy + 6, 10.5, selCol);
+  srValue(ctx, selLum, hrBx + 6, hrBy + 20, 10.5, "#fde68a", "left", 1);
   ctx.restore();
 }
 
@@ -2098,26 +2248,42 @@ function srAstroTransit(ctx, w, h, p, t, a, b, tr) {
   ctx.save();
   srStars(ctx, w, h, t, 36, 0.4);
   var cx = w * 0.37, cy = h * 0.4, R = Math.min(w * 0.17, h * 0.22), ratio = 0.07 + a * 0.2;
-  srHalo(ctx, cx, cy, R * 1.55, "#fbbf24", 0.22); srDisk(ctx, cx, cy, R, "#fff7d6", "#fbbf24", "#f97316");
-  var phase = srFract(t * 0.075) * 2 - 1, px = cx + phase * R * 1.35, py = cy + (b - 0.5) * R * 1.25;
+  var depth = ratio * ratio, impact = Math.abs(b - 0.5) * 1.25;
+  var chord = Math.max(0.25, Math.sqrt(Math.max(0, 1 - impact * impact)));
+  function transitDip(u) {
+    var dNorm = Math.abs(u * 2 - 1) / chord;
+    return dNorm < 1 ? Math.pow(1 - dNorm * dNorm, 0.5) * depth : 0;
+  }
+  var phase = srFract(t * 0.075) * 2 - 1, uCur = (phase + 1) * 0.5, curDip = transitDip(uCur);
+  var px = cx + phase * R * 1.35, py = cy + (b - 0.5) * R * 1.25;
+  srHalo(ctx, cx, cy, R * 1.55, "#fbbf24", 0.22 * (1 - curDip * 2.2));
+  srDisk(ctx, cx, cy, R, "#fff7d6", "#fbbf24", "#f97316");
   srDisk(ctx, px, py, R * ratio, "#111827", "#020617", "#334155");
-  ctx.save(); ctx.strokeStyle = "rgba(226,232,240,0.25)"; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(cx - R * 1.45, cy + (b - 0.5) * R * 1.25); ctx.lineTo(cx + R * 1.45, cy + (b - 0.5) * R * 1.25); ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.strokeStyle = "rgba(226,232,240,0.25)"; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(cx - R * 1.45, py); ctx.lineTo(cx + R * 1.45, py); ctx.stroke(); ctx.restore();
   var gx = w * 0.61, gy = h * 0.2, gw = w * 0.3, gh = h * 0.58;
+  var curveScale = gh * 0.42 / Math.max(0.06, depth * 1.3);
   srPanel(ctx, gx, gy, gw, gh, "rgba(5,18,31,0.8)", "rgba(251,191,36,0.22)");
   ctx.save(); ctx.translate(gx, gy); ctx.strokeStyle = "rgba(203,213,225,0.4)"; ctx.beginPath(); ctx.moveTo(28, gh - 28); ctx.lineTo(gw - 14, gh - 28); ctx.moveTo(28, 16); ctx.lineTo(28, gh - 28); ctx.stroke(); ctx.restore();
-  var depth = ratio * ratio, impact = Math.abs(b - 0.5) * 1.25;
-  ctx.save(); ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 2.3; ctx.beginPath();
+  ctx.save(); ctx.strokeStyle = "rgba(253,230,138,0.38)"; ctx.lineWidth = 2; ctx.beginPath();
   for (var i = 0; i <= 80; i++) {
-    var u = i / 80, x = gx + 28 + u * (gw - 42), dip = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u * 2 - 1) / Math.max(0.25, Math.sqrt(Math.max(0, 1 - impact * impact))), 2)), 0.5) * depth;
-    var y = gy + 22 + dip / Math.max(0.06, depth * 1.3) * gh * 0.42;
+    var u = i / 80, x = gx + 28 + u * (gw - 42), y = gy + 22 + transitDip(u) * curveScale;
     if (!i) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   }
+  ctx.stroke();
+  ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 2.6; ctx.beginPath();
+  for (i = 0; i <= 48; i++) {
+    var ut = uCur * (i / 48), xt = gx + 28 + ut * (gw - 42), yt = gy + 22 + transitDip(ut) * curveScale;
+    if (!i) ctx.moveTo(xt, yt); else ctx.lineTo(xt, yt);
+  }
   ctx.stroke(); ctx.restore();
-  var lx = gx + 28 + (phase + 1) * 0.5 * (gw - 42), ly = gy + 22 + depth / Math.max(0.06, depth * 1.3) * gh * 0.42;
-  ctx.fillStyle = "#67e8f9"; ctx.beginPath(); ctx.arc(lx, ly, 4, 0, Math.PI * 2); ctx.fill();
+  var lx = gx + 28 + uCur * (gw - 42), ly = gy + 22 + curDip * curveScale;
+  ctx.save(); ctx.setLineDash([2, 3]); ctx.strokeStyle = "rgba(103,232,249,0.5)";
+  ctx.beginPath(); ctx.moveTo(lx, gy + 22); ctx.lineTo(lx, gy + gh - 28); ctx.stroke(); ctx.restore();
+  srHalo(ctx, lx, ly, 12, "#67e8f9", 0.35);
+  ctx.fillStyle = "#67e8f9"; ctx.beginPath(); ctx.arc(lx, ly, 4.2, 0, Math.PI * 2); ctx.fill();
   srLabel(ctx, tr, ["F", "F", "F", "F", "F", "F"], gx + 12, gy + 12, 12, "#fde68a");
   srLabel(ctx, tr, ["t", "t", "t", "t", "t", "t"], gx + gw - 10, gy + gh - 10, 12, "#94a3b8", "right");
-  srValue(ctx, depth * 100, w * 0.76, h * 0.84, 18, "#fde68a", "center", 2);
+  srValue(ctx, (1 - curDip) * 100, w * 0.76, h * 0.84, 18, curDip > 0.002 ? "#67e8f9" : "#fde68a", "center", 2);
   srGauge(ctx, w * 0.16, h * 0.82, w * 0.32, 9, a, "#0f172a", "#64748b");
   ctx.restore();
 }
@@ -2189,6 +2355,7 @@ function srAstroTransit(ctx, w, h, p, t, a, b, tr) {
   }
 
 function drawEarthScene(ctx, lesson, sim, w, h, time, tr) {
+  srSyncRenderState(sim);
   var W = Math.max(1, srNum(w, 1)), H = Math.max(1, srNum(h, 1));
   var p = srProgress(sim), t = srClock(sim, time);
   var a = srVisualParam(sim, lesson, 0, 0.5), b = srVisualParam(sim, lesson, 1, 0.5);
@@ -2471,20 +2638,38 @@ function srEarthSeismic(ctx, w, h, p, t, a, b, tr) {
   ctx.stroke(); ctx.restore();
   var stations = [w * 0.48, w * 0.66, w * 0.84];
   for (i = 0; i < 3; i++) {
-    var sx = stations[i]; srPolygon(ctx, [[sx - 7, ground], [sx, ground - 16], [sx + 7, ground]], "#e2e8f0", "#94a3b8", 1);
-    ctx.fillStyle = "#22d3ee"; ctx.fillRect(sx - 3, ground - 4, 6, 4);
+    var sx = stations[i], distSt = Math.hypot(sx - fx, ground - fy);
+    var pHit = rp >= distSt, sHit = rs >= distSt;
+    srPolygon(ctx, [[sx - 7, ground], [sx, ground - 16], [sx + 7, ground]], sHit ? "#fda4af" : pHit ? "#fde68a" : "#e2e8f0", "#94a3b8", 1);
+    ctx.fillStyle = sHit ? "#fb7185" : pHit ? "#fbbf24" : "#22d3ee"; ctx.fillRect(sx - 3, ground - 4, 6, 4);
   }
+  // Seismogram triggered accurately at Station 1 arrival phases (P -> S -> Surface)
+  var dRef = Math.hypot(stations[0] - fx, ground - fy);
+  var arrU = [
+    srClamp(dRef / maxD, 0.12, 0.52),
+    srClamp((dRef / maxD) / 0.62, 0.22, 0.72),
+    srClamp((dRef / maxD) / 0.46, 0.34, 0.86)
+  ];
+  var freqs = [24, 16, 10];
+  var widths = [12, 10, 8];
   var traceY = h * 0.74;
   for (i = 0; i < 3; i++) {
     var yy = traceY + i * h * 0.065;
-    ctx.strokeStyle = ["#fbbf24", "#fb7185", "#a78bfa"][i]; ctx.lineWidth = 1.4; ctx.beginPath();
+    ctx.strokeStyle = ["#fbbf24", "#fb7185", "#a78bfa"][i]; ctx.lineWidth = 1.5; ctx.beginPath();
     for (var j = 0; j <= 90; j++) {
-      var u = j / 90, amp = Math.exp(-Math.pow((u - (0.25 + i * 0.16)) * 12, 2)) * h * 0.025 * b;
-      var y = yy + Math.sin(j * 0.75 - t * (8 - i)) * amp;
+      var u = j / 90;
+      var gate = u <= travel ? 1 : 0;
+      var post = Math.max(0, u - arrU[i]);
+      var packet = u >= arrU[i] ? Math.exp(-post * widths[i]) * Math.min(1, post * 22) : 0;
+      var amp = gate * packet * h * (0.02 + i * 0.005) * (0.35 + b * 0.85);
+      var y = yy + Math.sin(post * freqs[i] * Math.PI - t * 3) * amp;
       if (!j) ctx.moveTo(w * 0.12 + u * w * 0.76, y); else ctx.lineTo(w * 0.12 + u * w * 0.76, y);
     }
     ctx.stroke();
   }
+  var curX = w * 0.12 + travel * w * 0.76;
+  ctx.save(); ctx.strokeStyle = "rgba(103,232,249,0.35)"; ctx.setLineDash([2, 3]);
+  ctx.beginPath(); ctx.moveTo(curX, traceY - 12); ctx.lineTo(curX, traceY + h * 0.16); ctx.stroke(); ctx.restore();
   srLabel(ctx, tr, ["P", "P", "P", "P", "P", "P"], w * 0.09, h * 0.7, 13, "#fbbf24");
   srLabel(ctx, tr, ["S", "S", "S", "S", "S", "S"], w * 0.09, h * 0.765, 13, "#fb7185");
   srLabel(ctx, tr, ["sóng mặt", "surface", "面波", "表面波", "표면파", "surface"], w * 0.09, h * 0.83, 12, "#a78bfa");
@@ -2805,6 +2990,7 @@ function srEarthMagnetic(ctx, w, h, p, t, a, b, tr) {
 
 
 function drawPhysicsScene(ctx, lesson, sim, w, h, time, tr) {
+  srSyncRenderState(sim);
   var W = Math.max(1, srNum(w, 1)), H = Math.max(1, srNum(h, 1));
   var t = srClock(sim, time);
   var a = srVisualParam(sim, lesson, 0, 0.5);
@@ -2859,9 +3045,11 @@ function drawPhysicsScene(ctx, lesson, sim, w, h, time, tr) {
       }
       ui("h", towerX - 66, (topY + groundY) * 0.5, "#7dd3fc");
       srPanel(ctx, W * 0.72, H * 0.22, W * 0.15, H * 0.52, "rgba(15,23,42,0.72)", "rgba(56,189,248,0.35)", 8);
-      var peH = yNorm * (H * 0.32), keH = (1 - yNorm) * (H * 0.32);
-      srPanel(ctx, W * 0.75, H * 0.64 - peH, 16, Math.max(4, peH), "rgba(56,189,248,0.85)", "#bae6fd", 3);
-      srPanel(ctx, W * 0.81, H * 0.64 - keH, 16, Math.max(4, keH), "rgba(251,191,36,0.85)", "#fef08a", 3);
+      var peRatio = srClamp(yNorm, 0, 1);
+      var keRatio = ff.settled ? 0 : srClamp(ff.velNorm * ff.velNorm, 0, 1);
+      var peH = peRatio * (H * 0.32), keH = keRatio * (H * 0.32);
+      srPanel(ctx, W * 0.75, H * 0.64 - peH, 16, Math.max(2, peH), "rgba(56,189,248,0.85)", "#bae6fd", 3);
+      srPanel(ctx, W * 0.81, H * 0.64 - keH, 16, Math.max(2, keH), "rgba(251,191,36,0.85)", "#fef08a", 3);
       ui("PE", W * 0.75 + 8, H * 0.69, "#7dd3fc");
       ui("KE", W * 0.81 + 8, H * 0.69, "#fde68a");
       break;
@@ -3028,53 +3216,76 @@ function drawPhysicsScene(ctx, lesson, sim, w, h, time, tr) {
       break;
     }
     case "spring": {
-      var spX = W * 0.36, syS = H * 0.16, eqY = H * (0.48 + b * 0.08), amp = H * (0.08 + c * 0.09);
+      var spX = W * 0.26, syS = H * 0.16, eqY = H * (0.48 + b * 0.06), amp = H * (0.08 + c * 0.09);
+      var eqCenterY = eqY + 19;
       var phi = t * (1.4 + a * 2.2), myS = eqY + amp * Math.cos(phi);
+      var massCenterY = myS + 19;
       srPanel(ctx, spX - 42, syS - 8, 84, 10, "#475569", "#94a3b8", 3);
       ctx.strokeStyle = "rgba(52,211,153,0.4)"; ctx.setLineDash([4, 4]);
-      ctx.beginPath(); ctx.moveTo(spX - 58, eqY + 20); ctx.lineTo(spX + 58, eqY + 20); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(spX - 56, eqCenterY); ctx.lineTo(W * 0.90, eqCenterY); ctx.stroke(); ctx.setLineDash([]);
       ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(spX, syS);
       for (var j = 1; j <= 16; j++) ctx.lineTo(spX + (j % 2 ? 19 : -19), syS + ((myS - syS) * j) / 16);
       ctx.stroke();
       var massW = 46 + b * 24;
       srPanel(ctx, spX - massW * 0.5, myS, massW, 38, "rgba(245,158,11,0.9)", "#fef08a", 8);
-      ui("m", spX, myS + 19, "#030b1a");
-      var phCx = W * 0.72, phCy = H * 0.48, phR = Math.min(W, H) * 0.16;
+      ui("m", spX, massCenterY, "#030b1a");
+      var phCx = W * 0.78, phCy = eqCenterY, phR = amp;
       srEllipse(ctx, phCx, phCy, phR, phR, 0, "rgba(56,189,248,0.5)", 2);
-      var pDotX = phCx + Math.sin(phi) * phR, pDotY = phCy + Math.cos(phi) * phR;
+      var pDotX = phCx + Math.sin(phi) * phR, pDotY = phCy + amp * Math.cos(phi);
       ctx.strokeStyle = "rgba(148,163,184,0.45)"; ctx.beginPath(); ctx.moveTo(phCx, phCy); ctx.lineTo(pDotX, pDotY); ctx.stroke();
-      ctx.strokeStyle = "rgba(251,191,36,0.45)"; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(spX + massW * 0.5, myS + 19); ctx.lineTo(pDotX, pDotY); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = "rgba(251,191,36,0.45)"; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(spX + massW * 0.5, massCenterY); ctx.lineTo(pDotX, pDotY); ctx.stroke(); ctx.setLineDash([]);
+      // Live scrolling x(t) = A cos(wt) sinusoidal projection
+      var waveX0 = spX + massW * 0.5 + 16, waveX1 = phCx - phR - 14;
+      if (waveX1 > waveX0 + 24) {
+        ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.1; ctx.beginPath();
+        for (var sw = 0; sw <= 40; sw++) {
+          var uw = sw / 40, xw = lerp(waveX0, waveX1, uw);
+          var yw = eqCenterY + amp * Math.cos(phi - uw * Math.PI * 3.2);
+          if (sw === 0) ctx.moveTo(xw, yw); else ctx.lineTo(xw, yw);
+        }
+        ctx.stroke();
+        ctx.fillStyle = "#a7f3d0"; ctx.beginPath(); ctx.arc(waveX0, massCenterY, 3.8, 0, Math.PI * 2); ctx.fill();
+      }
       srDisk(ctx, pDotX, pDotY, 7, "#fef08a", "#fbbf24", "#d97706");
       ui("x = A cos(wt)", phCx, phCy + phR + 22, "#7dd3fc");
       break;
     }
     case "pendulum": {
-      var pxP = W * 0.44, pyP = H * 0.16, plen = H * (0.34 + a * 0.24);
+      var pxP = W * 0.40, pyP = H * 0.16, plen = H * (0.34 + a * 0.24);
       var maxAng = 0.14 + b * 0.42, om = 2.6 - a * 1.1;
       var theta = maxAng * Math.cos(t * om), vel = -maxAng * om * Math.sin(t * om);
       var bxP = pxP + Math.sin(theta) * plen, byP = pyP + Math.cos(theta) * plen;
       srPanel(ctx, pxP - 48, pyP - 8, 96, 10, "#475569", "#94a3b8", 3);
       ctx.strokeStyle = "rgba(56,189,248,0.35)"; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(pxP, pyP, 54, Math.PI * 0.5 - 0.55, Math.PI * 0.5 + 0.55); ctx.stroke();
+      ctx.beginPath(); ctx.arc(pxP, pyP, 54, Math.PI * 0.5 - maxAng, Math.PI * 0.5 + maxAng); ctx.stroke();
       ctx.strokeStyle = "rgba(148,163,184,0.35)"; ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(pxP, pyP); ctx.lineTo(pxP, pyP + plen + 18); ctx.stroke(); ctx.setLineDash([]);
       ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(pxP, pyP); ctx.lineTo(bxP, byP); ctx.stroke();
       srHalo(ctx, bxP, byP, 26, "#a78bfa", 0.32);
       srDisk(ctx, bxP, byP, 13 + c * 6, "#ddd6fe", "#a78bfa", "#6d28d9");
       srArrow(ctx, bxP, byP, bxP + Math.cos(theta) * vel * 34, byP - Math.sin(theta) * vel * 34, "#34d399", 2, 6);
-      var keRat = Math.pow(Math.sin(t * om), 2), peRat = 1 - keRat;
-      srPanel(ctx, W * 0.74, H * 0.26, W * 0.15, H * 0.50, "rgba(15,23,42,0.7)", "rgba(167,139,250,0.38)", 8);
-      srPanel(ctx, W * 0.77, H * 0.68 - peRat * H * 0.32, 16, Math.max(4, peRat * H * 0.32), "#a78bfa", "#ddd6fe", 3);
-      srPanel(ctx, W * 0.83, H * 0.68 - keRat * H * 0.32, 16, Math.max(4, keRat * H * 0.32), "#34d399", "#a7f3d0", 3);
-      ui("PE", W * 0.77 + 8, H * 0.72, "#ddd6fe");
-      ui("KE", W * 0.83 + 8, H * 0.72, "#6ee7b7");
+      var peRat = maxAng > 0.001 ? srClamp((1 - Math.cos(theta)) / (1 - Math.cos(maxAng)), 0, 1) : 0;
+      var keRat = Math.max(0, 1 - peRat);
+      srPanel(ctx, W * 0.70, H * 0.22, W * 0.20, H * 0.56, "rgba(15,23,42,0.7)", "rgba(167,139,250,0.38)", 8);
+      srPanel(ctx, W * 0.74, H * 0.56 - peRat * H * 0.24, 16, Math.max(2, peRat * H * 0.24), "#a78bfa", "#ddd6fe", 3);
+      srPanel(ctx, W * 0.82, H * 0.56 - keRat * H * 0.24, 16, Math.max(2, keRat * H * 0.24), "#34d399", "#a7f3d0", 3);
+      ui("PE", W * 0.74 + 8, H * 0.60, "#ddd6fe");
+      ui("KE", W * 0.82 + 8, H * 0.60, "#6ee7b7");
+      ctx.strokeStyle = "#c4b5fd"; ctx.lineWidth = 1.6; ctx.beginPath();
+      for (var pw = 0; pw <= 28; pw++) {
+        var up = pw / 28, xpw = lerp(W * 0.72, W * 0.88, up), ypw = H * 0.69 - Math.cos(t * om - up * Math.PI * 2.5) * H * 0.05;
+        if (pw === 0) ctx.moveTo(xpw, ypw); else ctx.lineTo(xpw, ypw);
+      }
+      ctx.stroke();
       break;
     }
     case "interference": {
       var cxI = W * 0.44, cyI = H * 0.52, sep = W * (0.08 + b * 0.14);
+      var waveFreq = 0.2 + a * 0.28;
+      var fringeHalfWaves = (0.45 + b * 1.1) * (1.4 + a * 2.2);
       srPanel(ctx, W * 0.14, H * 0.18, W * 0.60, H * 0.68, "rgba(8,24,48,0.65)", "rgba(56,189,248,0.42)", 10);
       for (var k = 0; k < 6; k++) {
-        var rW = srFract(t * (0.2 + a * 0.28) + k / 6) * W * 0.27;
+        var rW = srFract(t * waveFreq + k / 6) * W * 0.27;
         srEllipse(ctx, cxI - sep, cyI, rW, rW, 0, "rgba(56,189,248," + ((1 - rW / (W * 0.28)) * 0.65) + ")", 1.7);
         srEllipse(ctx, cxI + sep, cyI, rW, rW, 0, "rgba(52,211,153," + ((1 - rW / (W * 0.28)) * 0.65) + ")", 1.7);
       }
@@ -3085,9 +3296,10 @@ function drawPhysicsScene(ctx, lesson, sim, w, h, time, tr) {
       ui("S1", cxI - sep, cyI + 18, "#fbbf24");
       ui("S2", cxI + sep, cyI + 18, "#fbbf24");
       srPanel(ctx, W * 0.77, H * 0.22, W * 0.14, H * 0.60, "rgba(15,23,42,0.7)", "rgba(56,189,248,0.35)", 8);
+      var envI = 0.65 + 0.35 * Math.sin(t * 2.4 * (0.6 + c));
       ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2; ctx.beginPath();
-      for (var gyI = 0; gyI <= 30; gyI++) {
-        var uy = gyI / 30, ampI = Math.pow(Math.cos((uy - 0.5) * (4 + c * 6) * Math.PI), 2);
+      for (var gyI = 0; gyI <= 40; gyI++) {
+        var uy = gyI / 40, ampI = Math.pow(Math.cos((uy - 0.5) * fringeHalfWaves * Math.PI), 2) * (0.55 + 0.45 * envI);
         var gxI = W * 0.79 + ampI * W * 0.10, gyPos = lerp(H * 0.25, H * 0.73, uy);
         if (gyI === 0) ctx.moveTo(gxI, gyPos); else ctx.lineTo(gxI, gyPos);
       }
@@ -3146,11 +3358,27 @@ function drawPhysicsScene(ctx, lesson, sim, w, h, time, tr) {
       ctx.beginPath(); ctx.moveTo(cxR - Math.sin(iRad) * 112, cyR - Math.cos(iRad) * 112); ctx.lineTo(cxR, cyR); ctx.stroke();
       ctx.strokeStyle = "rgba(251,191,36,0.35)"; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.moveTo(cxR, cyR); ctx.lineTo(cxR + Math.sin(iRad) * 94, cyR - Math.cos(iRad) * 94); ctx.stroke();
+      ctx.strokeStyle = "rgba(251,191,36,0.65)"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(cxR, cyR, 34, -Math.PI * 0.5 - iRad, -Math.PI * 0.5); ctx.stroke();
+      ui("i", cxR - Math.sin(iRad * 0.5) * 44, cyR - Math.cos(iRad * 0.5) * 44, "#fde68a");
       var sinR = (n1 / n2) * Math.sin(iRad);
+      for (var rp = 0; rp < 3; rp++) {
+        var uIn = srFract(t * (0.7 / n1) + rp / 3);
+        srDisk(ctx, cxR - Math.sin(iRad) * 112 * (1 - uIn), cyR - Math.cos(iRad) * 112 * (1 - uIn), 3.4, "#fff", "#fbbf24", "#d97706");
+        var uOut = srFract(t * (0.7 / (sinR <= 1 ? n2 : n1)) + rp / 3);
+        if (sinR <= 1) {
+          var rRadP = Math.asin(sinR);
+          srDisk(ctx, cxR + Math.sin(rRadP) * 112 * uOut, cyR + Math.cos(rRadP) * 112 * uOut, 3.4, "#fff", "#34d399", "#059669");
+        } else {
+          srDisk(ctx, cxR + Math.sin(iRad) * 112 * uOut, cyR - Math.cos(iRad) * 112 * uOut, 3.4, "#fff", "#f43f5e", "#be123c");
+        }
+      }
       if (sinR <= 1) {
         var rRad = Math.asin(sinR);
         ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.8;
         ctx.beginPath(); ctx.moveTo(cxR, cyR); ctx.lineTo(cxR + Math.sin(rRad) * 112, cyR + Math.cos(rRad) * 112); ctx.stroke();
+        ctx.strokeStyle = "rgba(52,211,153,0.65)"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(cxR, cyR, 34, Math.PI * 0.5 - rRad, Math.PI * 0.5); ctx.stroke();
         ui("r", cxR + Math.sin(rRad) * 78 + 12, cyR + Math.cos(rRad) * 78, "#6ee7b7");
       } else {
         ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 2.8;
@@ -3187,7 +3415,8 @@ function drawPhysicsScene(ctx, lesson, sim, w, h, time, tr) {
       break;
     }
     case "faraday": {
-      var magX = W * 0.24 + Math.sin(t * (1.2 + b * 2.5)) * W * 0.09, cyFd = H * 0.52;
+      var omF = 1.2 + b * 2.5, ampF = (0.3 + a * 0.5) * (0.35 + b * 0.65) * (0.4 + c * 0.6);
+      var magX = W * 0.24 + Math.sin(t * omF) * W * 0.09, cyFd = H * 0.44;
       srPanel(ctx, magX - 38, cyFd - 18, 38, 36, "rgba(239,68,68,0.9)", "#fca5a5", 4);
       srPanel(ctx, magX, cyFd - 18, 38, 36, "rgba(59,130,246,0.9)", "#93c5fd", 4);
       ui("S", magX - 19, cyFd, "#fff");
@@ -3196,15 +3425,26 @@ function drawPhysicsScene(ctx, lesson, sim, w, h, time, tr) {
       for (var wv = 0; wv < 6; wv++) {
         srEllipse(ctx, W * (0.46 + wv * 0.03), cyFd, 6, 36, 0, "#fbbf24", 2);
       }
-      var emf = (0.3 + a * 0.5) * (0.35 + b * 0.65) * (0.4 + c * 0.6) * Math.cos(t * (1.2 + b * 2.5));
-      var gCxF = W * 0.76, gCyF = H * 0.34, gAngF = -Math.PI * 0.5 + emf * 1.1;
+      var emf = ampF * Math.cos(t * omF);
+      var gCxF = W * 0.76, gCyF = H * 0.30, gAngF = -Math.PI * 0.5 + emf * 1.1;
       srDisk(ctx, gCxF, gCyF, 28, "#1e293b", "#0f172a", "#020617");
       srEllipse(ctx, gCxF, gCyF, 28, 28, 0, "#38bdf8", 2);
       ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(gCxF, gCyF); ctx.lineTo(gCxF + Math.cos(gAngF) * 20, gCyF + Math.sin(gAngF) * 20); ctx.stroke();
-      ui("G (e)", gCxF, gCyF + 40, "#7dd3fc");
+      ui("G (e)", gCxF, gCyF + 38, "#7dd3fc");
       var glow = 0.2 + Math.min(0.8, Math.abs(emf) * 1.1);
-      srHalo(ctx, W * 0.76, H * 0.68, 42, "#fbbf24", glow);
-      srDisk(ctx, W * 0.76, H * 0.68, 17, "#fef9c3", "#fbbf24", "#d97706");
+      srHalo(ctx, W * 0.76, H * 0.62, 36, "#fbbf24", glow);
+      srDisk(ctx, W * 0.76, H * 0.62, 16, "#fef9c3", "#fbbf24", "#d97706");
+      srPanel(ctx, W * 0.14, H * 0.64, W * 0.44, H * 0.17, "rgba(15,23,42,0.8)", "rgba(56,189,248,0.4)", 8);
+      ctx.strokeStyle = "rgba(148,163,184,0.32)"; ctx.beginPath(); ctx.moveTo(W * 0.16, H * 0.735); ctx.lineTo(W * 0.56, H * 0.735); ctx.stroke();
+      ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2; ctx.beginPath();
+      for (var ew = 0; ew <= 48; ew++) {
+        var ue = ew / 48, ex = lerp(W * 0.16, W * 0.56, ue);
+        var ey = H * 0.735 - ampF * Math.cos((t - ue * 3.0) * omF) * H * 0.062;
+        if (ew === 0) ctx.moveTo(ex, ey); else ctx.lineTo(ex, ey);
+      }
+      ctx.stroke();
+      ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(W * 0.16, H * 0.735 - emf * H * 0.062, 3.8, 0, Math.PI * 2); ctx.fill();
+      ui("e(t) = -N dPhi/dt", W * 0.36, H * 0.675, "#7dd3fc");
       break;
     }
     case "photoelectric":
@@ -3236,6 +3476,7 @@ function drawPhysicsScene(ctx, lesson, sim, w, h, time, tr) {
 }
 
 function drawBiologyScene(ctx, lesson, sim, w, h, time, tr) {
+  srSyncRenderState(sim);
   var W = Math.max(1, srNum(w, 1)), H = Math.max(1, srNum(h, 1));
   var t = srClock(sim, time);
   var a = srVisualParam(sim, lesson, 0, 0.5);
@@ -3304,20 +3545,38 @@ function drawBiologyScene(ctx, lesson, sim, w, h, time, tr) {
       break;
     }
     case "enzyme": {
-      var rate = Math.exp(-Math.pow((a - 0.52) / 0.24, 2)) * Math.exp(-Math.pow((b - 0.50) / 0.26, 2)) * (0.4 + c * 0.6);
-      var dock = Math.sin(t * (1.2 + rate * 2.2));
+      var phFactor = Math.exp(-Math.pow((b - 0.50) / 0.26, 2));
+      var subFactor = 0.35 + c * 0.65;
+      var tCurve = Math.exp(-Math.pow((a - 0.52) / 0.24, 2));
+      var rate = tCurve * phFactor * subFactor;
+      var dock = Math.sin(t * (1.2 + rate * 2.4));
       srDisk(ctx, W * 0.32, H * 0.50, 44, "#a7f3d0", "#10b981", "#047857");
       srPanel(ctx, W * 0.34, H * 0.43, 28, 28, "#031214", "#34d399", 5);
       srDisk(ctx, W * 0.54 - Math.max(0, dock) * W * 0.14, H * 0.50, 15, "#fef08a", "#fbbf24", "#d97706");
+      var prodCount = srRenderState.fastParticles ? 3 : 5;
+      for (var ep = 0; ep < prodCount; ep++) {
+        var uP = srFract(t * (0.25 + rate * 0.65) + ep / prodCount);
+        srDisk(ctx, W * (0.24 - uP * 0.12), H * (0.48 + (ep - 1) * 0.05 * uP), 4.2, "#e0f2fe", "#38bdf8", "#0284c7");
+      }
       srPanel(ctx, W * 0.64, H * 0.24, W * 0.25, H * 0.50, "rgba(15,23,42,0.7)", "rgba(52,211,153,0.4)", 8);
-      ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.2; ctx.beginPath();
+      ctx.strokeStyle = "rgba(52,211,153,0.28)"; ctx.lineWidth = 1.4; ctx.beginPath();
+      for (var ec0 = 0; ec0 <= 24; ec0++) {
+        var ux0 = ec0 / 24, ev0 = Math.exp(-Math.pow((ux0 - 0.52) / 0.24, 2));
+        var gx0 = lerp(W * 0.67, W * 0.86, ux0), gy0 = H * 0.66 - ev0 * H * 0.30;
+        if (ec0 === 0) ctx.moveTo(gx0, gy0); else ctx.lineTo(gx0, gy0);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.4; ctx.beginPath();
       for (var ec = 0; ec <= 24; ec++) {
-        var ux = ec / 24, ev = Math.exp(-Math.pow((ux - 0.52) / 0.24, 2));
+        var ux = ec / 24, ev = Math.exp(-Math.pow((ux - 0.52) / 0.24, 2)) * phFactor * subFactor;
         var gxE = lerp(W * 0.67, W * 0.86, ux), gyE = H * 0.66 - ev * H * 0.30;
         if (ec === 0) ctx.moveTo(gxE, gyE); else ctx.lineTo(gxE, gyE);
       }
       ctx.stroke();
-      srDisk(ctx, lerp(W * 0.67, W * 0.86, a), H * 0.66 - Math.exp(-Math.pow((a - 0.52) / 0.24, 2)) * H * 0.30, 5.5, "#fef08a", "#fbbf24", "#d97706");
+      var dotX = lerp(W * 0.67, W * 0.86, a), dotY = H * 0.66 - rate * H * 0.30;
+      ctx.save(); ctx.setLineDash([2, 3]); ctx.strokeStyle = "rgba(251,191,36,0.45)";
+      ctx.beginPath(); ctx.moveTo(W * 0.67, dotY); ctx.lineTo(dotX, dotY); ctx.lineTo(dotX, H * 0.66); ctx.stroke(); ctx.restore();
+      srDisk(ctx, dotX, dotY, 5.5, "#fef08a", "#fbbf24", "#d97706");
       ui("E + S <-> ES -> E + P", W * 0.38, H * 0.78, "#6ee7b7");
       ui("v(T, pH)", W * 0.765, H * 0.29, "#a7f3d0");
       break;
@@ -3511,12 +3770,14 @@ function drawBiologyScene(ctx, lesson, sim, w, h, time, tr) {
       break;
     }
     case "circulation": {
-      var beat = 1 + Math.pow(Math.max(0, Math.sin(t * (2.2 + a * 2.5))), 4) * 0.15;
+      var beatHz = 0.85 + a * 0.9;
+      var qrsPulse = Math.exp(-Math.pow((srFract(t * beatHz) - 0.47) / 0.055, 2));
+      var beat = 1 + qrsPulse * 0.17;
       var hX = W * 0.40, hY = H * 0.48;
       srEllipse(ctx, hX, H * 0.30, W * 0.16, H * 0.10, 0, "#38bdf8", 2.4);
       srEllipse(ctx, hX, H * 0.65, W * 0.19, H * 0.11, 0, "#f43f5e", 2.4);
       for (var bl = 0; bl < 6; bl++) {
-        var uB = srFract(t * (0.3 + a * 0.3) + bl / 6) * Math.PI * 2;
+        var uB = srFract(t * beatHz * 0.35 + bl / 6) * Math.PI * 2;
         srDisk(ctx, hX + Math.cos(uB) * W * 0.16, H * 0.30 + Math.sin(uB) * H * 0.10, 4, "#fff", Math.cos(uB) > 0 ? "#f43f5e" : "#38bdf8", "#0f172a");
         srDisk(ctx, hX + Math.cos(-uB) * W * 0.19, H * 0.65 + Math.sin(-uB) * H * 0.11, 4, "#fff", Math.cos(-uB) < 0 ? "#f43f5e" : "#38bdf8", "#0f172a");
       }
@@ -3527,12 +3788,13 @@ function drawBiologyScene(ctx, lesson, sim, w, h, time, tr) {
       srPanel(ctx, W * 0.64, H * 0.30, W * 0.24, H * 0.36, "rgba(15,23,42,0.78)", "rgba(52,211,153,0.45)", 8);
       ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.4; ctx.beginPath();
       for (var ecg = 0; ecg <= 48; ecg++) {
-        var uxC = ecg / 48, phC = srFract(uxC * 2 - t * (0.4 + a * 0.5));
+        var uxC = ecg / 48, phC = srFract(t * beatHz - (1 - uxC));
         var ampE = phC > 0.45 && phC < 0.50 ? 32 : phC > 0.50 && phC < 0.55 ? -14 : phC > 0.25 && phC < 0.34 ? 9 : phC > 0.64 && phC < 0.76 ? 11 : 0;
         var xEcg = lerp(W * 0.66, W * 0.86, uxC), yEcg = H * 0.52 - ampE;
         if (ecg === 0) ctx.moveTo(xEcg, yEcg); else ctx.lineTo(xEcg, yEcg);
       }
       ctx.stroke();
+      ctx.fillStyle = "#a7f3d0"; ctx.beginPath(); ctx.arc(W * 0.86, H * 0.52 - (qrsPulse * 30), 3.8, 0, Math.PI * 2); ctx.fill();
       ui("ECG (P-QRS-T)", W * 0.76, H * 0.35, "#6ee7b7");
       break;
     }
@@ -3564,9 +3826,18 @@ function drawBiologyScene(ctx, lesson, sim, w, h, time, tr) {
       ui("Effector", W * 0.82, H * 0.76, "#6ee7b7");
       break;
     }
+    case "genetics-selection":
     case "natural-selection":
     default: {
-      var p0 = 0.1 + a * 0.8, s = b * 0.78, q0 = 1 - p0, p1 = Math.min(0.98, (p0 * p0 + p0 * q0) / Math.max(0.15, 1 - s * q0 * q0));
+      var pCur = 0.1 + a * 0.8, s = b * 0.78, pSeries = [];
+      for (var g = 0; g <= 24; g++) {
+        pSeries.push(pCur);
+        var qCur = 1 - pCur;
+        pCur = Math.min(0.99, (pCur * pCur + pCur * qCur) / Math.max(0.15, 1 - s * qCur * qCur));
+      }
+      var genFloat = srFract(t * 0.12) * 24;
+      var gLo = Math.floor(genFloat), gHi = Math.min(24, gLo + 1), gf = genFloat - gLo;
+      var p1 = lerp(pSeries[gLo], pSeries[gHi], gf);
       var nAA = Math.round(p1 * p1 * 20), nAa = Math.round(2 * p1 * (1 - p1) * 20);
       for (var row = 0; row < 4; row++) {
         for (var col = 0; col < 5; col++) {
@@ -3575,12 +3846,28 @@ function drawBiologyScene(ctx, lesson, sim, w, h, time, tr) {
           srDisk(ctx, W * (0.18 + col * 0.085), H * (0.30 + row * 0.13), 10, "#fff", clr, "#0f172a");
         }
       }
-      srPanel(ctx, W * 0.64, H * 0.24, W * 0.25, H * 0.50, "rgba(15,23,42,0.7)", "rgba(52,211,153,0.4)", 8);
-      srGauge(ctx, W * 0.67, H * 0.35, W * 0.19, 10, p1 * p1, "#0f172a", "#34d399");
-      srGauge(ctx, W * 0.67, H * 0.48, W * 0.19, 10, 2 * p1 * (1 - p1), "#0f172a", "#38bdf8");
-      srGauge(ctx, W * 0.67, H * 0.61, W * 0.19, 10, (1 - p1) * (1 - p1), "#0f172a", "#fbbf24");
-      ui("p = " + p1.toFixed(2) + " | q = " + (1 - p1).toFixed(2), W * 0.765, H * 0.29, "#a7f3d0");
-      ui("AA / Aa / aa", W * 0.765, H * 0.69, "#cbd5e1");
+      srPanel(ctx, W * 0.62, H * 0.22, W * 0.28, H * 0.56, "rgba(15,23,42,0.72)", "rgba(52,211,153,0.4)", 8);
+      srGauge(ctx, W * 0.65, H * 0.31, W * 0.22, 9, p1 * p1, "#0f172a", "#34d399");
+      srGauge(ctx, W * 0.65, H * 0.39, W * 0.22, 9, 2 * p1 * (1 - p1), "#0f172a", "#38bdf8");
+      srGauge(ctx, W * 0.65, H * 0.47, W * 0.22, 9, (1 - p1) * (1 - p1), "#0f172a", "#fbbf24");
+      var g0x = W * 0.65, g1x = W * 0.87, gyTop = H * 0.54, gyBot = H * 0.72;
+      ctx.strokeStyle = "rgba(148,163,184,0.3)"; ctx.beginPath(); ctx.moveTo(g0x, gyTop); ctx.lineTo(g0x, gyBot); ctx.lineTo(g1x, gyBot); ctx.stroke();
+      ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2; ctx.beginPath();
+      for (var k = 0; k <= 24; k++) {
+        var xk = lerp(g0x, g1x, k / 24), yk = lerp(gyBot, gyTop, pSeries[k]);
+        if (k === 0) ctx.moveTo(xk, yk); else ctx.lineTo(xk, yk);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1.6; ctx.beginPath();
+      for (k = 0; k <= 24; k++) {
+        var xqk = lerp(g0x, g1x, k / 24), yqk = lerp(gyBot, gyTop, 1 - pSeries[k]);
+        if (k === 0) ctx.moveTo(xqk, yqk); else ctx.lineTo(xqk, yqk);
+      }
+      ctx.stroke();
+      var gCurX = lerp(g0x, g1x, genFloat / 24), gCurY = lerp(gyBot, gyTop, p1);
+      ctx.fillStyle = "#a7f3d0"; ctx.beginPath(); ctx.arc(gCurX, gCurY, 4, 0, Math.PI * 2); ctx.fill();
+      ui("p = " + p1.toFixed(2) + " | n = " + Math.round(genFloat), W * 0.76, H * 0.26, "#a7f3d0");
+      ui("p(n) / q(n)", W * 0.76, H * 0.75, "#cbd5e1");
       break;
     }
   }

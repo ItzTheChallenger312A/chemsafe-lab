@@ -1351,9 +1351,16 @@ body.reduce-motion *::after {
   min-height: clamp(220px, 40vh, 380px);
   pointer-events: none;
 }
+body.display-focus-mode .sim-room-page {
+  justify-content: flex-start;
+}
+body.display-focus-mode .sim-room-shell {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  gap: 18px;
+}
 body.display-focus-mode .sim-room-stage-spacer {
-  flex: 0;
-  min-height: 8px;
+  display: none;
 }
 .sim-room-dock {
   display: grid;
